@@ -5,6 +5,7 @@ token cap and reasoning settings, so the comparison between them is fair.
 """
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -41,6 +42,9 @@ def load_env():
 
 
 load_env()
+for _stream in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252, which crashes on the rupee sign
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
 
 
 def chat(system, user, tier="big"):

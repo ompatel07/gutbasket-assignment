@@ -66,6 +66,8 @@ def summarise(name):
         "avg_latency_llm_only_s": round(mean(r["latency_s"] for r in llm_rows), 2) if llm_rows else 0,
         "llm_calls_per_15": round(len(llm_rows) / len(runs), 1),
         "truncated": sum(r["finish_reason"] == "length" for r in rows),
+        "replayed": sum(r.get("replayed", False) for r in rows),
+        "models": sorted({r["model"] for r in rows if r.get("model")}),
         "judge_by_run": [count_good(run, judge) for run in runs],
         "hand_run1": count_good(runs[0], hand),
     }
@@ -86,6 +88,11 @@ def agreement():
     return sum(hand[k]["good"] == judge[k]["good"] for k in both), len(both)
 
 
+def has_cache_discount():
+    prices = [llm.MODELS[tier]["usd_per_million"] for tier in ("big", "small")]
+    return any(p["cached_input"] < p["input"] for p in prices)
+
+
 def build_markdown(summaries):
     by = {s["version"]: s for s in summaries}
     out = ["| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, by hand | Good answers, LLM judge |",
@@ -98,13 +105,16 @@ def build_markdown(summaries):
     if "baseline" in by and "mine" in by:
         b, m = by["baseline"], by["mine"]
         saving = lambda key: f"{100 * (1 - m[key] / b[key]):.0f}%"
-        out += ["", f"**Cost saving: {saving('cost_per_1000_inr')}** at list price, and "
-                    f"**{saving('cost_per_1000_inr_provider_cache')}** (₹{b['cost_per_1000_inr_provider_cache']} to "
-                    f"₹{m['cost_per_1000_inr_provider_cache']}) once the provider's own prompt-cache discount "
-                    f"is included. Latency on LLM calls only (fixed replies excluded): "
+        with_cache = (f", and **{saving('cost_per_1000_inr_provider_cache')}** (₹{b['cost_per_1000_inr_provider_cache']} to "
+                      f"₹{m['cost_per_1000_inr_provider_cache']}) once the provider's own prompt-cache discount is included")
+        out += ["", f"**Cost saving: {saving('cost_per_1000_inr')}** at list price"
+                    f"{with_cache if has_cache_discount() else ' (this provider lists no prompt-cache discount)'}. "
+                    f"Models: {', '.join(sorted(set(b['models'] + m['models'])))}. "
+                    f"Latency on LLM calls only (fixed replies excluded): "
                     f"{b['avg_latency_llm_only_s']} s vs {m['avg_latency_llm_only_s']} s. "
                     f"Chat model calls per 15 questions: {b['llm_calls_per_15']} vs {m['llm_calls_per_15']}. "
-                    f"Each version ran {b['runs']} times; {b['truncated'] + m['truncated']} answers were cut off."]
+                    f"Each version ran {b['runs']} times; {b['truncated'] + m['truncated']} answers were cut off and "
+                    f"{b['replayed'] + m['replayed']} were replays by the provider."]
         agreed, both = agreement()
         if both:
             out.append(f"Human and judge agreed on {agreed} of {both} answers.")

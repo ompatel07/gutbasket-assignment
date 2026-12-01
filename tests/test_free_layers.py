@@ -99,14 +99,14 @@ def test_unquoted_yaml_boolean_is_refused():
 # --- Jev -------------------------------------------------------------------------------------
 class FakeJev:
     def __init__(self, intent, confidence=0.99, medical=0.0, several=0.0, upset=0.0, status=200):
-        self.status, self.body = status, {
+        self.status_code, self.body = status, {
             "answers": {"intent": {"type": "choice", "choice": intent, "confidence": confidence},
                         "medical": {"noul": medical}, "several": {"noul": several}, "upset": {"noul": upset}},
             "usage": {"input_tokens": 480, "output_tokens": 60}}
 
     def raise_for_status(self):
-        if self.status != 200:
-            raise decide.requests.HTTPError(str(self.status))
+        if self.status_code != 200:
+            raise decide.requests.HTTPError(str(self.status_code))
 
     def json(self):
         return self.body
@@ -125,7 +125,7 @@ def chat_calls(monkeypatch):
 
 
 def use_jev(monkeypatch, response):
-    monkeypatch.setenv("TYPESAFE_API_KEY", "test")
+    monkeypatch.setenv(llm.MODELS["decider"]["key_env"], "test")
     sent = []
 
     def post(url, **kwargs):
@@ -172,6 +172,14 @@ def test_jev_is_not_paid_for_when_a_free_layer_answers(monkeypatch, chat_calls):
     ask("How do I make cold brew at home?")
     ask("my bottle is leaking, refund please")  # complaint: an approved answer would not fit anyway
     assert sent == []
+
+
+@pytest.mark.parametrize("status, calls", [(401, 1), (402, 1), (403, 1), (429, 2), (500, 2)])
+def test_jev_is_left_alone_after_a_refusal_but_not_after_a_hiccup(monkeypatch, chat_calls, status, calls):
+    sent = use_jev(monkeypatch, FakeJev("make-cold-brew", status=status))
+    ask()
+    ask()
+    assert len(sent) == calls and len(chat_calls) == 2
 
 
 def test_jev_first_option_is_the_safe_one(monkeypatch, chat_calls):

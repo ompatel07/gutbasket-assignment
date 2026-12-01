@@ -50,6 +50,12 @@ answer ("where do you source from", "what's inside") and brushed off complaints 
   sent the raw message to the baseline. Found by re-reading the claim against the code; fixed, with a test.
 - The AI reported 10 of 13 and 7 of 9 for two of the counts above. Re-running the probes against the old
   commit gave 9 of 13 and 8 of 9, so the notes and commit message were corrected before pushing.
+- The test suite was described as offline, but only one test key name was removed. With a real key under any
+  other name in `.env`, some tests would have made paid calls. `tests/conftest.py` now removes every key.
+- The Jev step assumed its endpoint either works or is down. The first real call was refused (403, not on the
+  free tier) after about 2 seconds, which would have been added to every message it was asked about.
+- The benchmark ran every version three times on the assumption that each call is a fresh answer. The first
+  test of the real provider showed that it replays identical requests. Fixed before anything was measured.
 - The report generator claimed the provider's cache discount "helps the baseline most" before anything
   was measured. Removed.
 - Edit scripts mangled backslashes three times (a broken string twice, and invisible control characters

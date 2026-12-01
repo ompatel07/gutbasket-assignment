@@ -18,17 +18,20 @@ Every layer fails closed: unless it is sure, the message moves on to the next on
 
 ## Run it in under 5 minutes
 
-Needs Python 3.10+ and a free Groq key (no card) from https://console.groq.com/keys
+Needs Python 3.10+. The results below use GLM-5.1 through ScaleMax (`SCALEMAX_API_KEY`). Without that
+key, a free Groq key (no card, https://console.groq.com/keys) runs everything on Groq models instead:
+set `GROQ_API_KEY` and `MODELS_CONFIG=config/models.groq.json`. Both are explained in `.env.example`.
+The tests, and every reply from layer 1, need no key at all.
 
 ```bash
 pip install -r requirements-dev.txt
-cp .env.example .env            # paste your key after GROQ_API_KEY=
+cp .env.example .env            # paste your key
 python -m pytest -q             # offline, no key needed
 python brew_buddy.py "cold brew kitne din chalega?"
 python dev_server.py            # demo page on http://localhost:8000
 ```
 
-To repeat the measurement (slow only because of free-tier rate limits):
+To repeat the measurement:
 
 ```bash
 python baseline.py              # the starter code, writes results_baseline.json
@@ -42,7 +45,32 @@ python -m eval.report           # rewrites the table below
 ## Results
 
 <!-- RESULTS:START -->
-_Not measured yet._
+| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, by hand | Good answers, LLM judge |
+|---|---|---|---|---|---|---|
+| **Baseline (whole KB, big model)** | 1306.1 | 97.8 | 266.67 | 7.06 | not scored yet | not scored yet |
+| **Mine (+ approved answers, all free layers, cache)** | 128.6 | 21.3 | 30.37 | 1.94 | not scored yet | not scored yet |
+
+**Cost saving: 89%** at list price (this provider lists no prompt-cache discount). Models: glm-5.1. Latency on LLM calls only (fixed replies excluded): 7.06 s vs 5.82 s. Chat model calls per 15 questions: 15.0 vs 5.0. Each version ran 3 times; 0 answers were cut off and 0 were replays by the provider.
+
+What each lever is worth (each row adds to the one above; the small-model row is a separate alternative):
+
+| Version | Avg in | Avg out | ₹ per 1,000 | ₹ per 1,000 with provider cache | Latency (s) | Judge |
+|---|---|---|---|---|---|---|
+| Baseline (whole KB, big model) | 1306.1 | 97.8 | 266.67 | 266.67 | 7.06 | not scored yet |
+| + retrieval | 325.2 | 95.8 | 91.64 | 91.64 | 6.27 | not scored yet |
+| + short-answer rules | 415.5 | 48.8 | 91.08 | 91.08 | 6.1 | not scored yet |
+| + fixed order-status reply | 390.1 | 52.3 | 87.82 | 87.82 | 5.09 | not scored yet |
+| Mine (+ approved answers, all free layers, cache) | 128.6 | 21.3 | 30.37 | 30.37 | 1.94 | not scored yet |
+
+Parts that run without an LLM:
+
+| Test set | Skip decision | Medical flag | KB entries found | Confident misses | Answered free | Wrong free replies |
+|---|---|---|---|---|---|---|
+| Own holdout (same author as the rules, so optimistic) | 30/30 | 30/30 | 24/24 | 0 | 19/30 | 0 |
+
+Approved answers: 24/24 intended messages matched, 0 wrong fixed replies on 33 look-alikes.
+
+Answer cache: 5/5 near-identical pairs matched, 0 false matches on 7 look-alike pairs.
 <!-- RESULTS:END -->
 
 **Cost formula**, per question, then averaged over the 15 questions and multiplied by 1,000:
@@ -53,20 +81,26 @@ _Not measured yet._
 
 | Model | Used for | Input $/M | Cached input $/M | Output $/M |
 |---|---|---|---|---|
-| gpt-oss-120b (Groq) | baseline, and the hard questions in mine | 0.33 | 0.17 | 0.71 |
-| gpt-oss-20b (Groq) | simple questions in mine | 0.17 | 0.09 | 0.36 |
-| Jev 1.14 (TypeSafe) | optional decision step | 0.042 | – | 0 |
+| GLM-5.1 (ScaleMax) | every chat call, in the baseline and in mine | 1.925 | no discount listed | 3.828 |
+| Jev 1.14 (through Vercel AI Gateway) | optional decision step | 0.042 | – | 0 |
 
-Prices were read from the providers' docs on 1 Dec 2026. USD-INR is 92.31 (ECB, 30 Nov 2026). Output
-tokens include hidden reasoning tokens, because they are billed.
+Prices were read on 1 Dec 2026 from the public lists at `api.scalemax.pro/token/v1/models` and
+`ai-gateway.vercel.sh/v1/models`. USD-INR is 92.31 (ECB, 30 Nov 2026). Output tokens include hidden
+reasoning tokens, because they are billed. ScaleMax is a reseller: GLM-5.1 is listed at $1.40 in and
+$4.40 out on Vercel's gateway, so rupee figures depend on where the model is bought.
 
 ### How the numbers are kept honest
 
-- Baseline and mine run interleaved, three times each, with the same temperature, token cap and
-  reasoning setting. Rate-limit waiting is outside the timer.
-- Groq discounts repeated prompt prefixes by 50%. The baseline sends the same prefix every time, so
-  ignoring this would overstate the saving. Cost is reported both with and without the discount.
-- A "same prompt, small model" row is included, because a one-line change is the real competitor.
+- Baseline and mine run interleaved, three times each, with the same model, temperature and reasoning
+  setting. Rate-limit waiting is outside the timer.
+- **The provider replays identical requests.** Testing it first showed the same request coming back in
+  about 1 s instead of 4 to 7 s with the same text, so runs 2 and 3 would have been copies with fake
+  latency. Each run now has a slightly different output cap (1,0xx tokens, far above any answer), which
+  forces a fresh answer without touching the prompt. Any replay that still happens is counted below.
+- ScaleMax adds about 80 input tokens to every call (a one-word message is billed as 87). They are
+  billed, so they are counted. They weigh more on our short prompts than on the baseline's.
+- Cost is reported with and without the provider's prompt-cache discount when it has one. ScaleMax lists none.
+- With one chat model, "same prompt, small model" and "+ model routing" would repeat other rows, so they are left out.
 - Search vocabulary and approved answers live in `config/`, not `kb/`, so they do not inflate the
   baseline's prompt.
 - Hand scoring is blind: answers are shuffled and the version is hidden. The LLM judge is a different
@@ -115,7 +149,12 @@ limits are per server instance, so the hard stop is a spend limit in the provide
 - The 15 questions are deliberately tricky and few: one answer is worth 7 points of accuracy.
 - Word lists are hand-made and miss some wording. A miss costs a model call, not a wrong answer.
 - A fixed reply sounds the same every time. Complaints therefore always go to a model.
-- Jev is in early access and its docs do not mention Hindi. It stays off until a key is set.
+- Jev is wired in but **not measured**: Vercel's free tier answers 403 for it, so the results table has
+  no Jev row. After a refusal the app leaves it alone for 10 minutes instead of slowing every message down.
+  Its docs do not mention Hindi.
+- Model routing is built and tested but saves nothing while both tiers are GLM-5.1.
+- ScaleMax is a reseller. What it serves as "glm-5.1" cannot be checked from outside, and messages pass
+  through one more company. A real deployment should buy from the model's maker.
 
 ## Bonus: launching in Dubai
 
@@ -142,8 +181,8 @@ vocabularies, and an Arabic eval set. I would not launch Arabic before that set 
 
 ## Deploy (Vercel)
 
-Import the repo, leave the framework as "Other", add `GROQ_API_KEY` under Environment Variables, and
-deploy. `public/` is the page and `api/ask.py` the function.
+Import the repo, leave the framework as "Other", add `SCALEMAX_API_KEY` (and `AI_GATEWAY_API_KEY` if Jev
+is paid for) under Environment Variables, and deploy. `public/` is the page and `api/ask.py` the function.
 
 ## What I'd do next with another week
 

@@ -1,22 +1,22 @@
 {
-  "_how_to_change": "Each role below names a provider. To move a role to another OpenAI-compatible provider, add it under providers, put its key in .env, change the role's provider, id and prices. No code changes.",
+  "_how_to_change": "Each role names a provider. To move a role, change its provider, id and prices. No code changes. A ready-made all-Groq setup (free key, no card) is in models.groq.json: set MODELS_CONFIG=config/models.groq.json",
   "providers": {
+    "scalemax": {
+      "base_url": "https://api.scalemax.pro/token/v1",
+      "key_env": "SCALEMAX_API_KEY",
+      "max_tokens_field": "max_tokens"
+    },
     "groq": {
       "base_url": "https://api.groq.com/openai/v1",
       "key_env": "GROQ_API_KEY",
       "max_tokens_field": "max_completion_tokens"
-    },
-    "zai": {
-      "base_url": "https://api.z.ai/api/paas/v4",
-      "key_env": "ZAI_API_KEY",
-      "max_tokens_field": "max_tokens"
     }
   },
   "decider": {
-    "role": "backend: Jev picks one of our approved answers, never writes text. Off until its key is set",
-    "url": "https://api.typesafe.ai/v1/systemone",
-    "key_env": "TYPESAFE_API_KEY",
-    "id": "jev-1.14.0",
+    "role": "backend: Jev picks one of our approved answers, never writes text. Off until its key is set and accepted",
+    "url": "https://ai-gateway.vercel.sh/typesafe/v1/systemone",
+    "key_env": "AI_GATEWAY_API_KEY",
+    "id": "typesafe-ai/jev-1.14.0",
     "usd_per_million": {"input": 0.042, "cached_input": 0.042, "output": 0},
     "min_confidence": 0.9,
     "max_doubt": 0.3,
@@ -24,17 +24,17 @@
   },
   "big": {
     "role": "chat: medical, complaints, several questions at once",
-    "provider": "groq",
-    "id": "openai/gpt-oss-120b",
-    "usd_per_million": {"input": 0.33, "cached_input": 0.17, "output": 0.71},
-    "params": {"reasoning_effort": "low", "include_reasoning": false}
+    "provider": "scalemax",
+    "id": "glm-5.1",
+    "usd_per_million": {"input": 1.925, "cached_input": 1.925, "output": 3.828},
+    "params": {}
   },
   "small": {
-    "role": "chat: everything else",
-    "provider": "groq",
-    "id": "openai/gpt-oss-20b",
-    "usd_per_million": {"input": 0.17, "cached_input": 0.09, "output": 0.36},
-    "params": {"reasoning_effort": "low", "include_reasoning": false}
+    "role": "chat: everything else. Same model as big until a cheaper one is chosen, so routing saves nothing yet",
+    "provider": "scalemax",
+    "id": "glm-5.1",
+    "usd_per_million": {"input": 1.925, "cached_input": 1.925, "output": 3.828},
+    "params": {}
   },
   "judge": {
     "role": "backend: marks answers during evaluation, never talks to customers",
@@ -51,7 +51,7 @@
     "params": {"reasoning_effort": "none"},
     "max_output_tokens": 4000
   },
-  "prices_source": "console.groq.com/docs/models and /docs/model/<id>, docs.typesafe.ai/models, read 2026-12-01",
+  "prices_source": "api.scalemax.pro/token/v1/models and ai-gateway.vercel.sh/v1/models (both public), read 2026-12-01. ScaleMax lists no cached-input discount",
   "usd_inr": 92.31,
   "usd_inr_source": "ECB reference rate via api.frankfurter.dev, 2026-11-30"
 }

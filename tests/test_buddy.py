@@ -155,11 +155,21 @@ def test_bm25_ranks_the_obvious_entry_first():
     assert retriever.rank("Who won the IPL?") == []
 
 
-def test_cost_formula():
-    price = llm.MODELS["big"]["usd_per_million"]
-    expected = (1000 * price["input"] + 100 * price["output"]) / 1e6 * llm.MODELS["usd_inr"]
-    assert llm.cost_inr("big", 1000, 100) == pytest.approx(expected)
-    assert llm.cost_inr("big", 1000, 100, cached_tokens=1000) < expected
+def test_cost_formula(monkeypatch):
+    monkeypatch.setitem(llm.MODELS, "big", {"usd_per_million": {"input": 2, "cached_input": 1, "output": 4}})
+    monkeypatch.setitem(llm.MODELS, "usd_inr", 100)
+    assert llm.cost_inr("big", 1000, 100) == pytest.approx((1000 * 2 + 100 * 4) / 1e6 * 100)
+    assert llm.cost_inr("big", 1000, 100, cached_tokens=1000) == pytest.approx((1000 * 1 + 100 * 4) / 1e6 * 100)
+
+
+@pytest.mark.parametrize("name", ["models.json", "models.groq.json"])
+def test_every_model_config_is_complete(name):
+    models = json.loads((llm.ROOT / "config" / name).read_text(encoding="utf-8"))
+    for role in ("big", "small", "judge", "writer"):
+        assert models[role]["provider"] in models["providers"] and models[role]["id"]
+    for role in ("decider", "big", "small", "judge", "writer"):
+        price = models[role]["usd_per_million"]
+        assert 0 <= price["cached_input"] <= price["input"] and price["output"] >= 0
 
 
 def test_rate_limit_wait_is_not_counted_as_latency(monkeypatch):
@@ -177,8 +187,9 @@ def test_rate_limit_wait_is_not_counted_as_latency(monkeypatch):
 
 
 def test_no_secret_in_example_env():
-    text = (llm.ROOT / ".env.example").read_text(encoding="utf-8")
-    assert "GROQ_API_KEY=\n" in text.replace("\r\n", "\n")
+    lines = (llm.ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+    keys = [line for line in lines if "_API_KEY" in line and not line.startswith("#")]
+    assert len(keys) == 3 and all(line.endswith("=") for line in keys)
 
 
 def test_baseline_prompt_is_the_starter_prompt():

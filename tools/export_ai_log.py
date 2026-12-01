@@ -16,7 +16,7 @@ SESSIONS = Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", s
 LIMIT = 6000
 
 REDACTIONS = [
-    (re.compile(r"\b(gsk|gh[opsu]|sk|AIza)[_-][A-Za-z0-9_\-*]{16,}"), "[redacted key]"),
+    (re.compile(r"\b(gsk|gh[opsu]|sk|AIza|vck|sm_live)[_-][A-Za-z0-9_\-*]{16,}"), "[redacted key]"),
     (re.compile(r"(?i)(api_key\s*[=:]\s*[\"']?)[A-Za-z0-9._\-]{20,}"), r"\1[redacted key]"),
     (re.compile(r"[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com|pytest)[\w-]+\.[A-Za-z]{2,}"), "[redacted email]"),
     (re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+" + re.escape(getpass.getuser()), re.I), "~"),
@@ -25,7 +25,17 @@ REDACTIONS = [
 ]
 
 
+def env_values():
+    """The exact values in .env, so a key in a format we do not know is removed too."""
+    path = ROOT / ".env"
+    lines = path.read_text(encoding="utf-8-sig").splitlines() if path.exists() else []
+    values = [line.partition("=")[2].strip() for line in lines if line.strip() and not line.startswith("#")]
+    return [v for v in values if len(v) >= 16]
+
+
 def clean(text):
+    for value in env_values():
+        text = text.replace(value, "[redacted key]")
     for pattern, replacement in REDACTIONS:
         text = pattern.sub(replacement, text)
     return text.strip()

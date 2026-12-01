@@ -1,16 +1,24 @@
 """Jev (TypeSafe AI): a decision model. It cannot write text. It picks one of our approved answers
 and says how sure it is, for a fraction of the price of a chat call.
 
-Optional: without TYPESAFE_API_KEY, or if Jev is slow or down, decide() returns None and the
-message simply goes to the chat model. API: https://docs.typesafe.ai/api/system-one
+Optional: without its key, or if Jev is slow or down, decide() returns None and the message simply
+goes to the chat model. If the key is refused, Jev is left alone for 10 minutes, so that a missing
+credit balance does not add seconds to every message.
+
+API: https://docs.typesafe.ai/api/system-one, reached through Vercel's AI Gateway:
+https://vercel.com/docs/ai-gateway/sdks-and-apis/typesafe
 """
 import os
+import time
 
 import requests
 
 import llm
 
 OTHER = "something_else"
+REFUSED = (401, 402, 403)
+PAUSE_S = 600
+paused_until = 0.0
 
 
 def build_request(message, intents):
@@ -32,13 +40,16 @@ def build_request(message, intents):
 
 def decide(message, intents):
     """{"intent": id or None, "medical": bool, "input_tokens": int}, or None if Jev is unavailable."""
+    global paused_until
     config = llm.MODELS["decider"]
     key = os.environ.get(config["key_env"])
-    if not key:
+    if not key or time.time() < paused_until:
         return None
     try:
         response = requests.post(config["url"], json=build_request(message, intents),
                                  headers={"Authorization": f"Bearer {key}"}, timeout=config["timeout_s"])
+        if response.status_code in REFUSED:
+            paused_until = time.time() + PAUSE_S
         response.raise_for_status()
         body = response.json()
         answers = body["answers"]

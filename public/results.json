@@ -1,1 +1,158 @@
-[]
+[
+  {
+    "version": "baseline",
+    "label": "Baseline (whole KB, big model)",
+    "runs": 3,
+    "avg_input_tokens": 1306.1,
+    "avg_output_tokens": 97.8,
+    "cost_per_1000_inr": 266.67,
+    "cost_per_1000_inr_provider_cache": 266.67,
+    "avg_latency_s": 7.06,
+    "median_latency_s": 5.69,
+    "avg_latency_llm_only_s": 7.06,
+    "llm_calls_per_15": 15.0,
+    "truncated": 0,
+    "replayed": 0,
+    "models": [
+      "glm-5.1"
+    ],
+    "judge_by_run": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "hand_run1": [
+      0,
+      0
+    ]
+  },
+  {
+    "version": "mine",
+    "label": "Mine (+ approved answers, all free layers, cache)",
+    "runs": 3,
+    "avg_input_tokens": 128.6,
+    "avg_output_tokens": 21.3,
+    "cost_per_1000_inr": 30.37,
+    "cost_per_1000_inr_provider_cache": 30.37,
+    "avg_latency_s": 1.94,
+    "median_latency_s": 0.0,
+    "avg_latency_llm_only_s": 5.82,
+    "llm_calls_per_15": 5.0,
+    "truncated": 0,
+    "replayed": 0,
+    "models": [
+      "glm-5.1"
+    ],
+    "judge_by_run": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "hand_run1": [
+      0,
+      0
+    ]
+  },
+  {
+    "version": "step1_retrieval",
+    "label": "+ retrieval",
+    "runs": 1,
+    "avg_input_tokens": 325.2,
+    "avg_output_tokens": 95.8,
+    "cost_per_1000_inr": 91.64,
+    "cost_per_1000_inr_provider_cache": 91.64,
+    "avg_latency_s": 6.27,
+    "median_latency_s": 6.24,
+    "avg_latency_llm_only_s": 6.27,
+    "llm_calls_per_15": 15.0,
+    "truncated": 0,
+    "replayed": 0,
+    "models": [
+      "glm-5.1"
+    ],
+    "judge_by_run": [
+      [
+        0,
+        0
+      ]
+    ],
+    "hand_run1": [
+      0,
+      0
+    ]
+  },
+  {
+    "version": "step2_concise",
+    "label": "+ short-answer rules",
+    "runs": 1,
+    "avg_input_tokens": 415.5,
+    "avg_output_tokens": 48.8,
+    "cost_per_1000_inr": 91.08,
+    "cost_per_1000_inr_provider_cache": 91.08,
+    "avg_latency_s": 6.1,
+    "median_latency_s": 5.39,
+    "avg_latency_llm_only_s": 6.1,
+    "llm_calls_per_15": 15.0,
+    "truncated": 0,
+    "replayed": 0,
+    "models": [
+      "glm-5.1"
+    ],
+    "judge_by_run": [
+      [
+        0,
+        0
+      ]
+    ],
+    "hand_run1": [
+      0,
+      0
+    ]
+  },
+  {
+    "version": "step4_skip",
+    "label": "+ fixed order-status reply",
+    "runs": 1,
+    "avg_input_tokens": 390.1,
+    "avg_output_tokens": 52.3,
+    "cost_per_1000_inr": 87.82,
+    "cost_per_1000_inr_provider_cache": 87.82,
+    "avg_latency_s": 5.09,
+    "median_latency_s": 5.17,
+    "avg_latency_llm_only_s": 5.45,
+    "llm_calls_per_15": 14.0,
+    "truncated": 0,
+    "replayed": 0,
+    "models": [
+      "glm-5.1"
+    ],
+    "judge_by_run": [
+      [
+        0,
+        0
+      ]
+    ],
+    "hand_run1": [
+      0,
+      0
+    ]
+  }
+]

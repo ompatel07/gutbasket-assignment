@@ -12,8 +12,12 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent
-MODELS = json.loads((ROOT / "config" / "models.json").read_text(encoding="utf-8"))
 MAX_OUTPUT_TOKENS = 1024  # includes the model's hidden reasoning tokens
+
+# ScaleMax replays an identical request in about 1 second: same text, and no prompt_tokens_details.
+# The eval gives every run its own token cap (1025, 1026, ...), which forces a fresh answer without
+# touching the prompt. Always 0 outside the eval.
+extra_output_tokens = 0
 
 # Details of the most recent call. The baseline's call_llm() may only return three
 # values, so the eval runner reads cached_tokens / finish_reason from here.
@@ -42,6 +46,7 @@ def load_env():
 
 
 load_env()
+MODELS = json.loads((ROOT / os.environ.get("MODELS_CONFIG", "config/models.json")).read_text(encoding="utf-8"))
 for _stream in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252, which crashes on the rupee sign
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8")
@@ -62,7 +67,7 @@ def chat(system, user, tier="big"):
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}],
             "temperature": 0,
-            provider["max_tokens_field"]: model.get("max_output_tokens", MAX_OUTPUT_TOKENS),
+            provider["max_tokens_field"]: model.get("max_output_tokens", MAX_OUTPUT_TOKENS) + extra_output_tokens,
             **model["params"],
         },
         timeout=25,
@@ -80,6 +85,7 @@ def chat(system, user, tier="big"):
         output_tokens=usage["completion_tokens"],
         cached_tokens=(usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0,
         finish_reason=body["choices"][0].get("finish_reason"),
+        replayed=model["provider"] == "scalemax" and usage.get("prompt_tokens_details") is None,
     )
     text = (body["choices"][0]["message"].get("content") or "").strip()
     return text, usage["prompt_tokens"], usage["completion_tokens"]

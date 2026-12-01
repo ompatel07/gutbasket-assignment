@@ -8,15 +8,19 @@ Rules that keep the comparison fair:
 - Rate-limit waits happen outside the timer (llm.with_retry), so they never count as latency.
 - Same temperature, token cap and reasoning effort for every version (llm.chat).
 - Every repeat starts with an EMPTY answer cache, so repeats are never served for free.
+- Every run of every version uses its own token cap, so the provider cannot replay an earlier
+  answer (see llm.extra_output_tokens). A replay that still happens is recorded and reported.
+- A version that would only repeat another one is left out: see pointless().
 """
 import argparse
 import json
-import os
+import random
 import time
 
 import baseline
 import brew_buddy
 import llm
+from buddy import decide
 from buddy.cache import AnswerCache
 
 RESULTS = llm.ROOT / "results"
@@ -65,16 +69,31 @@ def ask(run, question, state):
     row.setdefault("decider_tokens", 0)
     row["cached_tokens"] = llm.last_call.get("cached_tokens", 0)
     row["finish_reason"] = llm.last_call.get("finish_reason")
+    row["replayed"] = llm.last_call.get("replayed", False)
+    row["model"] = llm.last_call.get("model")
     return row
+
+
+def pointless():
+    """Versions that would only repeat another one, with the reason."""
+    skip = {}
+    if llm.MODELS["small"]["id"] == llm.MODELS["big"]["id"]:
+        reason = "small and big are the same model"
+        skip.update(baseline_small=reason, step3_routing=reason)
+    if decide.decide("How do I store coffee beans?", brew_buddy.APPROVED.intents) is None:
+        skip["mine_jev"] = "Jev is not available (no key, refused, or down)"
+    return skip
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", nargs="*", choices=list(VERSIONS))
-    names = parser.parse_args().only or list(VERSIONS)
-    if not os.environ.get(llm.MODELS["decider"]["key_env"]):
-        names = [n for n in names if n != "mine_jev"]  # without a key it would just repeat "mine"
+    skip = pointless()
+    for name, reason in skip.items():
+        print(f"leaving out {name}: {reason}")
+    names = [n for n in parser.parse_args().only or list(VERSIONS) if n not in skip]
     RESULTS.mkdir(exist_ok=True)
+    first_cap = random.randrange(1, 200)  # so that a later session does not hit this session's replays
     questions = load_questions()
     for repeat in range(1, max(VERSIONS[n][1] for n in names) + 1):
         active = [n for n in names if VERSIONS[n][1] >= repeat]
@@ -82,6 +101,7 @@ def main():
         rows = {n: [] for n in active}
         for i, question in enumerate(questions, 1):
             for name in active:  # interleaved
+                llm.extra_output_tokens = first_cap + 10 * repeat + list(VERSIONS).index(name)
                 rows[name].append({"n": i, "run": repeat} | ask(VERSIONS[name][0], question, states[name]))
             print(f"run {repeat} question {i}/{len(questions)}", flush=True)
         for name in active:

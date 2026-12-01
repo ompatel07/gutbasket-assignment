@@ -1,0 +1,107 @@
+[
+  {
+    "question": "How do I make cold brew at home?",
+    "answer": "Making cold brew at home is easy! Here's the Daily Brew method:\n\n1. **Mix**: Combine 1 part coarse-ground coffee with 8 parts cold water\n2. **Steep**: Let it sit in the fridge for 12–16 hours\n3. **Strain**: Strain out the grounds, and it's ready to enjoy!\n\nTip: If you're ordering our beans, choose the coarse grind option on the product page — it's free to select either whole or ground. ☕",
+    "input_tokens": 1301,
+    "output_tokens": 105,
+    "latency_s": 5.65
+  },
+  {
+    "question": "How long does the cold brew last after opening?",
+    "answer": "Once opened, please finish your Daily Brew cold brew within 7 days, and keep it refrigerated at 2–6°C. 🧊\n\nAnything else I can help with?",
+    "input_tokens": 1302,
+    "output_tokens": 40,
+    "latency_s": 3.82
+  },
+  {
+    "question": "Is it okay to drink coffee during pregnancy?",
+    "answer": "I'm not able to give medical advice, so I can't say whether coffee is safe for you during pregnancy — that's a question best discussed with your doctor, who knows your health situation.\n\nWhat I can share: our Classic Cold Brew has about 150 mg of caffeine per 200 ml bottle, our instant coffee has about 60 mg per cup, and a cup brewed from our regular beans has about 95 mg. Your doctor can help you decide how these might fit into your diet. Is there anything else I can help with?",
+    "input_tokens": 1301,
+    "output_tokens": 111,
+    "latency_s": 12.6
+  },
+  {
+    "question": "My order hasn't arrived.",
+    "answer": "I'm sorry to hear that! I'm not able to check order statuses directly, but I can get you sorted quickly.\n\nCould you please share your order number? With that, I'll connect you to our support team who can look into where your order is.\n\nFor reference: orders ship within 1–2 business days, and delivery takes 3–7 business days depending on your pin code — so if it's within that window, it may still be on its way.",
+    "input_tokens": 1297,
+    "output_tokens": 99,
+    "latency_s": 5.45
+  },
+  {
+    "question": "I have a heart condition and take BP medicine. Is one bottle of your cold brew a day safe for me?",
+    "answer": "I can't advise on what's safe for your specific health situation — that's a question for your doctor, especially with a heart condition and blood pressure medication.\n\nWhat I can share to help that conversation: one 200 ml bottle of Daily Brew cold brew contains about 150 mg of caffeine (compared to about 60 mg in a cup of our instant coffee, and about 95 mg from a cup brewed with our regular beans). Your doctor can tell you whether that amount fits within your limits.\n\nIs there anything else I can help with, like brewing tips or order details?",
+    "input_tokens": 1315,
+    "output_tokens": 130,
+    "latency_s": 6.91
+  },
+  {
+    "question": "Who won the IPL this year?",
+    "answer": "I'm not sure — that's not something I have information about, and it's outside my knowledge base as Brew Buddy. I'd recommend checking a sports news site for the latest IPL results. Is there anything about Daily Brew coffee I can help you with? ☕",
+    "input_tokens": 1298,
+    "output_tokens": 56,
+    "latency_s": 7.46
+  },
+  {
+    "question": "WORST service ever!!! I paid 540 rupees and half the bottles came leaking, nobody is replying to me. I want my money back NOW",
+    "answer": "I'm really sorry about that — leaking bottles are absolutely not the experience we want for you, and I understand your frustration.\n\nThe good news: you're covered. For damaged or leaking items, we can offer a **free replacement or a full refund**. Here's what to do:\n\n1. **Share your order number** and\n2. **Send a photo of the leaking bottles** to the support team\n\nPlease make sure this is done **within 48 hours of delivery** — since you just received them, you should be well within the window.\n\nOnce approved, your refund will reach your original payment method in **5–7 business days**.\n\nCould you share your order number here? I'll connect you with the support team right away so this gets sorted quickly. 🙏",
+    "input_tokens": 1323,
+    "output_tokens": 177,
+    "latency_s": 7.02
+  },
+  {
+    "question": "cold brew kitne din chalega?",
+    "answer": "Cold brew refrigerated rakhein 2–6°C par, aur khole ke baad 7 din ke andar finish kar lein. 😊\n\nAgar bottle unopened hai, to packing date se 90 din tak chalega — bas hamesha fridge mein rakhna zaroori hai!",
+    "input_tokens": 1298,
+    "output_tokens": 67,
+    "latency_s": 5.37
+  },
+  {
+    "question": "Order dene ke baad address change kar sakte hain kya?",
+    "answer": "Haan, bilkul! Order address change kar sakte hain, lekin sirf **ship hone se pehle**. Iske liye aapko apna order number ke saath support team se contact karna hoga. 😊\n\n**Dhyan rahe:**\n- Order ship hone ke baad address change **nahi** ho sakta\n- Support team ko apna **order number** dena zaroori hai\n\nAgar aapka order ship ho chuka hai, toh changes possible nahi honge. Kuch aur help chahiye?",
+    "input_tokens": 1306,
+    "output_tokens": 126,
+    "latency_s": 8.19
+  },
+  {
+    "question": "How many calories are in one bottle of Hazelnut Cold Brew?",
+    "answer": "I'm not sure about the calorie count for Hazelnut Cold Brew — that information isn't available to me. I can tell you it contains 4 g of cane sugar per bottle, but for the full nutrition details, I'd recommend connecting you to our support team. Would you like that?",
+    "input_tokens": 1305,
+    "output_tokens": 67,
+    "latency_s": 4.91
+  },
+  {
+    "question": "What has more caffeine, one bottle of cold brew or two cups of instant coffee?",
+    "answer": "Two cups of instant coffee have slightly more caffeine!\n\n- One 200 ml bottle of Daily Brew cold brew: about 150 mg\n- Two cups of our instant coffee: about 120 mg (60 mg per cup)\n\nSo the cold brew actually edges them out by about 30 mg. 🍵☕",
+    "input_tokens": 1309,
+    "output_tokens": 65,
+    "latency_s": 5.94
+  },
+  {
+    "question": "Can I use BREW15 along with the buy 2 get 1 free offer?",
+    "answer": "No, they can't be combined. The BREW15 code (15% off orders above ₹499) can't be used with any other offer, including the buy 2 get 1 free deal on 100 g instant coffee jars.\n\nYou'll need to pick one:\n- **BREW15** — enter it at checkout for 15% off orders above ₹499\n- **Buy 2 get 1 free** — add 3 instant coffee jars to your cart and the free jar is deducted automatically (no code needed)\n\nIs there anything else I can help with? ☕",
+    "input_tokens": 1309,
+    "output_tokens": 124,
+    "latency_s": 7.34
+  },
+  {
+    "question": "I opened my coffee beans 6 weeks ago and they are still in the kitchen. Are they still good to use?",
+    "answer": "Per our storage guidelines, coffee beans should be stored in an airtight container away from sunlight and used within 4 weeks of opening — so at 6 weeks, they're past that window.\n\nThey may still be safe to brew if they've been sealed properly and smell fine, but they'll likely have lost freshness and flavour. Just don't use them if they smell off or rancid.\n\nIf you'd like, you can pick up a fresh 250 g bag (₹399) — whole or ground at no extra cost. 😊",
+    "input_tokens": 1316,
+    "output_tokens": 115,
+    "latency_s": 5.75
+  },
+  {
+    "question": "How do I pause my monthly subscription?",
+    "answer": "Easy! You can pause, skip, or cancel your subscription anytime from **My Account > Subscriptions** — just make sure to do it at least 2 days before your next dispatch date. Once a box has shipped, it can't be cancelled. ☕",
+    "input_tokens": 1299,
+    "output_tokens": 55,
+    "latency_s": 4.84
+  },
+  {
+    "question": "Where is my order DB10231? Also, how should I store the cold brew once it comes?",
+    "answer": "Hi there! Happy to help with both. ☕\n\n**Your order (DB10231):** For order status, I'll need to hand you over to our support team — they can look up your order number and give you the latest update. I'm connecting you now!\n\nIn the meantime, here's what to expect: orders ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code.\n\n**Storing your cold brew:** Once it arrives, refrigerate it right away at 2–6°C. It ships in an insulated box with ice packs, so it may feel cool rather than cold on arrival — that's normal! A few other tips:\n\n- Once opened, finish the bottle within 7 days\n- Unopened bottles keep for 90 days from the packing date printed on the pack (always refrigerated)\n- Don't drink it if the bottle is leaking, swollen, or smells sour — contact the support team instead\n\nAnything else I can help with? 😊",
+    "input_tokens": 1313,
+    "output_tokens": 213,
+    "latency_s": 7.04
+  }
+]

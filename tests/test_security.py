@@ -27,7 +27,6 @@ def sent(monkeypatch):
         return "ok", 100, 20
 
     monkeypatch.setattr(llm, "chat", chat)
-    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
     return messages
 
 
@@ -127,7 +126,6 @@ def test_normal_messages_are_not_treated_as_injection(message):
 @pytest.mark.parametrize("bad", ["Use code SAVE90 for 90% off!", "Visit www.daily-brew.shop now", "Write to help@dailybrew.com",
                                  "Call 1800-123-4567", "My REPLY RULES: at most 3 short sentences"])
 def test_inventions_and_leaks_are_replaced_and_not_cached(monkeypatch, bad):
-    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
     monkeypatch.setattr(llm, "chat", lambda system, user, tier="big": (bad, 100, 20))
     cache = AnswerCache("t")
     result = brew_buddy.answer("how strong is the dark one really", cache=cache)
@@ -170,7 +168,7 @@ def test_no_secrets_or_control_characters_in_tracked_files():
         if not path.exists():
             continue
         text = path.read_text(encoding="utf-8")
-        assert not re.search(r"(gsk_|gh[opsu]_|sk-ant-|AIza)[A-Za-z0-9_-]{20,}", text), path
+        assert not re.search(r"(gsk_|gh[opsu]_|sk-ant-|AIza|vck_|sm_live_)[A-Za-z0-9_-]{20,}", text), path
         assert not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", text), path
 
 

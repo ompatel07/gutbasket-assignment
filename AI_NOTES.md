@@ -24,7 +24,7 @@ The AI wrote the held-out questions and then the rules in the same session. Comm
 questions first does not help when the author remembers them, so 30/30 proved very little (see 1).
 
 - **Fix:** the README labels that score as optimistic. `eval/make_blind_set.py` has a different
-  model, which sees only the KB, write a second test set. Both scores are reported.
+  model, which sees only the KB, write a second test set. Not run yet: it needs an API key.
 
 ### 3. The medical check missed most indirect wording
 

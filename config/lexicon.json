@@ -1,0 +1,27 @@
+{
+  "_about": "Search vocabulary. Kept OUTSIDE kb/ on purpose: the baseline sends every file in kb/, so putting this there would inflate the baseline's tokens and flatter our numbers.",
+  "stopwords": ["a", "an", "the", "is", "are", "am", "was", "were", "be", "been", "i", "me", "my", "we", "our", "you", "your", "it", "its", "they", "them", "this", "that", "these", "those", "to", "of", "in", "on", "at", "for", "from", "with", "and", "or", "but", "if", "so", "as", "by", "do", "does", "did", "can", "could", "should", "would", "will", "shall", "may", "have", "has", "had", "what", "which", "who", "how", "when", "where", "why", "there", "here", "any", "some", "also", "please", "hi", "hello", "hey", "tell", "want", "need", "get", "got", "just", "still", "yet", "daily", "use", "used", "one", "kya", "hai", "hain", "ho", "hu", "hoon", "ka", "ki", "ke", "ko", "se", "mein", "main", "mera", "meri", "mere", "aur", "ya", "kar", "karu", "karna", "sakte", "sakta", "sakti", "bhai", "yaar", "ji", "ye", "yeh", "wo", "woh", "koi", "raha", "rahi"],
+  "hinglish_markers": ["kya", "hai", "hain", "nahi", "nhi", "kaise", "kitne", "kitna", "kitni", "kab", "kahan", "kaha", "mera", "meri", "mere", "mujhe", "chahiye", "ka", "ki", "ke", "ko", "se", "mein", "aur", "din", "tak", "chalega", "aaya", "aya", "bhai", "yaar", "sakte", "sakta", "karna", "kar", "karu", "raha", "wapas", "paise", "abhi"],
+  "synonyms": {
+    "din": ["days"], "hafte": ["weeks"], "mahine": ["months"], "ghante": ["hours"],
+    "chalega": ["finish within", "shelf life"], "chalegi": ["finish within", "shelf life"],
+    "last": ["finish within", "shelf life"], "expire": ["shelf life"], "expiry": ["shelf life"],
+    "kharab": ["damaged", "shelf life"], "theek": ["shelf life"], "fresh": ["shelf life"],
+    "khula": ["opened"], "kholne": ["opened"], "khol": ["opened"], "khuli": ["opened"],
+    "band": ["unopened"], "sealed": ["unopened"],
+    "rakhna": ["keep store refrigerated"], "rakhe": ["keep store refrigerated"], "rakhu": ["keep store refrigerated"],
+    "fridge": ["refrigerated"], "storage": ["store keep"], "store": ["keep refrigerated airtight"],
+    "banau": ["make"], "banaye": ["make"], "banana": ["make"], "banate": ["make"], "banti": ["make"],
+    "prepare": ["make"], "recipe": ["make mix"], "doodh": ["milk"], "pani": ["water"],
+    "thanda": ["cold", "iced"], "thande": ["cold", "iced"], "thandi": ["cold", "iced"], "garam": ["hot", "warm"],
+    "paise": ["refund", "price"], "paisa": ["refund", "price"], "money": ["refund"], "wapas": ["refund", "returned"], "return": ["returned refund"],
+    "kimat": ["price"], "daam": ["price"], "rate": ["price"], "cost": ["price"], "mehenga": ["price"],
+    "leak": ["damaged", "leaking"], "broken": ["damaged"], "tuta": ["damaged"], "toota": ["damaged"], "galat": ["wrong"], "replace": ["replacement"],
+    "pata": ["address"], "badalna": ["changed"], "badal": ["changed"], "change": ["changed"], "cancel": ["cancelled"],
+    "chhoot": ["off code"], "discount": ["off code"], "coupon": ["code"], "promo": ["code off"], "deal": ["offer"], "offer": ["offers"],
+    "charge": ["fee shipping"], "shipping": ["delivery"], "delivery": ["shipping"], "parcel": ["order"], "package": ["order"], "cod": ["cash on delivery"], "payment": ["accept cards UPI"], "pay": ["accept cards UPI"], "gpay": ["UPI"],
+    "strong": ["stronger caffeine"], "nuts": ["tree nuts"], "cheeni": ["sugar"], "vegan": ["milk"],
+    "pause": ["subscription"], "stop": ["cancel", "pause"], "unsubscribe": ["subscription cancel"], "box": ["subscription"], "monthly": ["subscription"],
+    "pregnant": ["pregnancy"], "dawai": ["medication"], "medicine": ["medication"], "tablet": ["medication"]
+  }
+}

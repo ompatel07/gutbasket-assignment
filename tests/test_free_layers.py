@@ -25,7 +25,7 @@ MEDICAL_PLUS_MORE = [
     "my baby shower is next week, do you have party packs", "is it safe for my health data on your site",
     "blood orange cold brew is good, do you have it", "I am pregnant, how much caffeine in one bottle?",
 ]
-# The first "nothing in the KB" rule turned these away.
+# Wrongly answered by an earlier version of a free layer, or close look-alikes.
 MUST_REACH_A_MODEL = [
     "is it organic", "how soon will I receive things", "where do you source from", "what's inside", "any festive sale",
     "my name is spelled incorrectly", "I can't log in", "app crash", "I want compensation", "you people are liars",

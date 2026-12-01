@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 import baseline
 import brew_buddy
 import llm
+from buddy import guard
 
 MAX_CHARS = 300
 MAX_PER_MINUTE = 12
@@ -75,7 +76,7 @@ def handle_ask(body, ip):
         out = {"mine": with_cost(mine, mine["tier"])}
         if compare:
             try:
-                out["baseline"] = with_cost(baseline.answer(question), "big")
+                out["baseline"] = with_cost(baseline.answer(guard.redact(question)), "big")
             except Exception:  # the comparison is optional: never lose the real answer over it
                 out["baseline"] = None
         return 200, out

@@ -91,6 +91,11 @@ def test_phone_and_email_never_leave_and_are_never_cached(sent, message):
     assert sent and not re.search(r"98765|asha", sent[0]) and len(cache._items) == 0
 
 
+def test_comparison_baseline_also_gets_the_redacted_message(sent):
+    web.handle_ask({"question": "call 9876500011, how strong is the dark one", "compare": True}, "7.7.7.7")
+    assert len(sent) == 2 and not any("98765" in message for message in sent)
+
+
 def test_jev_also_gets_the_redacted_message(sent, monkeypatch):
     seen = []
     monkeypatch.setattr(decide, "decide", lambda message, intents: seen.append(message))

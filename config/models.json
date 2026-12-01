@@ -2,18 +2,50 @@
   "base_url": "https://api.groq.com/openai/v1",
   "big": {
     "id": "openai/gpt-oss-120b",
-    "usd_per_million": {"input": 0.33, "cached_input": 0.17, "output": 0.71},
-    "params": {"reasoning_effort": "low", "include_reasoning": false}
+    "usd_per_million": {
+      "input": 0.33,
+      "cached_input": 0.17,
+      "output": 0.71
+    },
+    "params": {
+      "reasoning_effort": "low",
+      "include_reasoning": false
+    }
   },
   "small": {
     "id": "openai/gpt-oss-20b",
-    "usd_per_million": {"input": 0.17, "cached_input": 0.09, "output": 0.36},
-    "params": {"reasoning_effort": "low", "include_reasoning": false}
+    "usd_per_million": {
+      "input": 0.17,
+      "cached_input": 0.09,
+      "output": 0.36
+    },
+    "params": {
+      "reasoning_effort": "low",
+      "include_reasoning": false
+    }
   },
   "judge": {
     "id": "qwen/qwen3.8-27b",
-    "usd_per_million": {"input": 0.80, "cached_input": 0.80, "output": 4.00},
-    "params": {"reasoning_effort": "none"}
+    "usd_per_million": {
+      "input": 0.8,
+      "cached_input": 0.8,
+      "output": 4.0
+    },
+    "params": {
+      "reasoning_effort": "none"
+    }
+  },
+  "writer": {
+    "id": "qwen/qwen3.8-27b",
+    "usd_per_million": {
+      "input": 0.8,
+      "cached_input": 0.8,
+      "output": 4.0
+    },
+    "params": {
+      "reasoning_effort": "none"
+    },
+    "max_output_tokens": 4000
   },
   "prices_source": "console.groq.com/docs/models and /docs/model/<id>, read 2026-12-01",
   "usd_inr": 92.31,

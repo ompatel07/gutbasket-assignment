@@ -5,43 +5,53 @@
 3. complaint or several questions in one message -> LLM, big model.
 4. everything else -> LLM, small model.
 
-Skipping the LLM is only safe when order status is the ONLY thing asked, so any sign of a
-second intent (refund, cancel, leak, "how", ...) blocks the skip. A missed skip costs a
-fraction of a paisa; a wrong skip ignores a customer.
+Skipping the LLM is only right when order status is the ONLY thing asked. Version 1 matched
+status phrases and then blocked a list of other intents; it failed open ("Where is my coffee
+grown?" was skipped). This version fails closed: the skip happens only if EVERY word of the
+message is in the small STATUS_WORDS vocabulary, so any unknown word sends it to the LLM.
+A missed skip costs about a paisa; a wrong skip ignores a customer.
 """
 import re
 from dataclasses import dataclass
 
-MEDICAL = re.compile(
-    r"pregnan|breast ?feed|\bheart\b|cardiac|\bbp\b|blood pressure|medicin|medicat|medical|\btablets?\b|"
-    r"\bpills?\b|\bdawai?\b|diabet|doctor|anxiety|palpitation|insomnia|acidity|gastri|ulcer|thyroid|kidney|"
-    r"\bliver\b|allerg|surgery|migraine|asthma|epilep|\bkids?\b|\bchild|\bbab(y|ies)\b|bacch|toddler|"
-    r"year[- ]old|symptom|disease|chest pain|cholesterol|\bpcod|\bpcos|\bsafe for\b", re.I)
+from buddy.text import words
 
-THING = r"(order|parcel|package|shipment|delivery|courier|coffee|cold brew|beans)"
-NOT = r"(hasn'?t|has not|haven'?t|have not|not|never|didn'?t|did not|isn'?t)"
-NAHI = r"(nahi|nahin|nhi|nai)"
-ORDER_STATUS = [re.compile(p, re.I) for p in (
-    rf"\bwhere('?s| is| are)? my {THING}",
-    rf"\b(my|the) {THING}\b.{{0,25}}\b{NOT}\b.{{0,15}}\b(arriv|come|came|deliver|reach|receiv)",
-    rf"\b{NOT}\b.{{0,12}}\b(received?|got|get)\b.{{0,15}}\b{THING}",
-    rf"\b{THING}\b.{{0,15}}\bstatus\b|\bstatus of\b.{{0,15}}\b{THING}",
-    rf"\btrack(ing)?\b.{{0,25}}\b(order|parcel|package|shipment|updat)",
-    rf"\bwhen (will|is)\b.{{0,10}}\bmy {THING}\b",
-    rf"\b{THING}\b.{{0,30}}\b{NAHI}\b.{{0,8}}\b(aaya|aya|aayi|ayi|mila|mili|pahun?cha|pohcha)",
-    rf"\b(mera|meri|mere)\b.{{0,15}}\b{THING}\b.{{0,15}}\b(kahan?|kidhar|kab)\b",
-    rf"\bkab\b.{{0,25}}\b(mera|meri|mere)\b.{{0,15}}\b{THING}",
-)]
-OTHER_INTENT = re.compile(
-    r"\balso\b|\bhow\b|\bcancel|refund|\breturn|\bmoney\b|\bpais[ea]\b|\bwapas\b|\bchang|address|damag|\bleak|"
-    r"broken|\bwrong\b|missing|\bwarm\b|expir|replac|coupon|\bcode\b|\bstore\b|\bstorage\b|caffeine|\bprice\b|"
-    r"\bcharges?\b|subscri|kaise|\bgalat\b|kharab|toota|\btuta\b|badal", re.I)
+MEDICAL = re.compile(
+    r"pregnan|\bexpecting\b|garbh|breast ?feed|nursing|newborn|lactat|\bheart\b|cardiac|\bdil (ki|ke|ka)\b|dhadkan|"
+    r"\bbp\b|blood|medicin|medicat|medical|\btablets?\b|\bpills?\b|\bdawai?\b|diabet|sugar (hai|patient|level|problem)|"
+    r"high sugar|doctor|anxiety|palpitation|insomnia|neend|acidity|gastri|ulcer|thyroid|kidney|\bliver\b|allerg|"
+    r"surgery|migraine|headache|dizz|nausea|vomit|asthma|epilep|\bkids?\b|\bchild|\bbab(y|ies)\b|bacch|toddler|"
+    r"year[- ]old|symptom|disease|bimar|beemar|chest pain|\bdard\b|cholesterol|\bpcod|\bpcos|\bhealth|side effect|"
+    r"(lose|losing|reduce) weight|weight loss|\bsafe for\b|bad for (me|you)\b", re.I)
+
+# --- order status: a small closed vocabulary -------------------------------------------------
+THINGS = set("order orders parcel package shipment delivery coffee".split())
+ASKING = set("""where wheres when status track tracking update updates updated updating late delay delayed
+    waiting kahan kaha kidhar kab""".split())
+NEGATION = set("not never no hasnt havent isnt didnt hasn haven isn didn nahi nahin nhi nai".split())
+ARRIVAL = set("""arrive arrived come came deliver delivered delivery reach reached receive received get got
+    ship shipped dispatched aaya aya aayi ayi aayega ayega aayegi mila mili milega milegi pahucha pahuncha pohcha
+    pahunchega hogi hoga""".split())
+GLUE = set("""i my mine me the a is are it its has have been was will be in on for of since from any still yet
+    now please pls hi hello hey sir madam team bhai t s and but placed ordered last week weeks day days ago today
+    yesterday number id mera meri mere ka ki ke ko hai h abhi tak se din ho gaya gaye
+    worst service pathetic terrible horrible ridiculous""".split())
+STATUS_WORDS = THINGS | ASKING | NEGATION | ARRIVAL | GLUE
+ORDER_ID = re.compile(r"\bDB\d{4,6}\b", re.I)
+
+
+def is_order_status_only(message):
+    has_id = bool(ORDER_ID.search(message))
+    tokens = {w for w in words(ORDER_ID.sub(" ", message)) if not w.isdigit()}
+    about_order = has_id or tokens & THINGS
+    asks_status = tokens & ASKING or (tokens & NEGATION and tokens & ARRIVAL)
+    return bool(about_order and asks_status and tokens <= STATUS_WORDS)
+
 
 ANGRY = re.compile(
     r"worst|pathetic|terrible|horrible|disgust|useless|fraud|scam|cheat|\bangry\b|fed up|ridiculous|"
     r"consumer (court|forum)|never (again|buying)|bakwas|ghatiya|!{2,}", re.I)
 PROBLEM = re.compile(r"damag|\bleak|broken|\bwrong\b|missing|refund|money back|kharab|galat|toota", re.I)
-ORDER_ID = re.compile(r"\bDB\d{4,6}\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -54,15 +64,13 @@ class Route:
 
 
 def classify(message):
-    order_id = bool(ORDER_ID.search(message))
-    angry = bool(ANGRY.search(message))
     if MEDICAL.search(message):
         return Route("llm", "big", "medical", medical=True, personal=True)
-    if (any(p.search(message) for p in ORDER_STATUS)
-            and not OTHER_INTENT.search(message) and len(message.split()) <= 25):
+    if is_order_status_only(message):
         return Route("order_status", "small", "order status only", personal=True)
-    if angry or PROBLEM.search(message):
+    if ANGRY.search(message) or PROBLEM.search(message):
         return Route("llm", "big", "complaint", personal=True)
+    personal = bool(ORDER_ID.search(message))
     if message.count("?") > 1 or re.search(r"\balso\b", message, re.I):
-        return Route("llm", "big", "several questions", personal=order_id)
-    return Route("llm", "small", "simple", personal=order_id)
+        return Route("llm", "big", "several questions", personal=personal)
+    return Route("llm", "small", "simple", personal=personal)

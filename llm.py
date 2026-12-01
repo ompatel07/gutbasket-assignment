@@ -53,7 +53,7 @@ def chat(system, user, tier="big"):
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}],
             "temperature": 0,
-            "max_completion_tokens": MAX_OUTPUT_TOKENS,
+            "max_completion_tokens": model.get("max_output_tokens", MAX_OUTPUT_TOKENS),
             **model["params"],
         },
         timeout=60,

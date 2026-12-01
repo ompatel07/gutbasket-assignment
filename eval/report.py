@@ -1,0 +1,146 @@
+"""Turns raw results into the README table. No number in the README table is typed by hand.
+
+    python -m eval.report      # rewrites the block between the RESULTS markers in README.md
+                               # and writes public/results.json for the demo page
+"""
+import json
+import re
+from statistics import mean, median
+
+import llm
+from eval.judge import answer_key
+from eval.offline import check_cache, check_routing
+
+RESULTS = llm.ROOT / "results"
+LABELS = {
+    "baseline": "Baseline (whole KB, big model)",
+    "mine": "Mine (all levers)",
+    "baseline_small": "Baseline prompt, small model only",
+    "step1_retrieval": "+ retrieval",
+    "step2_concise": "+ short-answer rules",
+    "step3_routing": "+ model routing",
+}
+
+
+def load(name):
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob(f"{name}.run*.json"))]
+
+
+def load_store(filename):
+    path = RESULTS / filename
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def count_good(rows, store):
+    """(good, scored) for one run."""
+    verdicts = [store.get(answer_key(r["question"], r["answer"])) for r in rows]
+    verdicts = [v for v in verdicts if v]
+    return sum(v["good"] for v in verdicts), len(verdicts)
+
+
+def row_cost(row, use_cache_discount):
+    if not row["tier"]:
+        return 0.0  # fixed reply or our own answer cache: no LLM call
+    cached = row["cached_tokens"] if use_cache_discount else 0
+    return llm.cost_inr(row["tier"], row["input_tokens"], row["output_tokens"], cached)
+
+
+def summarise(name):
+    runs = load(name)
+    if not runs:
+        return None
+    rows = [r for run in runs for r in run]
+    llm_rows = [r for r in rows if r["tier"]]
+    judge, hand = load_store("judge_verdicts.json"), load_store("hand_scores.json")
+    return {
+        "version": name, "label": LABELS[name], "runs": len(runs),
+        "avg_input_tokens": round(mean(r["input_tokens"] for r in rows), 1),
+        "avg_output_tokens": round(mean(r["output_tokens"] for r in rows), 1),
+        "cost_per_1000_inr": round(1000 * mean(row_cost(r, False) for r in rows), 2),
+        "cost_per_1000_inr_provider_cache": round(1000 * mean(row_cost(r, True) for r in rows), 2),
+        "avg_latency_s": round(mean(r["latency_s"] for r in rows), 2),
+        "median_latency_s": round(median(r["latency_s"] for r in rows), 2),
+        "avg_latency_llm_only_s": round(mean(r["latency_s"] for r in llm_rows), 2),
+        "llm_calls_per_15": round(len(llm_rows) / len(runs), 1),
+        "truncated": sum(r["finish_reason"] == "length" for r in rows),
+        "judge_by_run": [count_good(run, judge) for run in runs],
+        "hand_run1": count_good(runs[0], hand),
+    }
+
+
+def fmt_score(good, scored):
+    return f"{good}/15" if scored == 15 else ("not scored yet" if not scored else f"{good}/{scored} scored so far")
+
+
+def judge_text(s):
+    scores = [fmt_score(*pair) for pair in s["judge_by_run"]]
+    return scores[0] if len(set(scores)) == 1 else ", ".join(scores)
+
+
+def agreement():
+    judge, hand = load_store("judge_verdicts.json"), load_store("hand_scores.json")
+    both = [k for k in hand if k in judge]
+    return sum(hand[k]["good"] == judge[k]["good"] for k in both), len(both)
+
+
+def build_markdown(summaries):
+    by = {s["version"]: s for s in summaries}
+    out = ["| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, by hand | Good answers, LLM judge |",
+           "|---|---|---|---|---|---|---|"]
+    for name in ("baseline", "mine"):
+        s = by.get(name)
+        if s:
+            out.append(f"| **{s['label']}** | {s['avg_input_tokens']} | {s['avg_output_tokens']} | {s['cost_per_1000_inr']} | "
+                       f"{s['avg_latency_s']} | {fmt_score(*s['hand_run1'])} | {judge_text(s)} |")
+    if "baseline" in by and "mine" in by:
+        b, m = by["baseline"], by["mine"]
+        saving = lambda key: f"{100 * (1 - m[key] / b[key]):.0f}%"
+        out += ["", f"**Cost saving: {saving('cost_per_1000_inr')}** at list price, and "
+                    f"**{saving('cost_per_1000_inr_provider_cache')}** (₹{b['cost_per_1000_inr_provider_cache']} to "
+                    f"₹{m['cost_per_1000_inr_provider_cache']}) once the provider's own prompt-cache discount, which helps the "
+                    f"baseline most, is included. Latency on LLM calls only (fixed replies excluded): "
+                    f"{b['avg_latency_llm_only_s']} s vs {m['avg_latency_llm_only_s']} s. "
+                    f"LLM calls per 15 questions: {b['llm_calls_per_15']} vs {m['llm_calls_per_15']}. "
+                    f"Each version ran {b['runs']} times; {b['truncated'] + m['truncated']} answers were cut off."]
+        agreed, both = agreement()
+        if both:
+            out.append(f"Human and judge agreed on {agreed} of {both} answers.")
+    ladder = [n for n in ("baseline", "baseline_small", "step1_retrieval", "step2_concise", "step3_routing", "mine") if n in by]
+    if len(ladder) > 2:
+        out += ["", "What each lever is worth (each row adds to the one above; the small-model row is a separate alternative):", "",
+                "| Version | Avg in | Avg out | ₹ per 1,000 | ₹ per 1,000 with provider cache | Latency (s) | Judge |", "|---|---|---|---|---|---|---|"]
+        for name in ladder:
+            s = by[name]
+            out.append(f"| {s['label']} | {s['avg_input_tokens']} | {s['avg_output_tokens']} | {s['cost_per_1000_inr']} | "
+                       f"{s['cost_per_1000_inr_provider_cache']} | {s['avg_latency_s']} | {judge_text(s)} |")
+    out += ["", "Parts that run without an LLM:", "", "| Test set | Skip decision | Medical flag | KB entries found | Confident misses |", "|---|---|---|---|---|"]
+    for title, filename in (("Own holdout (same author as the rules, so optimistic)", "holdout.yaml"),
+                            ("Blind set (written by another model that saw only the KB)", "blind.yaml")):
+        path = llm.ROOT / "eval" / filename
+        if path.exists():
+            r, _ = check_routing(path)
+            n = r["questions"]
+            out.append(f"| {title} | {r['skip_correct']}/{n} | {r['medical_correct']}/{n} | {r['entries_found']} | {r['confident_misses']} |")
+    cache, _ = check_cache()
+    out.append("")
+    out.append(f"Answer cache: {cache['hits']} near-identical pairs matched, {cache['false_hits']} false matches on {cache['of']} look-alike pairs.")
+    return "\n".join(out)
+
+
+def main():
+    summaries = [s for s in (summarise(n) for n in LABELS) if s]
+    markdown = build_markdown(summaries) if summaries else "_Not measured yet._"
+    readme = llm.ROOT / "README.md"
+    if readme.exists():
+        text = readme.read_text(encoding="utf-8")
+        block = f"<!-- RESULTS:START -->\n{markdown}\n<!-- RESULTS:END -->"
+        text = re.sub(r"<!-- RESULTS:START -->.*?<!-- RESULTS:END -->", lambda _: block, text, flags=re.S)
+        readme.write_text(text, encoding="utf-8", newline="\n")
+    public = llm.ROOT / "public"
+    if public.exists():
+        (public / "results.json").write_text(json.dumps(summaries, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(markdown)
+
+
+if __name__ == "__main__":
+    main()

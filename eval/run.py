@@ -1,0 +1,88 @@
+"""Runs every version on the 15 questions and stores raw results in results/.
+
+    python -m eval.run                 # everything (about 15-20 min on Groq's free tier)
+    python -m eval.run --only mine     # one version
+
+Rules that keep the comparison fair:
+- Baseline and mine are interleaved question by question, so both see the same network.
+- Rate-limit waits happen outside the timer (llm.with_retry), so they never count as latency.
+- Same temperature, token cap and reasoning effort for every version (llm.chat).
+- Every repeat starts with an EMPTY answer cache, so repeats are never served for free.
+"""
+import argparse
+import json
+import time
+
+import baseline
+import brew_buddy
+import llm
+from buddy.cache import AnswerCache
+
+RESULTS = llm.ROOT / "results"
+
+
+def run_mine(levers):
+    def run(question, state):
+        cache = state.setdefault("cache", AnswerCache("eval"))
+        return brew_buddy.answer(question, levers=frozenset(levers), cache=cache)
+    return run
+
+
+def run_baseline(question, state):
+    return baseline.answer(question) | {"source": "llm", "tier": "big", "kb_ids": ["all"]}
+
+
+def run_baseline_small(question, state):
+    """The laziest possible saving: same prompt, whole KB, just the small model."""
+    start = time.time()
+    text, tok_in, tok_out = llm.chat(baseline.SYSTEM_PROMPT.format(kb=baseline.load_kb()), question, tier="small")
+    return {"question": question, "answer": text, "input_tokens": tok_in, "output_tokens": tok_out,
+            "latency_s": round(time.time() - start, 3), "source": "llm", "tier": "small", "kb_ids": ["all"]}
+
+
+# name -> (how to run it, repeats). Each lever is added on top of the previous row.
+VERSIONS = {
+    "baseline": (run_baseline, 3),
+    "mine": (run_mine(brew_buddy.ALL_LEVERS), 3),
+    "baseline_small": (run_baseline_small, 1),
+    "step1_retrieval": (run_mine({"retrieval"}), 1),
+    "step2_concise": (run_mine({"retrieval", "concise"}), 1),
+    "step3_routing": (run_mine({"retrieval", "concise", "routing"}), 1),
+}
+
+
+def load_questions():
+    lines = (llm.ROOT / "eval" / "questions.txt").read_text(encoding="utf-8").splitlines()
+    return [q.strip() for q in lines if q.strip()]
+
+
+def ask(run, question, state):
+    llm.last_call.clear()
+    row = llm.with_retry(run, question, state)
+    row["cached_tokens"] = llm.last_call.get("cached_tokens", 0)
+    row["finish_reason"] = llm.last_call.get("finish_reason")
+    return row
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", nargs="*", choices=list(VERSIONS))
+    names = parser.parse_args().only or list(VERSIONS)
+    RESULTS.mkdir(exist_ok=True)
+    questions = load_questions()
+    for repeat in range(1, max(VERSIONS[n][1] for n in names) + 1):
+        active = [n for n in names if VERSIONS[n][1] >= repeat]
+        states = {n: {} for n in active}
+        rows = {n: [] for n in active}
+        for i, question in enumerate(questions, 1):
+            for name in active:  # interleaved
+                rows[name].append({"n": i, "run": repeat} | ask(VERSIONS[name][0], question, states[name]))
+            print(f"run {repeat} question {i}/{len(questions)}", flush=True)
+        for name in active:
+            path = RESULTS / f"{name}.run{repeat}.json"
+            path.write_text(json.dumps(rows[name], indent=2, ensure_ascii=False), encoding="utf-8")
+    print("done:", ", ".join(names))
+
+
+if __name__ == "__main__":
+    main()

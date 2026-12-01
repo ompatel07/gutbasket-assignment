@@ -1,0 +1,12 @@
+- id: kb-004
+  topic: orders
+  text: Orders ship in 1–2 business days. Delivery takes 3–7 business days depending on pin code. For order status, ask for the order number and hand over to the support team.
+- id: kb-018
+  topic: orders
+  text: An order can be cancelled or its delivery address changed only before it ships, by giving the support team the order number. After it ships, changes are not possible.
+- id: kb-019
+  topic: orders
+  text: For a damaged, leaking or wrong item, share the order number and a photo with the support team within 48 hours of delivery to get a free replacement or a refund. Refunds reach the original payment method in 5–7 business days. Opened products cannot be returned because of taste.
+- id: kb-020
+  topic: orders
+  text: We accept UPI, cards, net banking and cash on delivery up to ₹2,000 (COD fee ₹40). Shipping is free above ₹499, otherwise ₹49.

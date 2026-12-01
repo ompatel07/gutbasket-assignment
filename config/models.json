@@ -1,0 +1,21 @@
+{
+  "base_url": "https://api.groq.com/openai/v1",
+  "big": {
+    "id": "openai/gpt-oss-120b",
+    "usd_per_million": {"input": 0.33, "cached_input": 0.17, "output": 0.71},
+    "params": {"reasoning_effort": "low", "include_reasoning": false}
+  },
+  "small": {
+    "id": "openai/gpt-oss-20b",
+    "usd_per_million": {"input": 0.17, "cached_input": 0.09, "output": 0.36},
+    "params": {"reasoning_effort": "low", "include_reasoning": false}
+  },
+  "judge": {
+    "id": "qwen/qwen3.8-27b",
+    "usd_per_million": {"input": 0.80, "cached_input": 0.80, "output": 4.00},
+    "params": {"reasoning_effort": "none"}
+  },
+  "prices_source": "console.groq.com/docs/models and /docs/model/<id>, read 2026-12-01",
+  "usd_inr": 92.31,
+  "usd_inr_source": "ECB reference rate via api.frankfurter.dev, 2026-11-30"
+}

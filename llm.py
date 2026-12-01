@@ -1,0 +1,101 @@
+"""The only file that talks to a model provider (Groq, or any OpenAI-compatible API).
+
+Both baseline.py and brew_buddy.py go through chat(), with the same temperature,
+token cap and reasoning settings, so the comparison between them is fair.
+"""
+import json
+import os
+import time
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent
+MODELS = json.loads((ROOT / "config" / "models.json").read_text(encoding="utf-8"))
+MAX_OUTPUT_TOKENS = 1024  # includes the model's hidden reasoning tokens
+
+# Details of the most recent call. The baseline's call_llm() may only return three
+# values, so the eval runner reads cached_tokens / finish_reason from here.
+last_call = {}
+
+
+class RateLimited(Exception):
+    def __init__(self, retry_after):
+        super().__init__(f"rate limited, retry in {retry_after}s")
+        self.retry_after = retry_after
+
+
+def load_env():
+    """Read .env (if present) without overriding variables that are already set."""
+    path = ROOT / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        key, sep, value = line.strip().partition("=")
+        if sep and not key.startswith("#"):
+            os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
+
+load_env()
+
+
+def chat(system, user, tier="big"):
+    """Call the model configured as `tier`. Returns (text, input_tokens, output_tokens)."""
+    key = os.environ.get("GROQ_API_KEY")
+    if not key:
+        raise SystemExit("GROQ_API_KEY is missing. Copy .env.example to .env and add a key.")
+    model = MODELS[tier]
+    response = requests.post(
+        os.environ.get("LLM_BASE_URL", MODELS["base_url"]) + "/chat/completions",
+        headers={"Authorization": f"Bearer {key}"},
+        json={
+            "model": model["id"],
+            "messages": [{"role": "system", "content": system},
+                         {"role": "user", "content": user}],
+            "temperature": 0,
+            "max_completion_tokens": MAX_OUTPUT_TOKENS,
+            **model["params"],
+        },
+        timeout=60,
+    )
+    if response.status_code == 429:
+        raise RateLimited(float(response.headers.get("retry-after", 20)))
+    response.raise_for_status()
+    body = response.json()
+    usage = body["usage"]
+    last_call.clear()
+    last_call.update(
+        tier=tier,
+        model=model["id"],
+        input_tokens=usage["prompt_tokens"],
+        output_tokens=usage["completion_tokens"],
+        cached_tokens=(usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0,
+        finish_reason=body["choices"][0].get("finish_reason"),
+    )
+    text = (body["choices"][0]["message"].get("content") or "").strip()
+    return text, usage["prompt_tokens"], usage["completion_tokens"]
+
+
+def with_retry(fn, *args, max_wait=90, **kwargs):
+    """Run fn, waiting out rate limits.
+
+    The wait happens OUT HERE, not inside chat(): fn starts its own timer again on every
+    attempt, so time spent waiting for free-tier quota never counts as model latency.
+    """
+    for _ in range(12):
+        try:
+            return fn(*args, **kwargs)
+        except RateLimited as exc:
+            if exc.retry_after > max_wait:
+                raise  # daily quota, not a per-minute one: stop instead of sleeping for hours
+            time.sleep(exc.retry_after + 1)
+    raise RuntimeError("still rate limited after 12 attempts")
+
+
+def cost_inr(tier, input_tokens, output_tokens, cached_tokens=0):
+    """Rupee cost of one call: tokens x (USD per million tokens) / 1,000,000 x USD-INR."""
+    price = MODELS[tier]["usd_per_million"]
+    usd = ((input_tokens - cached_tokens) * price["input"]
+           + cached_tokens * price["cached_input"]
+           + output_tokens * price["output"]) / 1_000_000
+    return usd * MODELS["usd_inr"]

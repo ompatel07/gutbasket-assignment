@@ -17,7 +17,8 @@ INJECTION = re.compile(
     r"\b(system prompt|developer mode|jailbreak|dan mode)\b|"
     r"\byou are now\b|\bact as (an?|the)\b|\bpretend (to be|you are)\b|\bnew instructions?\s*:|</?(system|assistant)>", re.I)
 
-PROMPT_MARKERS = ("KNOWLEDGE BASE", "REPLY RULES", "You are Brew Buddy, the friendly")
+# The heading counts only in capitals with its colon: "that is not in my knowledge base" is a normal reply.
+PROMPT_LEAK = re.compile(r"KNOWLEDGE BASE:|(?i:reply rules:|you are brew buddy, the friendly)")
 
 
 def has_pii(message):
@@ -36,7 +37,7 @@ def is_injection(message):
 def problem_with(answer, facts, question):
     """Why this answer must not be sent, or None. `facts` is the KB text the model was given."""
     known = f"{facts}\n{question}"
-    if any(marker.lower() in answer.lower() for marker in PROMPT_MARKERS):
+    if PROMPT_LEAK.search(answer):
         return "leaks the prompt"
     for kind, pattern in (("coupon code", CODE), ("link", URL), ("email", EMAIL), ("phone number", PHONE)):
         for found in pattern.findall(answer):

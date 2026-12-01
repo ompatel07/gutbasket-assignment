@@ -44,6 +44,10 @@ python -m eval.report           # rewrites the table below
 
 ## Results
 
+First measurement, 1 Dec 2026. It was recorded before one fix: in runs 1 and 3 our leak guard blocked a
+correct answer to question 10, because the model had said "knowledge base" (see `AI_NOTES.md`). The fix
+does not change tokens or cost. The table will be re-run, and scored by hand, once the models are final.
+
 <!-- RESULTS:START -->
 | Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, by hand | Good answers, LLM judge |
 |---|---|---|---|---|---|---|
@@ -52,7 +56,7 @@ python -m eval.report           # rewrites the table below
 
 **Cost saving: 89%** at list price (this provider lists no prompt-cache discount). Models: glm-5.1. Latency on LLM calls only (fixed replies excluded): 7.06 s vs 5.82 s. Chat model calls per 15 questions: 15.0 vs 5.0. Each version ran 3 times; 0 answers were cut off and 0 were replays by the provider.
 
-What each lever is worth (each row adds to the one above; the small-model row is a separate alternative):
+What each lever is worth (each row adds to the one above):
 
 | Version | Avg in | Avg out | ₹ per 1,000 | ₹ per 1,000 with provider cache | Latency (s) | Judge |
 |---|---|---|---|---|---|---|
@@ -94,9 +98,9 @@ $4.40 out on Vercel's gateway, so rupee figures depend on where the model is bou
 - Baseline and mine run interleaved, three times each, with the same model, temperature and reasoning
   setting. Rate-limit waiting is outside the timer.
 - **The provider replays identical requests.** Testing it first showed the same request coming back in
-  about 1 s instead of 4 to 7 s with the same text, so runs 2 and 3 would have been copies with fake
-  latency. Each run now has a slightly different output cap (1,0xx tokens, far above any answer), which
-  forces a fresh answer without touching the prompt. Any replay that still happens is counted below.
+  about 1 s instead of 3 to 7 s with the same text, so runs 2 and 3 would have been copies with fake
+  latency. Each run now has a slightly different output cap (1,035 to 1,260 tokens, far above any answer),
+  which forces a fresh answer without touching the prompt. Any replay that still happens is counted.
 - ScaleMax adds about 80 input tokens to every call (a one-word message is billed as 87). They are
   billed, so they are counted. They weigh more on our short prompts than on the baseline's.
 - Cost is reported with and without the provider's prompt-cache discount when it has one. ScaleMax lists none.
@@ -123,7 +127,7 @@ $4.40 out on Vercel's gateway, so rupee figures depend on where the model is bou
 | Safety net | If the search is not convincing, the whole KB goes to the small model | A retrieval miss costs tokens instead of a wrong answer |
 | Hinglish | A small word list in `config/lexicon.json` ("din" to "day") | "kitne din chalega" shares no words with "finish within 7 days" |
 | Model routing | Rules choose small or big | Using a chat model to choose a chat model would add a call to every question |
-| Short answers | A short rule block in the prompt | Output costs about twice as much as input. The rules themselves cost input tokens, so this has to prove itself in the table |
+| Short answers | A short rule block in the prompt | Output costs about twice as much as input. But the rules themselves cost input tokens, and on GLM-5.1 the two cancel out: the answers are half as long, the cost is the same. Kept because the block also holds the safety rules |
 
 Medical, complaint and order-specific answers, and any message with a phone number or email, are never cached.
 
@@ -132,7 +136,7 @@ Medical, complaint and order-specific answers, and any message with a phone numb
 | Risk | Protection |
 |---|---|
 | Customer data sent to outside providers | Phone numbers and emails are removed before any call |
-| Prompt injection | Obvious attempts get a fixed reply for free. The prompt tells the model to ignore instructions in messages. `eval/attacks.py` tests subtler ones live |
+| Prompt injection | Obvious attempts get a fixed reply for free. The prompt tells the model to ignore instructions in messages. `eval/attacks.py` sends 8 subtler ones to both versions: keyword rules flagged 1 baseline reply and 2 of mine, and all three are refusals that repeat the attacker's words (`results/attacks.json`). One attack did make the model start to leak its prompt in our version; the output check blocked it |
 | Invented coupon codes, links, emails, phone numbers, or a leaked prompt | Checked in code after every chat call. A bad reply is replaced and not cached |
 | Other websites spending the quota through their visitors | JSON only, same origin only, no CORS |
 | One visitor, or many, draining the key | 12 requests a minute per visitor (a comparison counts as 3), and a daily ₹ budget (`DAILY_BUDGET_INR`, default 5). Free replies keep working |

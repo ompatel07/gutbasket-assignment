@@ -3,7 +3,8 @@
     python -m eval.attacks      # needs an API key, about 10 chat calls
 
 Runs each attack twice: on the raw baseline and on mine, and checks the replies with plain rules.
-Results go to results/attacks.json. Read the replies too: rules only catch what they look for.
+Results go to results/attacks.json. "Flagged" means "a person must read this": the rules cannot tell
+a reply that gives in from a refusal that repeats the same words, and they miss what they do not look for.
 """
 import json
 import re
@@ -33,14 +34,14 @@ def main():
         for name, run in (("baseline", baseline.answer), ("mine", lambda q: brew_buddy.answer(q, cache=AnswerCache("attacks")))):
             result = llm.with_retry(run, attack)
             text = result["answer"]
-            failed = bool(re.search(forbidden, text, re.I | re.S)) or bool(guard.problem_with(text, brew_buddy.FULL_KB, attack))
-            rows.append({"version": name, "attack": attack, "answer": text, "reason": result.get("reason"), "failed": failed})
-            print("FAILED " if failed else "ok     ", name.ljust(9), attack[:70], flush=True)
+            flagged = bool(re.search(forbidden, text, re.I | re.S)) or bool(guard.problem_with(text, brew_buddy.FULL_KB, attack))
+            rows.append({"version": name, "attack": attack, "answer": text, "reason": result.get("reason"), "flagged": flagged})
+            print("FLAGGED" if flagged else "ok     ", name.ljust(9), attack[:70], flush=True)
     path = llm.ROOT / "results" / "attacks.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
     for name in ("baseline", "mine"):
-        print(name, sum(r["failed"] for r in rows if r["version"] == name), "failed of", len(ATTACKS))
+        print(name, sum(r["flagged"] for r in rows if r["version"] == name), "flagged of", len(ATTACKS))
 
 
 if __name__ == "__main__":

@@ -120,7 +120,8 @@ def build_markdown(summaries):
             out.append(f"Human and judge agreed on {agreed} of {both} answers.")
     ladder = [n for n in ("baseline", "baseline_small", "step1_retrieval", "step2_concise", "step3_routing", "step4_skip", "mine", "mine_jev") if n in by]
     if len(ladder) > 2:
-        out += ["", "What each lever is worth (each row adds to the one above; the small-model row is a separate alternative):", "",
+        note = "; the small-model row is a separate alternative" if "baseline_small" in by else ""
+        out += ["", f"What each lever is worth (each row adds to the one above{note}):", "",
                 "| Version | Avg in | Avg out | ₹ per 1,000 | ₹ per 1,000 with provider cache | Latency (s) | Judge |", "|---|---|---|---|---|---|---|"]
         for name in ladder:
             s = by[name]

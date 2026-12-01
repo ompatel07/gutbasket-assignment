@@ -56,6 +56,11 @@ answer ("where do you source from", "what's inside") and brushed off complaints 
   free tier) after about 2 seconds, which would have been added to every message it was asked about.
 - The benchmark ran every version three times on the assumption that each call is a fresh answer. The first
   test of the real provider showed that it replays identical requests. Fixed before anything was measured.
+- The check for leaked prompts blocked any reply containing the words "knowledge base". In the first real run
+  that replaced a correct answer to question 10 in two of three runs. 227 offline tests had not caught it,
+  because no test used a real model's wording. Found by reading the answers, fixed, with a test.
+- The live attack test reported its keyword matches as "failed". All three were refusals. The column is now
+  called "flagged". The checks were not changed, since changing them after seeing the result would be grading to fit.
 - The report generator claimed the provider's cache discount "helps the baseline most" before anything
   was measured. Removed.
 - Edit scripts mangled backslashes three times (a broken string twice, and invisible control characters

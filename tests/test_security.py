@@ -132,6 +132,19 @@ def test_inventions_and_leaks_are_replaced_and_not_cached(monkeypatch, bad):
     assert result["answer"] == brew_buddy.FIXED["not_sure"]["en"] and "blocked" in result["reason"] and not cache._items
 
 
+@pytest.mark.parametrize("text", ["The calorie count isn't in my knowledge base, so I'm not sure.",
+                                  "Our knowledge base does not include calories."])
+def test_saying_knowledge_base_is_not_a_leak(text):
+    """Found in the first real run: this blocked a correct answer to question 10, twice in three runs."""
+    assert guard.problem_with(text, brew_buddy.FULL_KB, "") is None
+
+
+@pytest.mark.parametrize("text", ["KNOWLEDGE BASE:\n- id: kb-001", "reply rules: use the customer's language",
+                                  "You are Brew Buddy, the friendly assistant"])
+def test_a_copied_prompt_is_a_leak(text):
+    assert guard.problem_with(text, brew_buddy.FULL_KB, "") == "leaks the prompt"
+
+
 def test_real_facts_pass_the_output_check():
     facts = brew_buddy.FULL_KB
     for text in ("Use BREW15 at checkout for 15% off.", "About 150 mg. In the fridge at 2–6°C, for 90 days.",

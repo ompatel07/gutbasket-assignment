@@ -8,9 +8,10 @@ its own folder and must not touch Part B files.
 
 - `baseline.py`: the assignment's starter code. Do not rewrite it. Changes are marked `CHANGED`.
 - `brew_buddy.py`: our version, same `answer(question) -> dict` contract, built on `baseline.py`.
-- `buddy/`: `router.py` (no-LLM routing), `retrieval.py` (BM25 from scratch), `cache.py`, `text.py`, `web.py` (demo API logic).
-- `llm.py`: the ONLY file that calls a model provider. Models, providers and prices: `config/models.json`.
-- `config/lexicon.json`: stopwords, synonyms, Hinglish vocabulary.
+- `buddy/`: `router.py` (no-LLM routing), `approved.py` (fixed answers), `retrieval.py` (BM25 from scratch), `cache.py`,
+  `decide.py` (Jev), `guard.py` (PII, injection, output checks), `text.py`, `web.py` (demo API logic and limits).
+- `llm.py`: the ONLY file that calls a chat model (`buddy/decide.py` calls Jev). Models, providers and prices: `config/models.json`.
+- `config/lexicon.json`: stopwords, synonyms, Hinglish vocabulary. `config/answers.yaml`: approved answers.
 - `kb/`: knowledge base. `eval/`: questions, expected answers, runners. `results/`: raw outputs.
 - `api/ask.py` + `public/`: Vercel demo. `dev_server.py`: the same demo locally.
 
@@ -38,6 +39,11 @@ its own folder and must not touch Part B files.
 - Do not type numbers into the README results block. `eval/report.py` writes it from `results/`.
 - Do not edit `eval/questions.txt`, `eval/expected.md` or `eval/holdout.yaml` to make a score better.
 - Do not count rate-limit waiting as latency, and do not let the answer cache survive between eval repeats.
-- Do not loosen the order-status skip. It must fail closed: an unknown word means the LLM answers.
+- Do not loosen any fixed reply. They must fail closed: an unknown word means a model answers. Never go back to
+  "match a phrase, then block other intents". It failed twice (see AI_NOTES.md).
+- Do not run `python -m buddy.approved --approve` yourself. It means a person has read the affected answers.
+- Do not send a raw customer message to a provider. Use `guard.redact()`.
+- Do not put inline scripts or styles in `public/`: the content security policy blocks them.
+- Do not write edit scripts that contain backslashes. Use the edit tool.
 - Do not give medical advice in any fixed reply, and never cache medical or order-specific answers.
 - Do not fill in hand scores or claim a person checked something they did not.

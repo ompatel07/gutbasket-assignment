@@ -1,0 +1,164 @@
+# Approved answers: sent as they are, with no chat model.
+#
+# must  = every group needs at least one of its words in the message
+# also  = other words that may appear
+# A word that is in none of must / also / glue means "not sure" and the message goes on to the
+# chat model. Negations (not, without), "and", "but" and numbers are left out of glue on purpose.
+# kb    = entries the answer is based on. If one of them changes, the answer switches itself off
+#         until a person re-approves it: python -m buddy.approved --approve
+# about = one line for the decision model (Jev)
+
+glue: [a, an, the, is, are, am, was, do, does, did, can, could, should, would, will, i, my, me, we, you, your, yours,
+       it, its, of, in, "on", at, for, to, from, this, that, what, which, how, much, many, there, any, some, please, pls,
+       hi, hello, hey, tell, about, want, need, know, have, has,
+       kya, hai, hain, ka, ki, ke, ko, se, me, mein, main, mera, meri, mere, aap, aapka, aapke, aapki, ho, hota, hoti,
+       hote, kar, karu, karna, karte, karein, sakta, sakte, sakti, hu, hoon, bhai, ji, kitna, kitne, kitni, kaise, ye, yeh]
+
+intents:
+  - id: make-cold-brew
+    kb: [kb-002]
+    about: How to make cold brew at home from ground coffee
+    must: [[cold], [brew], [make, prepare, recipe, banaye, banau, banate, banana, banaein, banti, banta]]
+    also: [home, ghar, pe, par, at, own, myself, steps, method, way, coffee, tarika]
+    en: Mix 1 part coarse-ground coffee with 8 parts cold water, steep it in the fridge for 12–16 hours, then strain. Enjoy!
+    hinglish: 1 hissa coarse-ground coffee mein 8 hisse thanda paani milaiye, fridge mein 12–16 ghante rakhiye, phir chhaan lijiye. Enjoy!
+  - id: cold-brew-life
+    kb: [kb-001, kb-009]
+    about: How long cold brew stays good, opened or unopened (shelf life)
+    must: [[cold], [brew], [last, lasts, finish, shelf, expire, expires, expiry, chalega, chalegi, chalta, chalti, tikega]]
+    also: [long, opening, opened, open, unopened, sealed, after, before, once, bottle, life, days, fresh, stay, when, din, tak, baad, kholne, khulne, khol, band, date]
+    en: Once opened, finish it within 7 days and keep it refrigerated at 2–6°C. Unopened, it keeps for 90 days from the packing date on the pack, always refrigerated.
+    hinglish: Kholne ke baad 7 din ke andar finish kar lijiye aur fridge mein 2–6°C par rakhiye. Band bottle packing date se 90 din tak chalti hai, hamesha fridge mein.
+  - id: store-cold-brew
+    kb: [kb-001]
+    about: How or where to store cold brew
+    must: [[cold], [brew], [store, storage, keep, refrigerate, fridge, rakhe, rakhna, rakhu, rakhein]]
+    also: [bottle, opening, opened, after, once, where, temperature, proper, best, way, baad, kholne]
+    en: Keep cold brew refrigerated at 2–6°C. Once opened, finish it within 7 days.
+    hinglish: Cold brew ko fridge mein 2–6°C par rakhiye. Kholne ke baad 7 din mein finish kar lijiye.
+  - id: beans-storage
+    kb: [kb-001, kb-009]
+    about: How to store coffee beans, or how long beans last
+    must: [[beans], [store, storage, keep, last, shelf, expire, expiry, rakhe, rakhna, rakhu, chalega, chalenge, chalti]]
+    also: [coffee, long, fresh, opening, opened, after, once, life, where, best, way, din, tak, baad, kholne, unopened, pack]
+    en: Store beans in an airtight container away from sunlight and use them within 4 weeks of opening. Unopened, they keep for 6 months from the packing date on the pack.
+    hinglish: Beans ko airtight container mein dhoop se door rakhiye aur kholne ke 4 hafte ke andar use kar lijiye. Band pack packing date se 6 mahine chalta hai.
+  - id: make-instant
+    kb: [kb-006]
+    about: How to make Daily Brew instant coffee, hot or iced
+    must: [[instant], [make, prepare, recipe, banaye, banau, banate, banana, banaein]]
+    also: [coffee, hot, cold, iced, ice, milk, water, with, doodh, thande, thanda, garam, pani, paani]
+    en: Stir 1 heaped teaspoon into 150 ml hot water (not boiling, about 90°C). For iced coffee, dissolve it in 2 tablespoons of warm water first, then top up with cold milk and ice.
+    hinglish: 1 heaped teaspoon ko 150 ml garam paani (ubalta hua nahi, kareeb 90°C) mein milaiye. Iced coffee ke liye pehle 2 tablespoon gungune paani mein gholiye, phir thanda doodh aur ice daaliye.
+  - id: french-press
+    kb: [kb-007]
+    about: French press recipe, ratio, grind or time
+    must: [[french], [press]]
+    also: [ratio, grind, coffee, water, time, minutes, temperature, make, use, beans, recipe, best, banaye]
+    en: For French press, use 1 part coarse-ground coffee to 15 parts water at 92–96°C and press after 4 minutes.
+    hinglish: French press ke liye 1 hissa coarse-ground coffee aur 15 hisse paani (92–96°C) lijiye, aur 4 minute baad press kijiye.
+  - id: pour-over
+    kb: [kb-007]
+    about: Pour-over recipe, ratio, grind or time
+    must: [[pour, pourover], [over, pourover]]
+    also: [ratio, grind, coffee, water, time, minutes, temperature, make, use, beans, recipe, best]
+    en: For pour-over, use 1 part medium-ground coffee to 15 parts water at 92–96°C and pour slowly over about 3 minutes.
+    hinglish: Pour-over ke liye 1 hissa medium-ground coffee aur 15 hisse paani (92–96°C) lijiye, aur kareeb 3 minute mein dheere dheere daaliye.
+  - id: grind
+    kb: [kb-008]
+    about: Which grind size to choose for a brewing method
+    must: [[grind, grinds]]
+    also: [moka, pot, espresso, filter, cold, brew, french, press, pour, over, options, option, size, select, choose, beans, coffee, available, best, right, use]
+    en: Choose coarse for cold brew and French press, medium for pour-over and filter, or fine for espresso and moka pot. You can pick whole or ground beans on the product page at no extra cost.
+    hinglish: Cold brew aur French press ke liye coarse, pour-over aur filter ke liye medium, espresso aur moka pot ke liye fine chuniye. Product page par whole ya ground bina extra charge ke chun sakte hain.
+  - id: caffeine
+    kb: [kb-005, kb-011]
+    about: How much caffeine is in cold brew, instant coffee, regular beans or decaf
+    must: [[caffeine]]
+    also: [cold, brew, instant, coffee, bottle, cup, beans, regular, decaf, free, more, less, than, vs, or, mg, content, completely, fully, amount]
+    en: About 150 mg in one 200 ml bottle of cold brew, 60 mg in a cup of our instant coffee, and 95 mg in a cup from our regular beans (15 g). Decaf is not fully caffeine free and has about 5 mg per cup.
+    hinglish: Ek 200 ml cold brew bottle mein kareeb 150 mg, ek cup instant coffee mein 60 mg, aur regular beans (15 g) ke ek cup mein 95 mg caffeine hota hai. Decaf poori tarah caffeine free nahi hai, usme kareeb 5 mg per cup hota hai.
+  - id: prices
+    kb: [kb-012]
+    about: Current price of a product
+    must: [[price, prices, pricing, cost, costs, mrp, daam, kimat, rate]]
+    also: [cold, brew, classic, hazelnut, beans, instant, coffee, pack, "6", "250", 250g, "100", 100g, g, gm, jar, current]
+    en: "Current prices: Classic Cold Brew 200 ml x 6 pack ₹540 (MRP ₹600), Hazelnut Cold Brew 200 ml x 6 pack ₹600 (MRP ₹660), coffee beans 250 g ₹399 and instant coffee 100 g ₹249."
+    hinglish: "Abhi ke daam: Classic Cold Brew 200 ml x 6 pack ₹540 (MRP ₹600), Hazelnut Cold Brew 200 ml x 6 pack ₹600 (MRP ₹660), coffee beans 250 g ₹399 aur instant coffee 100 g ₹249."
+  - id: ingredients
+    kb: [kb-013]
+    about: Ingredients, added sugar, milk or preservatives in Classic or Hazelnut cold brew, or whether it is vegan
+    must: [[ingredients, ingredient, sugar, vegan, preservatives, cheeni], [cold, classic, hazelnut, one]]
+    also: [brew, added, contain, contains, extra]
+    en: Classic Cold Brew contains only arabica coffee and water, with no added sugar, milk or preservatives, and is vegan. Hazelnut Cold Brew adds natural hazelnut flavour and 4 g cane sugar per bottle, and is packed in a facility that handles tree nuts.
+    hinglish: Classic Cold Brew mein sirf arabica coffee aur paani hai, koi added sugar, doodh ya preservative nahi, aur yeh vegan hai. Hazelnut Cold Brew mein natural hazelnut flavour aur 4 g cane sugar per bottle hai, aur yeh tree nuts handle karne wali facility mein pack hota hai.
+  - id: roasts
+    kb: [kb-014]
+    about: Where beans are grown, or the difference between medium and dark roast
+    must: [[grown, origin, roast, roasts, arabica, robusta]]
+    also: [beans, coffee, where, medium, dark, difference, between, vs, or, better, milk, with, stronger, strong, types, notes, taste]
+    en: Our beans are grown in Chikmagalur, Karnataka. Medium roast is 100% arabica with chocolate and orange notes. Dark roast is 70% arabica and 30% robusta, stronger and better with milk.
+    hinglish: Hamare beans Chikmagalur, Karnataka mein ugaaye jaate hain. Medium roast 100% arabica hai, chocolate aur orange notes ke saath. Dark roast 70% arabica aur 30% robusta hai, zyada strong aur doodh ke saath behtar.
+  - id: offers
+    kb: [kb-015, kb-016]
+    about: Current discount codes and offers, or how to apply BREW15
+    must: [[brew15, coupon, coupons, discount, discounts, promo, code, codes, offer, offers]]
+    also: [use, apply, "off", available, current, running, get, enter, where, chal, raha, rahe, koi, lagau, lagaye, lagana, milega, work, works]
+    en: Code BREW15 gives a flat 15% off orders above ₹499, once per customer; enter it in the coupon box at checkout. Instant coffee 100 g jars are Buy 2 get 1 free with no code. BREW15 cannot be combined with another offer.
+    hinglish: Code BREW15 se ₹499 se upar ke order par flat 15% off milta hai, ek customer ek baar; checkout par coupon box mein daaliye. Instant coffee 100 g jars par Buy 2 get 1 free hai, koi code nahi chahiye. BREW15 kisi aur offer ke saath nahi chalta.
+  - id: combine-offers
+    kb: [kb-015, kb-016]
+    about: Whether BREW15 can be combined with another offer such as Buy 2 get 1 free
+    must: [[brew15], [combine, combined, along, together, both, stack, club, saath, with]]
+    also: [buy, "2", get, "1", free, offer, offers, other, another, use, code]
+    en: No, BREW15 cannot be combined with any other offer, including Buy 2 get 1 free.
+    hinglish: Nahi, BREW15 kisi aur offer ke saath nahi chalta, Buy 2 get 1 free ke saath bhi nahi.
+  - id: manage-subscription
+    kb: [kb-017]
+    about: How to pause, skip or cancel a monthly subscription
+    must: [[subscription], [pause, skip, cancel, stop, rokna, band]]
+    also: [monthly, where]
+    en: Go to My Account > Subscriptions to pause, skip or cancel, up to 2 days before the next dispatch. A box that has already shipped cannot be cancelled.
+    hinglish: My Account > Subscriptions mein jaakar agle dispatch se 2 din pehle tak pause, skip ya cancel kar sakte hain. Jo box ship ho chuka hai woh cancel nahi ho sakta.
+  - id: change-order
+    kb: [kb-018]
+    about: Cancelling an order or changing its delivery address
+    must: [[cancel, change, badal, badalna, update], [order, address]]
+    also: [delivery, after, before, placing, placed, order, address, baad, dene, pehle, shipping, ships]
+    en: An order can be cancelled or its delivery address changed only before it ships. Please share your order number and our support team will check it for you.
+    hinglish: Order ship hone se pehle hi cancel ho sakta hai ya address change ho sakta hai. Please apna order number share kar dijiye, hamari support team check kar legi.
+  - id: delivery-time
+    kb: [kb-004]
+    about: How long delivery normally takes (general, not a specific order)
+    must: [[delivery, deliver, shipping], [long, days, time, din]]
+    also: [take, takes, usually, normally, lagte, lagta, lagega, business]
+    en: Orders ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code.
+    hinglish: Order 1–2 business days mein ship hota hai aur delivery mein pin code ke hisaab se 3–7 business days lagte hain.
+  - id: payments
+    kb: [kb-020]
+    about: Which payment methods are accepted, including cash on delivery
+    must: [[cod, cash, upi, payment, payments, card, cards, gpay]]
+    also: [delivery, available, accept, accepted, methods, options, modes, option, net, banking, milega, order, pay]
+    en: We accept UPI, cards, net banking and cash on delivery up to ₹2,000 (COD fee ₹40).
+    hinglish: Hum UPI, cards, net banking aur ₹2,000 tak cash on delivery (COD fee ₹40) accept karte hain.
+  - id: shipping-fee
+    kb: [kb-020]
+    about: Delivery or shipping charges
+    must: [[shipping, delivery], [charge, charges, fee, fees, free]]
+    also: [order, orders, get, when]
+    en: Shipping is free above ₹499, otherwise it is ₹49. Cash on delivery adds a ₹40 fee.
+    hinglish: ₹499 se upar shipping free hai, nahi toh ₹49. Cash on delivery par ₹40 fee alag hai.
+  - id: refund-time
+    kb: [kb-019]
+    about: How long a refund takes to arrive (general)
+    must: [[refund], [when, kab, long, days, time, din]]
+    also: [take, takes, get, order, aayega, ayega, milega, tak, mujhe]
+    en: Refunds reach the original payment method in 5–7 business days. If yours is taking longer, please share your order number and our support team will check it.
+    hinglish: Refund original payment method mein 5–7 business days mein aa jaata hai. Agar zyada time lag raha hai toh apna order number share kar dijiye, support team check kar legi.
+  - id: human
+    kb: []
+    about: The customer asks to be connected to a person or the support team
+    must: [[human, agent, executive, representative, person, support, insaan], [talk, speak, connect, chat, baat, contact]]
+    also: [customer, care, team, real, with, karni, karo, karao, now]
+    en: Sure, I'm connecting you to our support team. If it is about an order, please share your order number (it starts with DB).
+    hinglish: Zaroor, aapka message hamari support team ko bheja jaa raha hai. Agar order ke baare mein hai toh order number (DB se shuru hota hai) share kar dijiye.

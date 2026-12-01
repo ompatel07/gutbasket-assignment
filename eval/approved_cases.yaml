@@ -1,0 +1,61 @@
+# Written before the matcher. "match": must get this approved answer. "must_reach_chat": look-alikes
+# that share words with an approved answer but need something else; a fixed reply would be wrong.
+match:
+  - ["how to make cold brew", make-cold-brew]
+  - ["Ghar pe cold brew kaise banaye?", make-cold-brew]
+  - ["cold brew shelf life", cold-brew-life]
+  - ["kholne ke baad cold brew kitne din chalegi", cold-brew-life]
+  - ["how should i store cold brew", store-cold-brew]
+  - ["how do I store my coffee beans?", beans-storage]
+  - ["how to prepare instant coffee with cold milk", make-instant]
+  - ["french press ratio?", french-press]
+  - ["pour over ratio", pour-over]
+  - ["which grind for moka pot", grind]
+  - ["How much caffeine is in a bottle of cold brew?", caffeine]
+  - ["is decaf caffeine free?", caffeine]
+  - ["hazelnut cold brew price", prices]
+  - ["does the classic cold brew have added sugar", ingredients]
+  - ["where are your beans grown", roasts]
+  - ["any discount code?", offers]
+  - ["can I combine BREW15 with other offers", combine-offers]
+  - ["how to cancel my subscription", manage-subscription]
+  - ["can i change my delivery address", change-order]
+  - ["how long does delivery take", delivery-time]
+  - ["is cod available?", payments]
+  - ["delivery charges kitne hai", shipping-fee]
+  - ["refund kab milega", refund-time]
+  - ["i want to talk to a human", human]
+must_reach_chat:
+  - "how to make cold brew with instant coffee"
+  - "how to make cold brew without a filter"
+  - "can I make cold brew in 4 hours"
+  - "my cold brew smells sour, how long does it last"
+  - "how long does cold brew take"
+  - "can I store cold brew in the freezer"
+  - "I left the cold brew outside the fridge overnight, can I store it"
+  - "how should I not store coffee beans"
+  - "price of 500 g beans"
+  - "price of one bottle of cold brew"
+  - "why did the price of cold brew increase"
+  - "price of cold brew in Dubai"
+  - "caffeine in 2 bottles of cold brew"
+  - "how much caffeine is too much"
+  - "does hazelnut cold brew contain nuts"
+  - "is the sugar in hazelnut cold brew jaggery"
+  - "BREW15 is not working"
+  - "I forgot to use my discount code, can you apply it now"
+  - "can I use BREW15 twice"
+  - "how do I start a subscription"
+  - "cancel my subscription and refund my last box"
+  - "I cancelled my subscription but was still charged"
+  - "can I change my order from classic to hazelnut"
+  - "my address was changed without asking"
+  - "how long does delivery take to Guwahati"
+  - "delivery took 12 days last time"
+  - "cod was not offered to me"
+  - "I paid by UPI but the payment failed"
+  - "I was charged a shipping fee on a 900 rupee order"
+  - "refund kab milega, order DB10231"
+  - "refund came to the wrong account"
+  - "are you a human"
+  - "where is the human who promised to call me"

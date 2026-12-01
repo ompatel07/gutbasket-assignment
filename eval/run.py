@@ -11,6 +11,7 @@ Rules that keep the comparison fair:
 """
 import argparse
 import json
+import os
 import time
 
 import baseline
@@ -43,11 +44,13 @@ def run_baseline_small(question, state):
 # name -> (how to run it, repeats). Each lever is added on top of the previous row.
 VERSIONS = {
     "baseline": (run_baseline, 3),
-    "mine": (run_mine(brew_buddy.ALL_LEVERS), 3),
+    "mine": (run_mine(brew_buddy.ALL_LEVERS - {"decider"}), 3),
     "baseline_small": (run_baseline_small, 1),
     "step1_retrieval": (run_mine({"retrieval"}), 1),
     "step2_concise": (run_mine({"retrieval", "concise"}), 1),
     "step3_routing": (run_mine({"retrieval", "concise", "routing"}), 1),
+    "step4_skip": (run_mine({"retrieval", "concise", "routing", "skip"}), 1),
+    "mine_jev": (run_mine(brew_buddy.ALL_LEVERS), 3),
 }
 
 
@@ -59,6 +62,7 @@ def load_questions():
 def ask(run, question, state):
     llm.last_call.clear()
     row = llm.with_retry(run, question, state)
+    row.setdefault("decider_tokens", 0)
     row["cached_tokens"] = llm.last_call.get("cached_tokens", 0)
     row["finish_reason"] = llm.last_call.get("finish_reason")
     return row
@@ -68,6 +72,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", nargs="*", choices=list(VERSIONS))
     names = parser.parse_args().only or list(VERSIONS)
+    if not os.environ.get(llm.MODELS["decider"]["key_env"]):
+        names = [n for n in names if n != "mine_jev"]  # without a key it would just repeat "mine"
     RESULTS.mkdir(exist_ok=True)
     questions = load_questions()
     for repeat in range(1, max(VERSIONS[n][1] for n in names) + 1):

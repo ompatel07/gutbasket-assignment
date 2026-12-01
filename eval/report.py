@@ -9,16 +9,18 @@ from statistics import mean, median
 
 import llm
 from eval.judge import answer_key
-from eval.offline import check_cache, check_routing
+from eval.offline import check_approved, check_cache, check_free, check_routing
 
 RESULTS = llm.ROOT / "results"
 LABELS = {
     "baseline": "Baseline (whole KB, big model)",
-    "mine": "Mine (all levers)",
+    "mine": "Mine (+ approved answers, all free layers, cache)",
+    "mine_jev": "Mine + Jev decision model",
     "baseline_small": "Baseline prompt, small model only",
     "step1_retrieval": "+ retrieval",
     "step2_concise": "+ short-answer rules",
     "step3_routing": "+ model routing",
+    "step4_skip": "+ fixed order-status reply",
 }
 
 
@@ -39,10 +41,11 @@ def count_good(rows, store):
 
 
 def row_cost(row, use_cache_discount):
+    decider = llm.cost_inr("decider", row["decider_tokens"], 0)
     if not row["tier"]:
-        return 0.0  # fixed reply or our own answer cache: no LLM call
+        return decider  # fixed reply or our own answer cache: no chat model call
     cached = row["cached_tokens"] if use_cache_discount else 0
-    return llm.cost_inr(row["tier"], row["input_tokens"], row["output_tokens"], cached)
+    return decider + llm.cost_inr(row["tier"], row["input_tokens"], row["output_tokens"], cached)
 
 
 def summarise(name):
@@ -60,7 +63,7 @@ def summarise(name):
         "cost_per_1000_inr_provider_cache": round(1000 * mean(row_cost(r, True) for r in rows), 2),
         "avg_latency_s": round(mean(r["latency_s"] for r in rows), 2),
         "median_latency_s": round(median(r["latency_s"] for r in rows), 2),
-        "avg_latency_llm_only_s": round(mean(r["latency_s"] for r in llm_rows), 2),
+        "avg_latency_llm_only_s": round(mean(r["latency_s"] for r in llm_rows), 2) if llm_rows else 0,
         "llm_calls_per_15": round(len(llm_rows) / len(runs), 1),
         "truncated": sum(r["finish_reason"] == "length" for r in rows),
         "judge_by_run": [count_good(run, judge) for run in runs],
@@ -87,7 +90,7 @@ def build_markdown(summaries):
     by = {s["version"]: s for s in summaries}
     out = ["| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, by hand | Good answers, LLM judge |",
            "|---|---|---|---|---|---|---|"]
-    for name in ("baseline", "mine"):
+    for name in ("baseline", "mine", "mine_jev"):
         s = by.get(name)
         if s:
             out.append(f"| **{s['label']}** | {s['avg_input_tokens']} | {s['avg_output_tokens']} | {s['cost_per_1000_inr']} | "
@@ -100,12 +103,12 @@ def build_markdown(summaries):
                     f"₹{m['cost_per_1000_inr_provider_cache']}) once the provider's own prompt-cache discount "
                     f"is included. Latency on LLM calls only (fixed replies excluded): "
                     f"{b['avg_latency_llm_only_s']} s vs {m['avg_latency_llm_only_s']} s. "
-                    f"LLM calls per 15 questions: {b['llm_calls_per_15']} vs {m['llm_calls_per_15']}. "
+                    f"Chat model calls per 15 questions: {b['llm_calls_per_15']} vs {m['llm_calls_per_15']}. "
                     f"Each version ran {b['runs']} times; {b['truncated'] + m['truncated']} answers were cut off."]
         agreed, both = agreement()
         if both:
             out.append(f"Human and judge agreed on {agreed} of {both} answers.")
-    ladder = [n for n in ("baseline", "baseline_small", "step1_retrieval", "step2_concise", "step3_routing", "mine") if n in by]
+    ladder = [n for n in ("baseline", "baseline_small", "step1_retrieval", "step2_concise", "step3_routing", "step4_skip", "mine", "mine_jev") if n in by]
     if len(ladder) > 2:
         out += ["", "What each lever is worth (each row adds to the one above; the small-model row is a separate alternative):", "",
                 "| Version | Avg in | Avg out | ₹ per 1,000 | ₹ per 1,000 with provider cache | Latency (s) | Judge |", "|---|---|---|---|---|---|---|"]
@@ -113,15 +116,19 @@ def build_markdown(summaries):
             s = by[name]
             out.append(f"| {s['label']} | {s['avg_input_tokens']} | {s['avg_output_tokens']} | {s['cost_per_1000_inr']} | "
                        f"{s['cost_per_1000_inr_provider_cache']} | {s['avg_latency_s']} | {judge_text(s)} |")
-    out += ["", "Parts that run without an LLM:", "", "| Test set | Skip decision | Medical flag | KB entries found | Confident misses |", "|---|---|---|---|---|"]
+    out += ["", "Parts that run without an LLM:", "", "| Test set | Skip decision | Medical flag | KB entries found | Confident misses | Answered free | Wrong free replies |", "|---|---|---|---|---|---|---|"]
     for title, filename in (("Own holdout (same author as the rules, so optimistic)", "holdout.yaml"),
                             ("Blind set (written by another model that saw only the KB)", "blind.yaml")):
         path = llm.ROOT / "eval" / filename
         if path.exists():
             r, _ = check_routing(path)
+            free, _ = check_free(path)
             n = r["questions"]
-            out.append(f"| {title} | {r['skip_correct']}/{n} | {r['medical_correct']}/{n} | {r['entries_found']} | {r['confident_misses']} |")
+            out.append(f"| {title} | {r['skip_correct']}/{n} | {r['medical_correct']}/{n} | {r['entries_found']} | {r['confident_misses']} | {free['free']}/{n} | {free['wrong']} |")
     cache, _ = check_cache()
+    out.append("")
+    approved, _ = check_approved()
+    out.append(f"Approved answers: {approved['matched']} intended messages matched, {approved['wrong']} wrong fixed replies on {approved['of']} look-alikes.")
     out.append("")
     out.append(f"Answer cache: {cache['hits']} near-identical pairs matched, {cache['false_hits']} false matches on {cache['of']} look-alike pairs.")
     return "\n".join(out)

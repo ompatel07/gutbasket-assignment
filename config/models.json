@@ -5,7 +5,22 @@
       "base_url": "https://api.groq.com/openai/v1",
       "key_env": "GROQ_API_KEY",
       "max_tokens_field": "max_completion_tokens"
+    },
+    "zai": {
+      "base_url": "https://api.z.ai/api/paas/v4",
+      "key_env": "ZAI_API_KEY",
+      "max_tokens_field": "max_tokens"
     }
+  },
+  "decider": {
+    "role": "backend: Jev picks one of our approved answers, never writes text. Off until its key is set",
+    "url": "https://api.typesafe.ai/v1/systemone",
+    "key_env": "TYPESAFE_API_KEY",
+    "id": "jev-1.14.0",
+    "usd_per_million": {"input": 0.042, "cached_input": 0.042, "output": 0},
+    "min_confidence": 0.9,
+    "max_doubt": 0.3,
+    "timeout_s": 2.5
   },
   "big": {
     "role": "chat: medical, complaints, several questions at once",
@@ -36,7 +51,7 @@
     "params": {"reasoning_effort": "none"},
     "max_output_tokens": 4000
   },
-  "prices_source": "console.groq.com/docs/models and /docs/model/<id>, read 2026-12-01",
+  "prices_source": "console.groq.com/docs/models and /docs/model/<id>, docs.typesafe.ai/models, read 2026-12-01",
   "usd_inr": 92.31,
   "usd_inr_source": "ECB reference rate via api.frankfurter.dev, 2026-11-30"
 }

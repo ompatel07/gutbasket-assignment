@@ -1,20 +1,23 @@
-"""Decides, without an LLM, how a message should be handled. First match wins:
+"""Decides, without any model, how a message should be handled.
 
-1. medical        -> LLM, big model, health-safety entry pinned. Never skipped, never cached.
-2. order status   -> fixed hand-over reply, no LLM call.
-3. complaint or several questions in one message -> LLM, big model.
-4. everything else -> LLM, small model.
+classify() picks the path:
+1. medical        -> big model with the health-safety entry pinned. Never cached.
+2. order status   -> fixed hand-over reply, no model.
+3. complaint or several questions in one message -> big model.
+4. everything else -> small model.
 
-Skipping the LLM is only right when order status is the ONLY thing asked. Version 1 matched
-status phrases and then blocked a list of other intents; it failed open ("Where is my coffee
-grown?" was skipped). This version fails closed: the skip happens only if EVERY word of the
-message is in the small STATUS_WORDS vocabulary, so any unknown word sends it to the LLM.
+The is_...() helpers spot messages that need no model at all. They all FAIL CLOSED: a message
+qualifies only if EVERY word is in a small vocabulary, so one unknown word sends it to a model.
+Two earlier versions matched a phrase and then blocked a list of other intents. Both failed on
+wording nobody had listed ("Where is my coffee grown?" got an order hand-over).
 A missed skip costs about a paisa; a wrong skip ignores a customer.
 """
 import re
 from dataclasses import dataclass
 
 from buddy.text import words
+
+ORDER_ID = re.compile(r"\bDB\d{4,6}\b", re.I)
 
 MEDICAL = re.compile(
     r"pregnan|\bexpecting\b|garbh|breast ?feed|nursing|newborn|lactat|\bheart\b|cardiac|\bdil (ki|ke|ka)\b|dhadkan|"
@@ -24,36 +27,95 @@ MEDICAL = re.compile(
     r"year[- ]old|symptom|disease|bimar|beemar|chest pain|\bdard\b|cholesterol|\bpcod|\bpcos|\bhealth|side effect|"
     r"(lose|losing|reduce) weight|weight loss|\bsafe for\b|bad for (me|you)\b", re.I)
 
-# --- order status: a small closed vocabulary -------------------------------------------------
+ANGRY = re.compile(
+    r"worst|pathetic|terrible|horrible|disgust|useless|fraud|scam|cheat|\bangry\b|fed up|ridiculous|\bliars?\b|"
+    r"compensation|consumer (court|forum)|never (again|buying)|for nothing|bakwas|ghatiya|!{2,}", re.I)
+PROBLEM = re.compile(r"damag|\bleak|broken|\bwrong\b|missing|refund|money back|kharab|galat|toota", re.I)
+
+
+def is_angry(message):
+    return bool(ANGRY.search(message))
+
+
+# --- order status ------------------------------------------------------------------------------
 THINGS = set("order orders parcel package shipment delivery coffee".split())
-ASKING = set("""where wheres when status track tracking update updates updated updating late delay delayed
-    waiting kahan kaha kidhar kab""".split())
+QUESTION = set("when where wheres kahan kaha kidhar kab".split())
+PROGRESS = set("status track tracking update updates updated updating late delay delayed waiting".split())
 NEGATION = set("not never no hasnt havent isnt didnt hasn haven isn didn nahi nahin nhi nai".split())
-ARRIVAL = set("""arrive arrived come came deliver delivered delivery reach reached receive received get got
-    ship shipped dispatched aaya aya aayi ayi aayega ayega aayegi mila mili milega milegi pahucha pahuncha pohcha
+PAST_ARRIVAL = set("""arrived came delivered reached received got shipped dispatched aaya aya aayi ayi mila mili
+    pahucha pahuncha pohcha""".split())
+ARRIVAL = PAST_ARRIVAL | set("""arrive come deliver delivery reach receive get ship aayega ayega aayegi milega milegi
     pahunchega hogi hoga""".split())
-GLUE = set("""i my mine me the a is are it its has have been was will be in on for of since from any still yet
+STATUS_GLUE = set("""i my mine me the a is are it its has have been was will be in on for of since any still yet
     now please pls hi hello hey sir madam team bhai t s and but placed ordered last week weeks day days ago today
     yesterday number id mera meri mere ka ki ke ko hai h abhi tak se din ho gaya gaye
     worst service pathetic terrible horrible ridiculous""".split())
-STATUS_WORDS = THINGS | ASKING | NEGATION | ARRIVAL | GLUE
-ORDER_ID = re.compile(r"\bDB\d{4,6}\b", re.I)
+STATUS_WORDS = THINGS | QUESTION | PROGRESS | NEGATION | ARRIVAL | STATUS_GLUE
+CHANGE_REQUEST = re.compile(r"^\W*(please |pls )?update (my|the)\b", re.I)  # "update my delivery" = change it
 
 
 def is_order_status_only(message):
     has_id = bool(ORDER_ID.search(message))
     tokens = {w for w in words(ORDER_ID.sub(" ", message)) if not w.isdigit()}
-    about_order = has_id or tokens & THINGS
-    asks_status = tokens & ASKING or (tokens & NEGATION and tokens & ARRIVAL)
-    return bool(about_order and asks_status and tokens <= STATUS_WORDS)
+    if not (has_id or tokens & THINGS) or not tokens <= STATUS_WORDS or CHANGE_REQUEST.search(message):
+        return False
+    if tokens & PAST_ARRIVAL and not tokens & (NEGATION | QUESTION):
+        return False  # it did arrive ("got my order late"): a complaint, not a status question
+    asks = tokens & (QUESTION | PROGRESS) or (tokens & NEGATION and tokens & ARRIVAL)
+    only_the_number = has_id and tokens <= STATUS_GLUE  # the customer replies with just "DB10231"
+    return bool(asks or only_the_number)
 
 
-ANGRY = re.compile(
-    r"worst|pathetic|terrible|horrible|disgust|useless|fraud|scam|cheat|\bangry\b|fed up|ridiculous|"
-    r"consumer (court|forum)|never (again|buying)|bakwas|ghatiya|!{2,}", re.I)
-PROBLEM = re.compile(r"damag|\bleak|broken|\bwrong\b|missing|refund|money back|kharab|galat|toota", re.I)
+# --- greetings and thanks ----------------------------------------------------------------------
+GREETING = set("""hi hii hello helo hey namaste namaskar good morning evening afternoon there sir madam team bhai
+    ji brew buddy""".split())
+THANKS = set("thanks thank thankyou thx dhanyavad shukriya ok okay great bye".split())
+THANKS_GLUE = THANKS | set("you so much a lot very bhai sir madam got it cool nice for the help ji team".split())
 
 
+def is_greeting(message):
+    tokens = set(words(message))
+    return bool(tokens) and tokens <= GREETING
+
+
+def is_thanks(message):
+    tokens = set(words(message))
+    return bool(tokens & THANKS) and tokens <= THANKS_GLUE
+
+
+# --- "may I drink this given my condition?" ----------------------------------------------------
+# Gets one fixed, safe reply: a model cannot slip into medical advice if it is never asked.
+MAY_I = set("""drink drinking have having consume take safe ok okay allowed good bad harmful avoid pee peena peene piye
+    pi sakta sakte sakti""".split())
+CONDITIONS = set("""pregnant pregnancy expecting breastfeeding breast feeding nursing heart condition problem disease
+    patient patients bp blood pressure high low medicine medicines medication tablet tablets pills dawai diabetes
+    diabetic sugar thyroid anxiety insomnia acidity gastritis ulcer ulcers kidney liver migraine asthma cholesterol
+    pcod pcos kid kids child children baby toddler palpitations thinners garbhvati mahila dil bimari""".split())
+MEDICAL_GLUE = set("""i im m me my a an the is are am it this that your of for with during while if in on to and can
+    could should do does will we she he her his wife husband mother father mom dad someone people has
+    coffee cold brew caffeine instant daily one bottle cup day every
+    hai hain kya ka ki ke ko mein main mujhe hu hoon ho wale please pls hi hello""".split())
+
+
+def is_simple_medical(message):
+    tokens = set(words(message))
+    return bool(MEDICAL.search(message) and tokens & MAY_I and tokens <= MAY_I | CONDITIONS | MEDICAL_GLUE)
+
+
+# --- off topic ---------------------------------------------------------------------------------
+# Only clear non-coffee subjects. The caller also checks that no word is shared with the KB. That
+# check alone is not enough: it turned away "where do you source from" and "you people are liars".
+OFF_TOPIC = re.compile(
+    r"\b(ipl|cricket|football|fifa|world cup|match|movie|film|song|actor|actress|weather|news|election|"
+    r"prime minister|president|chief minister|capital of|bitcoin|crypto|stock market|share market|javascript|python|"
+    r"homework|essay|poem|joke|horoscope|astrology|translate)\b", re.I)
+
+
+def is_off_topic(message):
+    return bool(OFF_TOPIC.search(message))
+
+
+# --- the path ----------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Route:
     kind: str                # "order_status" or "llm"
@@ -68,7 +130,7 @@ def classify(message):
         return Route("llm", "big", "medical", medical=True, personal=True)
     if is_order_status_only(message):
         return Route("order_status", "small", "order status only", personal=True)
-    if ANGRY.search(message) or PROBLEM.search(message):
+    if is_angry(message) or PROBLEM.search(message):
         return Route("llm", "big", "complaint", personal=True)
     personal = bool(ORDER_ID.search(message))
     if message.count("?") > 1 or re.search(r"\balso\b", message, re.I):

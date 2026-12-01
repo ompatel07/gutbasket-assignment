@@ -43,5 +43,10 @@ def expanded_terms(question):
     return list(dict.fromkeys(terms))
 
 
+_MARKERS = set(_LEXICON["hinglish_markers"])
+_STRONG = set(_LEXICON["strong_hinglish_markers"])
+
+
 def looks_hinglish(text):
-    return len(set(words(text)) & set(_LEXICON["hinglish_markers"])) >= 2
+    found = set(words(text)) & _MARKERS
+    return len(found) >= 2 or bool(found & _STRONG)

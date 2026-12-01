@@ -1,7 +1,20 @@
 # Daily Brew: a cheaper Brew Buddy
 
 Part B of the take-home. The original assistant pastes the whole knowledge base into every prompt
-and always uses a big model. This version decides first how little it can send, and to which model.
+and always uses a big model. This version first asks whether a model is needed at all, then how
+little it can send, and to which model.
+
+```
+message
+  1. free rules and approved answers   order status, plain medical, greetings, 21 common questions,
+                                       clear off-topic, prompt injection             no API call
+  2. answer cache                      repeated and near-identical questions         no API call
+  3. Jev, a decision model (optional)  picks an approved answer if it is very sure   very cheap call
+  4. small chat model                  with the 2-3 best KB entries
+  5. big chat model                    medical details, complaints, several questions at once
+```
+
+Every layer fails closed: unless it is sure, the message moves on to the next one.
 
 ## Run it in under 5 minutes
 
@@ -15,13 +28,14 @@ python brew_buddy.py "cold brew kitne din chalega?"
 python dev_server.py            # demo page on http://localhost:8000
 ```
 
-To repeat the measurement (about 20 minutes, because of free-tier rate limits):
+To repeat the measurement (slow only because of free-tier rate limits):
 
 ```bash
 python baseline.py              # the starter code, writes results_baseline.json
 python -m eval.run              # baseline, mine and the steps in between
 python -m eval.judge            # LLM judge
 python -m eval.hand_score       # blind scoring by hand
+python -m eval.attacks          # live prompt attacks on both versions
 python -m eval.report           # rewrites the table below
 ```
 
@@ -37,13 +51,14 @@ _Not measured yet._
 ₹ = (input tokens × input price + output tokens × output price) / 1,000,000 × USD-INR
 ```
 
-| Model (Groq) | Used for | Input $/M | Cached input $/M | Output $/M |
+| Model | Used for | Input $/M | Cached input $/M | Output $/M |
 |---|---|---|---|---|
-| gpt-oss-120b | baseline, and the hard questions in mine | 0.33 | 0.17 | 0.71 |
-| gpt-oss-20b | simple questions in mine | 0.17 | 0.09 | 0.36 |
+| gpt-oss-120b (Groq) | baseline, and the hard questions in mine | 0.33 | 0.17 | 0.71 |
+| gpt-oss-20b (Groq) | simple questions in mine | 0.17 | 0.09 | 0.36 |
+| Jev 1.14 (TypeSafe) | optional decision step | 0.042 | – | 0 |
 
-Prices were read from Groq's docs on 1 Dec 2026. USD-INR is 92.31 (ECB, 30 Nov 2026). Output tokens
-include the model's hidden reasoning tokens, because they are billed.
+Prices were read from the providers' docs on 1 Dec 2026. USD-INR is 92.31 (ECB, 30 Nov 2026). Output
+tokens include hidden reasoning tokens, because they are billed.
 
 ### How the numbers are kept honest
 
@@ -52,33 +67,55 @@ include the model's hidden reasoning tokens, because they are billed.
 - Groq discounts repeated prompt prefixes by 50%. The baseline sends the same prefix every time, so
   ignoring this would overstate the saving. Cost is reported both with and without the discount.
 - A "same prompt, small model" row is included, because a one-line change is the real competitor.
-- Search vocabulary lives in `config/`, not `kb/`, so it does not inflate the baseline's prompt.
+- Search vocabulary and approved answers live in `config/`, not `kb/`, so they do not inflate the
+  baseline's prompt.
 - Hand scoring is blind: answers are shuffled and the version is hidden. The LLM judge is a different
   model family and does not know the version either.
-- The answer cache earns nothing in the table, since the 15 questions contain no repeats. It is
-  tested separately on look-alike pairs.
+- The answer cache earns nothing in the table, since the 15 questions contain no repeats.
+- **The saving on these 15 questions is optimistic.** The approved answers cover every KB topic, but
+  they were written by someone who had seen the 15 questions. How many messages are answered free on
+  the blind set (`eval/make_blind_set.py`, written by a model that sees only the KB) is the better guide.
 
 ## What I built, and why
 
 | Lever | How it works | Why |
 |---|---|---|
-| Retrieval | BM25 written from scratch in `buddy/retrieval.py`, top 3 entries | 20 short entries do not need embeddings. No extra API call, no model to host, easy to explain |
-| Safety net | If the search is not confident, the whole KB goes to the small model | A retrieval miss costs tokens instead of a wrong answer |
-| Hinglish | A small word list in `config/lexicon.json` ("din" to "day") | "kitne din chalega" shares no words with "finish within 7 days" |
-| Model routing | Rules, not an LLM. Medical, complaints and multi-part questions go to the big model | Using an LLM to choose an LLM would add a call to every question |
-| Skip the LLM | A pure order-status message gets a fixed hand-over reply, in English or Hinglish | The KB says to hand these over anyway. Only used if every word is order-status vocabulary |
+| Approved answers | `config/answers.yaml`: 21 fixed replies, in English and Hinglish. Used only if every word of the message is known for that answer | Cheapest and fastest, and it cannot hallucinate. "Make cold brew" matches, "make cold brew without a filter" does not |
+| Stale-answer lock | Each answer is locked to the text of its KB entries. Edit an entry and its answers switch off until re-approved | Fixed text must never contradict the KB |
+| Skip the LLM | Order status, plain medical, greetings, clear off-topic | The KB says to hand order status over anyway. A model cannot slip into medical advice if it is never asked |
 | Answer cache | Same words in the same order after removing fillers. TTL, LRU, tied to the KB version | Not similarity based: "before opening" and "after opening" are near-identical with opposite answers |
-| Short answers | Three-sentence limit and rules for health, complaints and order promises | Output costs about twice as much as input |
+| Decision model | Jev picks one of the approved answers, or none. It cannot write text | Catches rewordings the word lists miss. A rough estimate says it pays for itself if it settles 10–26% of what reaches it, so the eval reports mine with and without it |
+| Retrieval | BM25 written from scratch, top 3 entries | 20 short entries do not need embeddings. No extra call, no model to host |
+| Safety net | If the search is not convincing, the whole KB goes to the small model | A retrieval miss costs tokens instead of a wrong answer |
+| Hinglish | A small word list in `config/lexicon.json` ("din" to "day") | "kitne din chalega" shares no words with "finish within 7 days" |
+| Model routing | Rules choose small or big | Using a chat model to choose a chat model would add a call to every question |
+| Short answers | A short rule block in the prompt | Output costs about twice as much as input. The rules themselves cost input tokens, so this has to prove itself in the table |
 
-Medical, complaint and order-specific answers are never cached. Medical questions always carry the
-health-safety entry.
+Medical, complaint and order-specific answers, and any message with a phone number or email, are never cached.
+
+## Security check
+
+| Risk | Protection |
+|---|---|
+| Customer data sent to outside providers | Phone numbers and emails are removed before any call |
+| Prompt injection | Obvious attempts get a fixed reply for free. The prompt tells the model to ignore instructions in messages. `eval/attacks.py` tests subtler ones live |
+| Invented coupon codes, links, emails, phone numbers, or a leaked prompt | Checked in code after every chat call. A bad reply is replaced and not cached |
+| Other websites spending the quota through their visitors | JSON only, same origin only, no CORS |
+| One visitor, or many, draining the key | 12 requests a minute per visitor (a comparison counts as 3), and a daily ₹ budget (`DAILY_BUDGET_INR`, default 5). Free replies keep working |
+| Memory or regex attacks | Bounded visitor table and cache, 300-character limit, hostile-input timing test |
+| XSS and clickjacking | Text is never inserted as HTML. Strict content security policy without inline code |
+| Leaked keys | `.env` is ignored, a test scans every tracked file, provider errors are never shown, GitHub push protection is on |
+| Vulnerable dependencies | Two, pinned. `pip-audit` found nothing on 1 Dec 2026 |
+
+Not covered: names and street addresses typed into a message are not removed. The visitor and budget
+limits are per server instance, so the hard stop is a spend limit in the provider's console.
 
 ## Known limits
 
-- The 15 questions are deliberately tricky, so real traffic probably has more easy questions.
-- Fifteen questions is a small sample: one answer is worth 7 points of accuracy.
-- Routing rules and the Hinglish list are hand-made and will miss some wording. Misses go to the LLM.
-- On Vercel the answer cache and visitor limit live in memory, per server instance.
+- The 15 questions are deliberately tricky and few: one answer is worth 7 points of accuracy.
+- Word lists are hand-made and miss some wording. A miss costs a model call, not a wrong answer.
+- A fixed reply sounds the same every time. Complaints therefore always go to a model.
+- Jev is in early access and its docs do not mention Hindi. It stays off until a key is set.
 
 ## Bonus: launching in Dubai
 
@@ -92,27 +129,26 @@ kb_overrides:            # same ids, only the entries that differ
   kb-004: {text: "Orders ship in ... Delivery takes ... within the UAE."}
   kb-012: {text: "Current prices are ... AED"}
 disabled_entries: [kb-015, kb-020]   # e.g. BREW15, UPI and COD rules
-templates: {order_status: {en: "...", ar: "..."}}
+answers: answers.ae.yaml             # only intents whose text differs, plus Arabic
 lexicon: lexicon.ar.json
 ```
 
-The loader reads the shared KB, applies the market's overrides, and builds one retriever and one
-cache per market, with the market in the cache key so an Indian price can never reach a Dubai
-customer. The market comes from the storefront domain, not from guessing the customer's language.
-Brewing, caffeine and storage entries stay shared. Three code changes are needed for Arabic: the
-tokenizer (it only keeps a–z and 0–9 today), an Arabic medical and order-status vocabulary, and an
-Arabic eval set. I would not launch Arabic before that eval set scores as well as English.
+The loader reads the shared KB, applies the market's overrides, and builds one retriever, one set of
+approved answers and one cache per market. The stale-answer lock does the dangerous part for free:
+an overridden entry no longer matches its lock, so an Indian price cannot be sent to a Dubai customer.
+The market comes from the storefront domain, not from guessing the customer's language. Arabic needs
+three code changes: the tokenizer (it only keeps a–z and 0–9 today), Arabic medical and order-status
+vocabularies, and an Arabic eval set. I would not launch Arabic before that set scores as well as English.
 
 ## Deploy (Vercel)
 
 Import the repo, leave the framework as "Other", add `GROQ_API_KEY` under Environment Variables, and
-deploy. `public/` is the page and `api/ask.py` the function. Requests are limited to 300 characters
-and 12 per minute per visitor.
+deploy. `public/` is the page and `api/ask.py` the function.
 
 ## What I'd do next with another week
 
-1. Log real questions (without personal data), and rebuild the test set from them.
-2. Grow the eval to about 100 questions so that a difference of one answer stops mattering.
-3. Review every low-confidence question weekly and add the missing KB entries.
-4. Move the cache to Redis, so that it survives restarts and is shared between servers.
+1. Log real questions (without personal data) and rebuild the test set from them.
+2. Grow the eval to about 100 questions, so that a difference of one answer stops mattering.
+3. Review every message that reached a model weekly, and turn the frequent ones into approved answers.
+4. Move the cache and limits to Redis, so they survive restarts and are shared between servers.
 5. Build the market loader described above.

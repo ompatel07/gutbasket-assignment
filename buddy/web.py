@@ -1,7 +1,12 @@
-"""The demo API: validates input, limits each visitor, runs mine (and optionally the baseline)."""
+"""The demo API: validates input, limits visitors and spend, runs mine (and optionally the baseline).
+
+The limits live in memory, so they are per server instance: good enough to stop casual abuse. The
+hard stop is the spend limit set in the provider's own console.
+"""
 import os
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
+from urllib.parse import urlsplit
 
 import baseline
 import brew_buddy
@@ -9,21 +14,49 @@ import llm
 
 MAX_CHARS = 300
 MAX_PER_MINUTE = 12
-recent = defaultdict(deque)  # ip -> times of recent requests (per server instance, best effort)
+COMPARE_WEIGHT = 3      # a comparison runs two models, so it uses up more of the allowance
+MAX_VISITORS = 5000     # bounds memory: the oldest visitor is forgotten first
+DAILY_BUDGET_INR = float(os.environ.get("DAILY_BUDGET_INR", "5"))
+
+visitors = OrderedDict()  # ip -> times of recent requests
+spend = {"day": None, "inr": 0.0}
 
 os.chdir(llm.ROOT)  # baseline.load_kb() uses a relative path
 
 
-def too_many(ip):
-    now, times = time.time(), recent[ip]
+def request_allowed(headers):
+    """Only JSON, and only from our own page. Stops other sites from spending our quota through
+    their visitors' browsers: a JSON content type forces a CORS preflight, which we never grant."""
+    if (headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
+        return False
+    origin = headers.get("origin")
+    return not origin or urlsplit(origin).netloc == headers.get("host")
+
+
+def too_many(ip, weight=1):
+    now = time.time()
+    times = visitors.setdefault(ip, deque(maxlen=MAX_PER_MINUTE + COMPARE_WEIGHT))
+    visitors.move_to_end(ip)
+    while len(visitors) > MAX_VISITORS:
+        visitors.popitem(last=False)
     while times and now - times[0] > 60:
         times.popleft()
-    times.append(now)
+    times.extend([now] * weight)
     return len(times) > MAX_PER_MINUTE
+
+
+def spent_today():
+    today = time.strftime("%Y-%m-%d")
+    if spend["day"] != today:
+        spend.update(day=today, inr=0.0)
+    return spend["inr"]
 
 
 def with_cost(result, tier):
     cost = llm.cost_inr(tier, result["input_tokens"], result["output_tokens"]) if tier else 0
+    cost += llm.cost_inr("decider", result.get("decider_tokens", 0), 0)
+    spent_today()
+    spend["inr"] += cost
     return result | {"cost_inr": round(cost, 5), "model": llm.MODELS[tier]["id"] if tier else None}
 
 
@@ -32,19 +65,22 @@ def handle_ask(body, ip):
     question = body.get("question") if isinstance(body, dict) else None
     if not isinstance(question, str) or not question.strip() or len(question) > MAX_CHARS:
         return 400, {"error": f"Send a question of 1 to {MAX_CHARS} characters."}
-    if too_many(ip):
+    question, compare = question.strip(), body.get("compare") is True
+    if too_many(ip, COMPARE_WEIGHT if compare else 1):
         return 429, {"error": "Too many questions in a minute. Please wait a little."}
+    if spent_today() >= DAILY_BUDGET_INR and (compare or not brew_buddy.plan(question).text):
+        return 503, {"error": "The demo has used its AI budget for today. Common questions still work."}
     try:
-        mine = brew_buddy.answer(question.strip())
+        mine = brew_buddy.answer(question)
         out = {"mine": with_cost(mine, mine["tier"])}
-        if body.get("compare"):
+        if compare:
             try:
-                out["baseline"] = with_cost(baseline.answer(question.strip()), "big")
+                out["baseline"] = with_cost(baseline.answer(question), "big")
             except Exception:  # the comparison is optional: never lose the real answer over it
                 out["baseline"] = None
         return 200, out
     except llm.MissingKey:
-        return 503, {"error": "The AI model is not connected yet. Order-status questions still work, they need no AI."}
+        return 503, {"error": "The AI model is not connected yet. Common questions still work, they need no AI."}
     except llm.RateLimited:
         return 429, {"error": "The free AI quota is busy. Please try again in a minute."}
     except Exception:

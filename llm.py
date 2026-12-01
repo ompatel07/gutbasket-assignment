@@ -61,7 +61,7 @@ def chat(system, user, tier="big"):
             provider["max_tokens_field"]: model.get("max_output_tokens", MAX_OUTPUT_TOKENS),
             **model["params"],
         },
-        timeout=60,
+        timeout=25,
     )
     if response.status_code == 429:
         raise RateLimited(float(response.headers.get("retry-after", 20)))

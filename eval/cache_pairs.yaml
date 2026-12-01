@@ -1,0 +1,15 @@
+# Does the answer cache hit when it should, and (more important) stay silent when it must?
+should_hit:
+  - ["How do I make cold brew at home?", "how do i make cold brew at home"]
+  - ["How do I make cold brew at home?", "Hi! Can you please tell me how do I make cold brew at home??"]
+  - ["How long does the cold brew last after opening?", "How long do cold brews last after opening"]
+  - ["Is your decaf completely caffeine free?", "is your decaf completely caffeine free..."]
+  - ["cold brew kitne din chalega?", "Cold brew kitne din chalega bhai"]
+must_not_hit:
+  - ["How long does the cold brew last after opening?", "How long does the cold brew last before opening?"]
+  - ["How much caffeine is in cold brew?", "How much caffeine is in instant coffee?"]
+  - ["Can I use BREW15 twice?", "Can I not use BREW15 twice?"]
+  - ["What is the price of 250 g beans?", "What is the price of 500 g beans?"]
+  - ["Is it okay to drink coffee?", "Is it okay to drink coffee during pregnancy?"]
+  - ["Can I cancel my order before it ships?", "Can I cancel my order after it ships?"]
+  - ["How do I store coffee beans?", "How do I store cold brew?"]

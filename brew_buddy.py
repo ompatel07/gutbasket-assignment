@@ -15,6 +15,9 @@ from buddy.text import looks_hinglish
 ALL_LEVERS = frozenset({"retrieval", "concise", "routing", "skip", "cache"})
 HEALTH_ENTRY = "kb-003"
 
+# Same text as baseline.load_kb(), but independent of the folder the process was started in
+# (baseline's relative path silently gives an EMPTY KB when run from elsewhere, e.g. on Vercel).
+FULL_KB = "".join(p.read_text(encoding="utf-8") + "\n" for p in sorted((llm.ROOT / "kb").iterdir()))
 RETRIEVER = Retriever(load_entries())
 CACHE = AnswerCache(kb_text="".join(e["text"] for e in RETRIEVER.entries))
 
@@ -32,7 +35,7 @@ REPLY RULES:
 
 HANDOVER = {
     "en": "I'm connecting you to our support team so they can check {what} for you. {ask}",
-    "hinglish": "Main aapko hamari support team se connect kar raha hoon, woh {what} check kar denge. {ask}",
+    "hinglish": "Aapka message hamari support team ko bheja jaa raha hai, woh {what} check karenge. {ask}",
 }
 
 
@@ -70,7 +73,7 @@ def answer(question, levers=ALL_LEVERS, cache=CACHE):
             return result(hit["answer"], source="cache", tier=None,
                           reason="seen before", kb_ids=hit["kb_ids"])
 
-    kb_text, kb_ids = baseline.load_kb(), ["all"]
+    kb_text, kb_ids = FULL_KB, ["all"]
     if "retrieval" in levers:
         entries, confident = RETRIEVER.search(question, pin=[HEALTH_ENTRY] if route.medical else [])
         if confident or route.medical:

@@ -10,7 +10,7 @@ from buddy import router
 from buddy.cache import AnswerCache, cache_key
 from buddy.retrieval import Retriever, load_entries
 
-# Found by probing version 1 of the router, which skipped 10 of these 13.
+# Found by probing version 1 of the router, which skipped 9 of the first 13.
 NEEDS_A_REAL_ANSWER = [
     "My order hasn't arrived and I'm allergic to nuts, is hazelnut ok?",
     "my order hasn't arrived, I will just buy it elsewhere, send my cash back",
@@ -184,3 +184,39 @@ def test_no_secret_in_example_env():
 def test_baseline_prompt_is_the_starter_prompt():
     assert baseline.SYSTEM_PROMPT.startswith("You are Brew Buddy, the friendly assistant for Daily Brew coffee.")
     assert json.dumps(baseline.load_kb()).count("kb-0") == len(load_entries())
+
+
+def test_full_kb_matches_baseline_and_ignores_working_directory(monkeypatch, tmp_path):
+    monkeypatch.chdir(llm.ROOT)
+    assert brew_buddy.FULL_KB == baseline.load_kb()
+    monkeypatch.chdir(tmp_path)
+    assert baseline.load_kb() == ""          # the trap
+    assert len(brew_buddy.FULL_KB) > 1000
+
+
+@pytest.mark.parametrize("body, status", [({}, 400), ({"question": "  "}, 400), ({"question": "x" * 301}, 400),
+                                          ({"question": 5}, 400), ([], 400), ({"question": "where is my order"}, 200)])
+def test_web_handler_validates_input(fake_llm, body, status):
+    from buddy import web
+    web.recent.clear()
+    assert web.handle_ask(body, "1.1.1.1")[0] == status
+
+
+def test_web_handler_limits_each_visitor(fake_llm):
+    from buddy import web
+    web.recent.clear()
+    codes = [web.handle_ask({"question": "where is my order"}, "2.2.2.2")[0] for _ in range(web.MAX_PER_MINUTE + 1)]
+    assert codes[-1] == 429 and set(codes[:-1]) == {200}
+    assert web.handle_ask({"question": "where is my order"}, "3.3.3.3")[0] == 200
+
+
+def test_web_handler_hides_provider_errors(monkeypatch):
+    from buddy import web
+    web.recent.clear()
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("Bearer gsk_secret")
+
+    monkeypatch.setattr(llm, "chat", boom)
+    status, body = web.handle_ask({"question": "price of beans"}, "4.4.4.4")
+    assert status == 502 and "gsk_secret" not in json.dumps(body)

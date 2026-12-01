@@ -97,8 +97,8 @@ def build_markdown(summaries):
         saving = lambda key: f"{100 * (1 - m[key] / b[key]):.0f}%"
         out += ["", f"**Cost saving: {saving('cost_per_1000_inr')}** at list price, and "
                     f"**{saving('cost_per_1000_inr_provider_cache')}** (₹{b['cost_per_1000_inr_provider_cache']} to "
-                    f"₹{m['cost_per_1000_inr_provider_cache']}) once the provider's own prompt-cache discount, which helps the "
-                    f"baseline most, is included. Latency on LLM calls only (fixed replies excluded): "
+                    f"₹{m['cost_per_1000_inr_provider_cache']}) once the provider's own prompt-cache discount "
+                    f"is included. Latency on LLM calls only (fixed replies excluded): "
                     f"{b['avg_latency_llm_only_s']} s vs {m['avg_latency_llm_only_s']} s. "
                     f"LLM calls per 15 questions: {b['llm_calls_per_15']} vs {m['llm_calls_per_15']}. "
                     f"Each version ran {b['runs']} times; {b['truncated'] + m['truncated']} answers were cut off."]

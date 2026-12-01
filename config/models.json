@@ -1,50 +1,39 @@
 {
-  "base_url": "https://api.groq.com/openai/v1",
-  "big": {
-    "id": "openai/gpt-oss-120b",
-    "usd_per_million": {
-      "input": 0.33,
-      "cached_input": 0.17,
-      "output": 0.71
-    },
-    "params": {
-      "reasoning_effort": "low",
-      "include_reasoning": false
+  "_how_to_change": "Each role below names a provider. To move a role to another OpenAI-compatible provider, add it under providers, put its key in .env, change the role's provider, id and prices. No code changes.",
+  "providers": {
+    "groq": {
+      "base_url": "https://api.groq.com/openai/v1",
+      "key_env": "GROQ_API_KEY",
+      "max_tokens_field": "max_completion_tokens"
     }
+  },
+  "big": {
+    "role": "chat: medical, complaints, several questions at once",
+    "provider": "groq",
+    "id": "openai/gpt-oss-120b",
+    "usd_per_million": {"input": 0.33, "cached_input": 0.17, "output": 0.71},
+    "params": {"reasoning_effort": "low", "include_reasoning": false}
   },
   "small": {
+    "role": "chat: everything else",
+    "provider": "groq",
     "id": "openai/gpt-oss-20b",
-    "usd_per_million": {
-      "input": 0.17,
-      "cached_input": 0.09,
-      "output": 0.36
-    },
-    "params": {
-      "reasoning_effort": "low",
-      "include_reasoning": false
-    }
+    "usd_per_million": {"input": 0.17, "cached_input": 0.09, "output": 0.36},
+    "params": {"reasoning_effort": "low", "include_reasoning": false}
   },
   "judge": {
+    "role": "backend: marks answers during evaluation, never talks to customers",
+    "provider": "groq",
     "id": "qwen/qwen3.8-27b",
-    "usd_per_million": {
-      "input": 0.8,
-      "cached_input": 0.8,
-      "output": 4.0
-    },
-    "params": {
-      "reasoning_effort": "none"
-    }
+    "usd_per_million": {"input": 0.80, "cached_input": 0.80, "output": 4.00},
+    "params": {"reasoning_effort": "none"}
   },
   "writer": {
+    "role": "backend: writes the blind test set, never talks to customers",
+    "provider": "groq",
     "id": "qwen/qwen3.8-27b",
-    "usd_per_million": {
-      "input": 0.8,
-      "cached_input": 0.8,
-      "output": 4.0
-    },
-    "params": {
-      "reasoning_effort": "none"
-    },
+    "usd_per_million": {"input": 0.80, "cached_input": 0.80, "output": 4.00},
+    "params": {"reasoning_effort": "none"},
     "max_output_tokens": 4000
   },
   "prices_source": "console.groq.com/docs/models and /docs/model/<id>, read 2026-12-01",

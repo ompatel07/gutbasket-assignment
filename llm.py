@@ -1,4 +1,4 @@
-"""The only file that talks to a model provider (Groq, or any OpenAI-compatible API).
+"""The only file that talks to model providers (any OpenAI-compatible API, see config/models.json).
 
 Both baseline.py and brew_buddy.py go through chat(), with the same temperature,
 token cap and reasoning settings, so the comparison between them is fair.
@@ -17,6 +17,10 @@ MAX_OUTPUT_TOKENS = 1024  # includes the model's hidden reasoning tokens
 # Details of the most recent call. The baseline's call_llm() may only return three
 # values, so the eval runner reads cached_tokens / finish_reason from here.
 last_call = {}
+
+
+class MissingKey(Exception):
+    pass
 
 
 class RateLimited(Exception):
@@ -41,19 +45,20 @@ load_env()
 
 def chat(system, user, tier="big"):
     """Call the model configured as `tier`. Returns (text, input_tokens, output_tokens)."""
-    key = os.environ.get("GROQ_API_KEY")
-    if not key:
-        raise SystemExit("GROQ_API_KEY is missing. Copy .env.example to .env and add a key.")
     model = MODELS[tier]
+    provider = MODELS["providers"][model["provider"]]
+    key = os.environ.get(provider["key_env"])
+    if not key:
+        raise MissingKey(f"{provider['key_env']} is missing. Copy .env.example to .env and add a key.")
     response = requests.post(
-        os.environ.get("LLM_BASE_URL", MODELS["base_url"]) + "/chat/completions",
+        provider["base_url"] + "/chat/completions",
         headers={"Authorization": f"Bearer {key}"},
         json={
             "model": model["id"],
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}],
             "temperature": 0,
-            "max_completion_tokens": model.get("max_output_tokens", MAX_OUTPUT_TOKENS),
+            provider["max_tokens_field"]: model.get("max_output_tokens", MAX_OUTPUT_TOKENS),
             **model["params"],
         },
         timeout=60,

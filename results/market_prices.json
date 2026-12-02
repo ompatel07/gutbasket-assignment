@@ -1,0 +1,114 @@
+{
+  "fetched": "2026-12-02",
+  "sources": [
+    "https://api.scalemax.pro/token/v1/models",
+    "https://ai-gateway.vercel.sh/v1/models"
+  ],
+  "usd_per_million_tokens": [
+    {
+      "seller": "ScaleMax",
+      "model": "glm-5.1",
+      "input": 1.925,
+      "cached_input": 1.925,
+      "output": 3.828
+    },
+    {
+      "seller": "ScaleMax",
+      "model": "glm-5.3-flash",
+      "input": 0.1875,
+      "cached_input": 0.1875,
+      "output": 0.625
+    },
+    {
+      "seller": "ScaleMax",
+      "model": "qwen-3.8-27b",
+      "input": 0.2,
+      "cached_input": 0.2,
+      "output": 0.6
+    },
+    {
+      "seller": "ScaleMax",
+      "model": "gpt-6-luna",
+      "input": 0.1,
+      "cached_input": 0.1,
+      "output": 0.5
+    },
+    {
+      "seller": "ScaleMax",
+      "model": "deepseek-v4.1-flash",
+      "input": 0.3,
+      "cached_input": 0.3,
+      "output": 1.2
+    },
+    {
+      "seller": "ScaleMax",
+      "model": "minimax-m3",
+      "input": 0.2,
+      "cached_input": 0.2,
+      "output": 0.6
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "zai/glm-5.1",
+      "input": 1.4,
+      "cached_input": 0.26,
+      "output": 4.4
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "zai/glm-5.3-flash",
+      "input": 0.15,
+      "cached_input": 0.03,
+      "output": 0.5
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "zai/glm-4.7-flashx",
+      "input": 0.06,
+      "cached_input": 0.01,
+      "output": 0.4
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "openai/gpt-oss-120b",
+      "input": 0.1,
+      "cached_input": 0.1,
+      "output": 0.5
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "openai/gpt-oss-20b",
+      "input": 0.03,
+      "cached_input": 0.03,
+      "output": 0.14
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "google/gemini-3.8-flash",
+      "input": 0.75,
+      "cached_input": 0.075,
+      "output": 3.75
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "anthropic/claude-haiku-5.5",
+      "input": 0.1,
+      "cached_input": 0.01,
+      "output": 0.5
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "input": 0.3,
+      "cached_input": 0.006,
+      "output": 1.2
+    },
+    {
+      "seller": "Vercel AI Gateway",
+      "model": "typesafe-ai/jev-1.14.0",
+      "input": 0.042,
+      "cached_input": 0.042,
+      "output": 0.0
+    }
+  ]
+}

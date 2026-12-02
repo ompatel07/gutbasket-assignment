@@ -53,6 +53,8 @@ python -m eval.judge            # LLM judge
 python -m eval.hand_score       # blind scoring by hand
 python -m eval.attacks          # live prompt attacks on both versions
 python -m eval.report           # rewrites the table below
+python tools/market_prices.py   # snapshot of today's public prices (no key)
+python -m eval.cost_report      # docs/COST_REPORT.md: tokens per call, total spend, where the saving came from
 ```
 
 ## Results
@@ -131,6 +133,10 @@ Choosing the setup on the other half (dev), which could be read while tuning. `m
 | mine-mixed-v3 | glm-5.1, glm-5.3-flash | 509.0 | 89.7 | 72.90 | 3.46 | 0/32 | 25/32 | 0 |
 | mine-mixed | glm-5.1, glm-5.3-flash | 413.6 | 240.7 | 116.50 | 4.83 | 0/32 | 19/32 | 0 |
 <!-- RESULTS:END -->
+
+**[docs/COST_REPORT.md](docs/COST_REPORT.md)** explains the saving step by step: token use per call, how much
+each change saved, the same tokens priced at other sellers' public prices, and what the whole project cost.
+It is generated from `results/` like the table above.
 
 **Cost formula**, per question, then averaged over the 15 questions and multiplied by 1,000:
 

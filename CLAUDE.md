@@ -23,7 +23,8 @@ its own folder and must not touch Part B files.
 - Router / retrieval / cache check (offline): `python -m eval.offline`
 - Baseline alone: `python baseline.py`
 - Full measurement: `python -m eval.run`, `python -m eval.run --blind test --only baseline mine baseline_small`,
-  then `python -m eval.judge`, `python -m eval.hand_score`, `python -m eval.report`
+  then `python -m eval.judge`, `python -m eval.hand_score`, `python -m eval.report`, `python -m eval.cost_report`
+- Public price snapshot for the cost report (no key): `python tools/market_prices.py`
 - Trying a setup on the dev half: `MODELS_CONFIG=config/experiments/<file> python -m eval.run --blind dev --only mine --tag <name>`
 - Demo: `python dev_server.py`
 

@@ -218,3 +218,11 @@ def test_provider_outage_gets_one_retry_then_an_honest_message(monkeypatch):
     monkeypatch.setattr(web.time, "sleep", lambda s: None)
     status, body = web.handle_ask({"question": "how strong is the dark one really"}, "9.9.9.9")
     assert status == 503 and len(calls) == 2 and "not answering" in body["error"]
+
+
+def test_cost_report_builds_offline_and_leaks_nothing():
+    from eval import cost_report
+    text = cost_report.build()
+    assert "## 7. What the project cost" in text and "₹" in text
+    assert not re.search(r"(gsk_|sk-ant-|vck_|sm_live_)[A-Za-z0-9_-]{8,}", text)
+    assert "key.label" not in text and "lifetime" not in text

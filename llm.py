@@ -19,6 +19,10 @@ MAX_OUTPUT_TOKENS = 1024  # includes the model's hidden reasoning tokens
 # touching the prompt. Always 0 outside the eval.
 extra_output_tokens = 0
 
+# The live page may fall back to another model when one is down. Measurements may not: eval/run.py
+# switches this off, so a run fails loudly instead of quietly measuring a different model.
+allow_fallback = True
+
 # Timeouts, 5xx and broken replies that with_retry() retried. The eval reports them: the retry starts
 # the timer again, so a slow failed attempt does not show in the latency.
 provider_errors = 0
@@ -69,7 +73,7 @@ def chat(system, user, tier="big"):
         return call_model(system, user, tier)
     except ProviderDown:
         fallback = MODELS[tier].get("fallback")
-        if not fallback:
+        if not fallback or not allow_fallback:
             raise
         return call_model(system, user, fallback)
 

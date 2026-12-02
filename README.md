@@ -10,8 +10,8 @@ message
                                        clear off-topic, prompt injection             no API call
   2. answer cache                      repeated and near-identical questions         no API call
   3. Jev, a decision model (optional)  picks an approved answer if it is very sure   very cheap call
-  4. cheap chat model                  GLM-5.3-Flash with the 2-5 best KB entries    about 10x cheaper
-                                       than the baseline's GLM-5.1 per token
+  4. cheap chat model                  MiniMax-M3 (thinking off) with the 2-4 best   about 10x cheaper
+                                       KB entries                                    per token than GLM-5.1
 ```
 
 Every layer fails closed: unless it is sure, the message moves on to the next one. Medical messages,
@@ -21,7 +21,8 @@ cached), but on fresh questions a bigger model did not answer them better, so th
 ## Run it in under 5 minutes
 
 Needs Python 3.10+. The results below use models bought through ScaleMax (`SCALEMAX_API_KEY`): GLM-5.1
-for the baseline, GLM-5.3-Flash for mine and Qwen 3.8 27B for the judge. Without that key, a free Groq
+for the baseline, MiniMax-M3 for mine (GLM-5.3-Flash until it left the key's catalog on 2 Dec, see below), and
+Qwen 3.8 27B or Kimi-K3 as the judge. Without that key, a free Groq
 key (no card, https://console.groq.com/keys) runs everything on Groq models instead:
 set `GROQ_API_KEY` and `MODELS_CONFIG=config/models.groq.json`. Both are explained in `.env.example`.
 The tests, and every reply from layer 1, need no key at all.
@@ -71,13 +72,19 @@ Measured on 2 Dec 2026, in one session, on two sets of questions:
    - **Set 2** (`eval/blind2.yaml`, 64): written after the last change. Its test half was not read before
      the final run. **This is the honest result.**
 
+Late on 2 Dec GLM-5.3-Flash left the key's catalog, so the final runs of my version use MiniMax-M3. With
+GLM-5.3-Flash, set 2 scored 28 of 32 by the judge, the same as the baseline, at ₹14.24 per 1,000 (commit
+`913f716`). With MiniMax-M3 the cost is measured below, but the shared API key ran out of budget while the
+judge was marking, so only part of those answers has a score. To finish it with a new key:
+`python -m eval.judge --role judge_backup --folder blind2_test`, then `python -m eval.report`.
+
 <!-- RESULTS:START -->
 | Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, by hand | Good answers, LLM judge |
 |---|---|---|---|---|---|---|
 | **Baseline (whole KB, big model)** | 1333.2 | 88.6 | 268.22 | 4.31 | not scored yet | 14/15, 15/15, 15/15 |
-| **Mine (+ approved answers, all free layers, cache)** | 168.5 | 29.1 | 4.6 | 1.08 | not scored yet | 15/15 |
+| **Mine (+ approved answers, all free layers, cache)** | 186.1 | 25.3 | 4.84 | 1.85 | not scored yet | 15/15 |
 
-**Cost saving: 98%** at list price (this provider lists no prompt-cache discount). Models: glm-5.1, glm-5.3-flash. Latency on LLM calls only (fixed replies excluded): 4.31 s vs 3.25 s. Chat model calls per 15 questions: 15.0 vs 5.0. Each version ran 3 times; 0 answers were cut off and 1 were replays by the provider.
+**Cost saving: 98%** at list price (this provider lists no prompt-cache discount). Models: glm-5.1, minimax-m3. Latency on LLM calls only (fixed replies excluded): 4.31 s vs 5.54 s. Chat model calls per 15 questions: 15.0 vs 5.0. Each version ran 3 times; 0 answers were cut off and 1 were replays by the provider.
 LLM judge for every 15-question score: kimi-k3.
 
 What each lever is worth (each row adds to the one above; the default-thinking and small-model rows are separate alternatives to the baseline):
@@ -86,19 +93,19 @@ What each lever is worth (each row adds to the one above; the default-thinking a
 |---|---|---|---|---|---|---|
 | Baseline (whole KB, big model) | 1333.2 | 88.6 | 268.22 | 268.22 | 4.31 | 14/15, 15/15, 15/15 |
 | Baseline with the provider's default thinking on | 1335.9 | 243.9 | 323.58 | 323.58 | 6.26 | 15/15 |
-| Baseline prompt, small model only | 1335.9 | 85.7 | 28.07 | 28.07 | 4.22 | 13/15 |
-| + retrieval | 383.3 | 72.6 | 10.82 | 10.82 | 2.83 | 15/15 |
-| + short-answer rules | 514.3 | 66.7 | 12.75 | 12.75 | 2.97 | 15/15 |
-| + fixed order-status reply | 481.1 | 59.8 | 11.78 | 11.78 | 2.65 | 15/15 |
-| Mine (+ approved answers, all free layers, cache) | 168.5 | 29.1 | 4.6 | 4.6 | 1.08 | 15/15 |
+| Baseline prompt, small model only | 1461.1 | 66.9 | 30.68 | 30.68 | 4.49 | 14/15 |
+| + retrieval | 508.4 | 62.6 | 12.85 | 12.85 | 4.6 | 15/15 |
+| + short-answer rules | 572 | 52.5 | 13.47 | 13.47 | 3.83 | 15/15 |
+| + fixed order-status reply | 535.5 | 49.1 | 12.61 | 12.61 | 3.64 | 15/15 |
+| Mine (+ approved answers, all free layers, cache) | 186.1 | 25.3 | 4.84 | 4.84 | 1.85 | 15/15 |
 
 Parts that run without an LLM:
 
 | Test set | Skip decision | Medical flag | KB entries found | Confident misses | Answered free | Wrong free replies |
 |---|---|---|---|---|---|---|
 | Own holdout (same author as the rules, so optimistic) | 30/30 | 30/30 | 24/24 | 0 | 19/30 | 0 |
-| Fresh set 1 (labels by the writer model, not checked by a person) | 55/64 | 60/64 | 55/60 | 5 | 3/64 | 0 |
-| Fresh set 2 (labels by the writer model, not checked by a person) | 54/64 | 61/64 | 52/57 | 5 | 1/64 | 0 |
+| Fresh set 1 (labels by the writer model, not checked by a person) | 60/64 | 60/64 | 52/60 | 8 | 9/64 | 0 |
+| Fresh set 2 (labels by the writer model, not checked by a person) | 58/64 | 61/64 | 52/57 | 5 | 6/64 | 0 |
 
 Approved answers: 24/24 intended messages matched, 0 wrong fixed replies on 33 look-alikes.
 
@@ -109,7 +116,7 @@ Answer cache: 5/5 near-identical pairs matched, 0 false matches on 7 look-alike 
 |---|---|---|---|---|---|---|---|---|
 | Baseline (whole KB, big model) | glm-5.1 | 1512.4 | 164.0 | 326.72 | 4.20 | 0/32 | 28/32 | 0 |
 | Baseline prompt, small model only | glm-5.3-flash | 1351.0 | 116.7 | 30.12 | 3.53 | 0/32 | 29/32 | 0 |
-| Mine (+ approved answers, all free layers, cache) | glm-5.3-flash | 512.4 | 93.1 | 14.24 | 3.08 | 1/32 | 28/32 | 0 |
+| Mine (+ approved answers, all free layers, cache) | minimax-m3 | 559.8 | 66.7 | 14.03 | 5.79 | 2/32 | 12/32 (13 judged) | 0 |
 
 Fresh questions, set 1 (`eval/blind.yaml`), test half. Measured once; reading these answers led to three more fixes (missing facts, returns policy, order-status times), so 'Mine' here is the version before them LLM judge: qwen-3.8-27b.
 
@@ -130,6 +137,7 @@ Choosing the setup on the other half (dev), which could be read while tuning. `m
 | mine-flash-v4 | glm-5.3-flash | 527.6 | 60.4 | 12.62 | 2.66 | 0/32 | 30/32 | 0 |
 | mine-flash-v5 | glm-5.3-flash | 544.2 | 91.6 | 14.71 | 3.43 | 0/32 | 28/32 | 0 |
 | mine-flash | glm-5.3-flash | 417.4 | 57.7 | 10.55 | 2.89 | 0/32 | 25/32 | 0 |
+| mine-minimax-v6 | minimax-m3 | 507.9 | 69.1 | 13.20 | 4.98 | 6/32 | 0/32 (0 judged) | 0 |
 | mine-mixed-v2 | glm-5.1, glm-5.3-flash | 426.6 | 89.6 | 64.10 | 3.40 | 0/32 | 22/32 | 0 |
 | mine-mixed-v3 | glm-5.1, glm-5.3-flash | 509.0 | 89.7 | 72.90 | 3.46 | 0/32 | 25/32 | 0 |
 | mine-mixed | glm-5.1, glm-5.3-flash | 413.6 | 240.7 | 116.50 | 4.83 | 0/32 | 19/32 | 0 |
@@ -148,7 +156,9 @@ It is generated from `results/` like the table above.
 | Model | Used for | Input $/M | Cached input $/M | Output $/M |
 |---|---|---|---|---|
 | GLM-5.1 (ScaleMax), thinking off | the baseline, the "big model" of the starter code | 1.925 | no discount listed | 3.828 |
-| GLM-5.3-Flash (ScaleMax), low thinking | every chat call in mine | 0.1875 | no discount listed | 0.625 |
+| MiniMax-M3 (ScaleMax), thinking off | every chat call in mine, from the evening of 2 Dec | 0.20 | no discount listed | 0.60 |
+| GLM-5.3-Flash (ScaleMax), low thinking | every chat call in mine before that; the dev experiments and fresh set 1 | 0.1875 | no discount listed | 0.625 |
+| Kimi-K3 (ScaleMax) | backup judge, never customers | 0.20 | – | 0.60 |
 | Qwen 3.8 27B (ScaleMax) | judge and question writer only, never customers | 0.20 | – | 0.60 |
 | Jev 1.14 (through Vercel AI Gateway) | optional decision step, not measured | 0.042 | – | 0 |
 
@@ -206,7 +216,7 @@ models are bought. Each answer is priced by the model that actually wrote it.
 | Answer cache | Same words in the same order after removing fillers. TTL, LRU, tied to the KB version | Not similarity based: "before opening" and "after opening" are near-identical with opposite answers |
 | Decision model | Jev picks one of the approved answers, or none. It cannot write text | Catches rewordings the word lists miss. A rough estimate says it pays for itself if it settles 10–26% of what reaches it, so the eval reports mine with and without it |
 | Retrieval | BM25 written from scratch. Each sentence's best real match, then the strongest of the rest, up to 5 entries (4.7 of 20 on average). Common typos ("leeking") are matched to the KB's own word | 20 short entries do not need embeddings: no extra call, no model to host. The assignment suggests 2–3 entries; on the dev half 3 missed a needed entry for 2 of 32 questions, and on the cheap model two more entries cost about ₹1.4 per 1,000 questions |
-| Cheaper model | GLM-5.3-Flash for every chat call, GLM-5.1 only in the baseline | On the dev half, GLM-5.1 for medical, complaints and multi-part questions cost several times more and was not judged better, and neither was letting Flash think more (see the dev table) |
+| Cheaper model | MiniMax-M3 with thinking off for every chat call, GLM-5.1 only in the baseline. Until the evening of 2 Dec this was GLM-5.3-Flash; it then left the key's catalog. Of the cheapest models the key still allowed ($0.20 in, $0.60 out), MiniMax-M3 used the fewest output tokens with thinking off (82 on test questions, against 177–224 for Kimi-K3 and Qwen3.8-Omni-Flash), and on the dev halves the judge scored it like the last Flash version (29 of 32 on set 1) | On the dev half, GLM-5.1 for medical, complaints and multi-part questions cost several times more and was not judged better, and neither was letting Flash think more (see the dev table) |
 | Safety net | If the search is not convincing, the whole KB goes to the small model | A retrieval miss costs tokens instead of a wrong answer |
 | Hinglish | A small word list in `config/lexicon.json` ("din" to "day") | "kitne din chalega" shares no words with "finish within 7 days" |
 | Fallback | If the cheap model is down (ScaleMax returned 502 for it, and for the judge, during the 2 Dec runs), GLM-5.1 answers instead | Costs about 10 times more per answer while it lasts, but customers still get an answer. The page and the eval show which model really answered, and the daily budget still applies. The judge has no fallback: GLM would be grading itself |
@@ -242,6 +252,9 @@ limits are per server instance, so the hard stop is a spend limit in the provide
 - Jev is wired in but **not measured**: Vercel's free tier answers 403 for it, so the results table has
   no Jev row. After a refusal the app leaves it alone for 10 minutes instead of slowing every message down.
   Its docs do not mention Hindi.
+- **Under ₹10 per 1,000 fresh questions is not reachable on this key without shorter, worse answers.** Its
+  cheapest usable models cost $0.20 in and $0.60 out, so a call costs about ₹0.013. The same tokens bought at
+  list price elsewhere would get there: the market check in `docs/COST_REPORT.md` prices them.
 - ScaleMax is a reseller. What it serves under a model's name cannot be checked from outside, GLM-5.1
   changed behaviour overnight, it replays identical requests, and it sometimes answers 520. Messages
   also pass through one more company. A real deployment should buy from the model's maker.

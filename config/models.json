@@ -40,30 +40,30 @@
     }
   },
   "big": {
-    "role": "chat: medical, complaints, several questions at once. The cheap model too: on fresh questions GLM-5.1 here cost 6x more and was not better (README)",
+    "role": "chat: medical, complaints, several questions at once. Same cheap model: on fresh questions a bigger model was not better (README). MiniMax-M3 since 2 Dec evening, when GLM-5.3-Flash left this key's catalog; thinking off (with it on, answers cost about 10 times more)",
     "provider": "scalemax",
-    "id": "glm-5.3-flash",
+    "id": "minimax-m3",
     "usd_per_million": {
-      "input": 0.1875,
-      "cached_input": 0.1875,
-      "output": 0.625
+      "input": 0.2,
+      "cached_input": 0.2,
+      "output": 0.6
     },
     "params": {
-      "reasoning_effort": "low"
+      "reasoning_effort": "none"
     },
     "fallback": "baseline"
   },
   "small": {
-    "role": "chat: everything else",
+    "role": "chat: everything else. MiniMax-M3, thinking off",
     "provider": "scalemax",
-    "id": "glm-5.3-flash",
+    "id": "minimax-m3",
     "usd_per_million": {
-      "input": 0.1875,
-      "cached_input": 0.1875,
-      "output": 0.625
+      "input": 0.2,
+      "cached_input": 0.2,
+      "output": 0.6
     },
     "params": {
-      "reasoning_effort": "low"
+      "reasoning_effort": "none"
     },
     "fallback": "baseline"
   },

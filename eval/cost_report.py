@@ -300,6 +300,10 @@ def unrecorded_estimate():
          cost("baseline", 800, 150, 60)),
         ("one fresh-set run that stopped before saving, at most a full run",
          stats([r for p in sorted((RESULTS / "blind2_test").glob("*.json")) for r in read(p)])["total"]),
+        ("choosing the backup judge, 120 verdicts at the measured average of ₹0.048", 120 * 0.048),
+        ("two dev runs deleted because the fallback had answered, 54 GLM-5.1 calls of 470 input and 90 output tokens",
+         cost("baseline", 470, 90, 54)),
+        ("about 40 model probes while choosing models, at 600 input and 150 output tokens", cost("writer", 600, 150, 40)),
     ]
     return sum(c for _, c in parts), "; ".join(f"{label} (₹{c:.1f})" for label, c in parts)
 
@@ -311,6 +315,7 @@ def section_spend():
         ("Starter script `baseline.py`", as_baseline(read(llm.ROOT / "results_baseline.json"))),
         ("Fresh set 1, dev half: choosing the setup", [r for p in sorted((RESULTS / "blind_dev").glob("*.json")) for r in read(p)]),
         ("Fresh set 1, test half", [r for p in sorted((RESULTS / "blind_test").glob("*.json")) for r in read(p)]),
+        ("Fresh set 2, dev half: checking the switch to MiniMax-M3", [r for p in sorted((RESULTS / "blind2_dev").glob("*.json")) for r in read(p)]),
         ("Fresh set 2, test half", [r for p in sorted((RESULTS / "blind2_test").glob("*.json")) for r in read(p)]),
     ]
     lines, total = [], 0

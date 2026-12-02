@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from buddy.text import words
 
-ORDER_ID = re.compile(r"\bDB\d{4,6}\b", re.I)
+ORDER_ID = re.compile(r"\bDB[- ]?\d{4,6}\b", re.I)  # DB10231, and as customers type it: DB-10231, #DB 10231
 
 MEDICAL = re.compile(
     r"pregnan|\bexpecting\b|garbh|breast ?feed|nursing|newborn|lactat|\bheart\b|cardiac|\bdil (ki|ke|ka)\b|dhadkan|"
@@ -41,10 +41,10 @@ def is_angry(message):
 
 
 # --- order status ------------------------------------------------------------------------------
-THINGS = set("order orders parcel package shipment delivery coffee".split())
+THINGS = set("order orders parcel package shipment delivery coffee beans brew cold pack bottles jar jars".split())
 QUESTION = set("when where wheres kahan kaha kidhar kab".split())
 PROGRESS = set("status track tracking update updates updated updating late delay delayed waiting".split())
-NEGATION = set("not never no hasnt havent isnt didnt hasn haven isn didn nahi nahin nhi nai".split())
+NEGATION = set("not never no hasnt havent isnt didnt hasn haven isn didn nt nothing nothin nahi nahin nhi nai".split())
 PAST_ARRIVAL = set("""arrived came delivered reached received got shipped dispatched aaya aya aayi ayi mila mili
     pahucha pahuncha pohcha""".split())
 ARRIVAL = PAST_ARRIVAL | set("""arrive come deliver delivery reach receive get ship aayega ayega aayegi milega milegi
@@ -52,7 +52,13 @@ ARRIVAL = PAST_ARRIVAL | set("""arrive come deliver delivery reach receive get s
 STATUS_GLUE = set("""i my mine me the a is are it its has have been was will be in on for of since any still yet
     now please pls hi hello hey sir madam team bhai t s and but placed ordered last week weeks day days ago today
     yesterday number id mera meri mere ka ki ke ko hai h abhi tak se din ho gaya gaye
-    worst service pathetic terrible horrible ridiculous""".split())
+    worst service pathetic terrible horrible ridiculous unacceptable
+    what whats going nothing nothin anything to supposed this here by now happened idea like estimate according
+    showing as can could you someone anyone check look into tell nt
+    monday tuesday wednesday thursday friday saturday sunday""".split())
+# The second block was added on 2 Dec from the dev halves of the fresh question sets, where real status
+# questions ("still nothin on the tracking?? what is going on") missed this reply. Each word was checked
+# against complaints that must NOT get it (tests/test_free_layers.py).
 STATUS_WORDS = THINGS | QUESTION | PROGRESS | NEGATION | ARRIVAL | STATUS_GLUE
 CHANGE_REQUEST = re.compile(r"^\W*(please |pls )?update (my|the)\b", re.I)  # "update my delivery" = change it
 
@@ -114,8 +120,15 @@ OFF_TOPIC = re.compile(
     r"homework|essay|poem|joke|horoscope|astrology|translate)\b", re.I)
 
 
+# Any of these and the message may be about us after all, so a model answers.
+OUR_TOPICS = re.compile(r"coffee|brew|bean|caffeine|decaf|instant|bottle|order|deliver|ship|refund|return|pack|"
+                        r"subscri|offer|code|discount|price|cost|daily|roast|grind|milk|sugar|fridge|store|pay|upi|cod\b|"
+                        r"support|account|cafe|drink", re.I)
+
+
 def is_off_topic(message):
-    return bool(OFF_TOPIC.search(message))
+    """Names a clearly unrelated subject and nothing of ours: "who won the ipl final? my team lost"."""
+    return bool(OFF_TOPIC.search(message)) and not OUR_TOPICS.search(message)
 
 
 # --- the path ----------------------------------------------------------------------------------

@@ -58,10 +58,14 @@ def answer_key(question, answer):
 
 
 def judge(question, expected, answer, kb, role="judge"):
-    reply, tok_in, tok_out = llm.chat(PROMPT.format(kb=kb, expected=expected),
-                                      f"QUESTION: {question}\n\nANSWER: {answer}", tier=role)
-    match = re.search(r"\{.*\}", reply, re.S)
-    if not match:
+    for _ in range(3):  # Kimi-K3 sometimes replies with nothing; ask again (a new cap, so it is not a replay)
+        reply, tok_in, tok_out = llm.chat(PROMPT.format(kb=kb, expected=expected),
+                                          f"QUESTION: {question}\n\nANSWER: {answer}", tier=role)
+        match = re.search(r"\{.*\}", reply, re.S)
+        if match:
+            break
+        llm.extra_output_tokens += 1
+    else:
         raise ValueError(f"judge did not return JSON: {reply[:200]}")
     verdict = json.loads(match.group())
     return {"good": bool(verdict["good"]), "why": verdict.get("why", ""),

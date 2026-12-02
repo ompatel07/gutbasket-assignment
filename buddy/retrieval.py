@@ -13,7 +13,7 @@ import yaml
 from buddy.text import ROOT, search_terms, with_synonyms
 
 K1, B = 1.5, 0.75
-TOP_K = 5           # on fresh questions 3 missed needed entries; on the cheap model 2 more cost ~₹1.4 per 1,000 questions
+TOP_K = 4           # 4 found as many needed entries as 5 on the dev halves of the fresh sets (53 of 54)
 KEEP_RATIO = 0.25   # drop entries scoring below 25% of the best match
 MIN_SCORE = 2.0     # below this we do not trust the search at all
 

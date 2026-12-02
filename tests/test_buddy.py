@@ -315,3 +315,21 @@ def test_a_table_is_marked_by_one_judge_only(monkeypatch):
     assert judge_id == "backup-model" and report.count_good(rows, store) == (0, 3)
     verdicts["judge"][keys[2]] = {"good": True}                                         # Qwen catches up: Qwen again
     assert report.chosen_judge(rows)[1] == llm.MODELS["judge"]["id"]
+
+
+def test_measurements_never_fall_back_to_another_model(monkeypatch):
+    def call_model(system, user, tier):
+        raise llm.ProviderDown(1)
+
+    monkeypatch.setattr(llm, "call_model", call_model)
+    monkeypatch.setitem(llm.MODELS["small"], "fallback", "baseline")
+    monkeypatch.setattr(llm, "allow_fallback", False)
+    with pytest.raises(llm.ProviderDown):
+        llm.chat("system", "user", tier="small")
+
+
+def test_judge_asks_again_when_the_reply_is_empty(monkeypatch):
+    from eval import judge
+    replies = ["", '{"good": true, "why": "ok"}']
+    monkeypatch.setattr(llm, "chat", lambda system, user, tier="big": (replies.pop(0), 100, 10))
+    assert judge.judge("q", "expected", "answer", "kb")["good"] is True and replies == []

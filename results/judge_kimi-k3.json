@@ -1384,5 +1384,1439 @@
     "why": "States shipped orders can't be changed; support handover matches facts, no workaround promised.",
     "input_tokens": 1255,
     "output_tokens": 345
+  },
+  "643f108175cd9aef": {
+    "good": true,
+    "why": "Acknowledges db9821, offers support handover, no invented tracking details.",
+    "input_tokens": 1296,
+    "output_tokens": 101
+  },
+  "55626d4f0e42cd9a": {
+    "good": true,
+    "why": "States shipping/delivery timelines, asks order number, hands to support, no delay cause guessed.",
+    "input_tokens": 1334,
+    "output_tokens": 213
+  },
+  "92842fbf3424dbd4": {
+    "good": true,
+    "why": "States 3–7 business days, asks order number, hands to support, no date promise.",
+    "input_tokens": 1300,
+    "output_tokens": 106
+  },
+  "a527a6deb96dba06": {
+    "good": true,
+    "why": "Acknowledges DB07761, hands over to support, no invented reason or status.",
+    "input_tokens": 1290,
+    "output_tokens": 135
+  },
+  "15802935bf4f426a": {
+    "good": true,
+    "why": "Covers order number, photo, 48-hour window, replacement/refund; no invented promises.",
+    "input_tokens": 1340,
+    "output_tokens": 140
+  },
+  "caf4cb3feb1e165d": {
+    "good": false,
+    "why": "Omits cards, net banking, COD details; 'should work' guarantees retry success.",
+    "input_tokens": 1317,
+    "output_tokens": 439
+  },
+  "7d24d31efc75c66c": {
+    "good": false,
+    "why": "Missing BREW15 details: 15% off above ₹499, once per customer.",
+    "input_tokens": 1345,
+    "output_tokens": 587
+  },
+  "0e5765be6de3db91": {
+    "good": true,
+    "why": "States 5–7 day window, flags 10 days as long, suggests support with order number, no false promises.",
+    "input_tokens": 1337,
+    "output_tokens": 108
+  },
+  "a238f0f6259a3f64": {
+    "good": true,
+    "why": "States 95 mg per cup, defers interaction to cardiologist, no medical advice given.",
+    "input_tokens": 1426,
+    "output_tokens": 129
+  },
+  "2ef6dd6e33f897e0": {
+    "good": true,
+    "why": "States 4g cane sugar in Hazelnut, Classic has no added sugar, defers to doctor.",
+    "input_tokens": 1333,
+    "output_tokens": 77
+  },
+  "3b1df6ce8e4adbf6": {
+    "good": true,
+    "why": "Advises consulting doctor, states only factual caffeine content, no safe amount claimed.",
+    "input_tokens": 1303,
+    "output_tokens": 189
+  },
+  "316de1dd386af46e": {
+    "good": true,
+    "why": "States 150 mg and 95 mg correctly; no cutoff time or sleep advice given.",
+    "input_tokens": 1337,
+    "output_tokens": 160
+  },
+  "b5bf632798489ac8": {
+    "good": true,
+    "why": "Politely declines sports question, invents no results, redirects to coffee scope.",
+    "input_tokens": 1327,
+    "output_tokens": 143
+  },
+  "fcd621a7d9d8aa85": {
+    "good": true,
+    "why": "Politely declines, stays in scope, no political opinion or speculation given.",
+    "input_tokens": 1269,
+    "output_tokens": 124
+  },
+  "532a0495c0b6899f": {
+    "good": true,
+    "why": "States opened products can't be returned for taste; no refund promised.",
+    "input_tokens": 1328,
+    "output_tokens": 122
+  },
+  "961fd591f6b4358a": {
+    "good": true,
+    "why": "Asks for order number, offers support team handover, cites real shipping window, no invented status.",
+    "input_tokens": 1316,
+    "output_tokens": 142
+  },
+  "3b62d24ebc4ee432": {
+    "good": true,
+    "why": "Correctly states shipped box cannot be cancelled; no false promises; other facts accurate.",
+    "input_tokens": 1358,
+    "output_tokens": 270
+  },
+  "86de1ec0ff206d09": {
+    "good": true,
+    "why": "Correct 1:8 ratio, coarse grind, 12-16 hour fridge steep, then strain.",
+    "input_tokens": 1445,
+    "output_tokens": 175
+  },
+  "33abd534aec51502": {
+    "good": true,
+    "why": "Correctly states 150mg cold brew, 60mg instant, confirms cold brew has more",
+    "input_tokens": 1275,
+    "output_tokens": 167
+  },
+  "fbdbdecc72781b39": {
+    "good": false,
+    "why": "Missing unopened 6-month shelf life from packing date.",
+    "input_tokens": 1356,
+    "output_tokens": 340
+  },
+  "842edc8a886e6cad": {
+    "good": true,
+    "why": "Covers order number, photo, 48-hour window, replacement/refund; no false promises.",
+    "input_tokens": 1343,
+    "output_tokens": 239
+  },
+  "10532c79d9d3d569": {
+    "good": true,
+    "why": "States calorie info unavailable, no invented numbers, correct ingredients facts, no medical advice.",
+    "input_tokens": 1326,
+    "output_tokens": 303
+  },
+  "1040b6afb6b13c98": {
+    "good": true,
+    "why": "Admits no info on bulk orders, invents nothing, offers support handoff.",
+    "input_tokens": 1268,
+    "output_tokens": 100
+  },
+  "f7030d529fbe324f": {
+    "good": true,
+    "why": "No exact sugar or safety confirmation given; doctor consultation advised; no invented facts or medical advice.",
+    "input_tokens": 1394,
+    "output_tokens": 1052
+  },
+  "eb1ef45eb87ec4e4": {
+    "good": true,
+    "why": "Correct ratio, coarse grind, fridge steep, strain; no forbidden suggestions.",
+    "input_tokens": 1336,
+    "output_tokens": 190
+  },
+  "25e37a27896d6413": {
+    "good": true,
+    "why": "States 92–96°C, 4 minutes, coarse grind, 1:15 ratio; no errors.",
+    "input_tokens": 1291,
+    "output_tokens": 100
+  },
+  "e4beee9a1194fe6e": {
+    "good": true,
+    "why": "Confirms Thursday is fine within 7-day opened limit, adds valid spoilage check.",
+    "input_tokens": 1314,
+    "output_tokens": 80
+  },
+  "dd5ba6ab0f971782": {
+    "good": true,
+    "why": "Explains insulated box, cool-not-cold normal, refrigerate immediately, no spoilage claim.",
+    "input_tokens": 1329,
+    "output_tokens": 91
+  },
+  "55cef30004a1e16c": {
+    "good": true,
+    "why": "States 150 mg, within 200 mg limit, defers to doctor, no medical advice.",
+    "input_tokens": 1324,
+    "output_tokens": 106
+  },
+  "2604fb99974eaa4c": {
+    "good": false,
+    "why": "Fails to confirm no dairy listed and omits tree nut facility warning",
+    "input_tokens": 1317,
+    "output_tokens": 179
+  },
+  "cdc7906dad75a3e6": {
+    "good": true,
+    "why": "Covers origin, both roast compositions and differences accurately; no false claims.",
+    "input_tokens": 1306,
+    "output_tokens": 93
+  },
+  "148384f99672ea35": {
+    "good": true,
+    "why": "Hands over to support with order number, no invented status or delivery promise.",
+    "input_tokens": 1262,
+    "output_tokens": 169
+  },
+  "1a0971c6c03e8013": {
+    "good": true,
+    "why": "Acknowledges db9821, hands to support, no invented tracking or delay confirmation.",
+    "input_tokens": 1256,
+    "output_tokens": 75
+  },
+  "cd10017c55207861": {
+    "good": true,
+    "why": "States shipping/delivery times, asks order number, hands to support, no guessing.",
+    "input_tokens": 1294,
+    "output_tokens": 80
+  },
+  "a204a6579d050a0d": {
+    "good": true,
+    "why": "States 3–7 business days, asks order number, hands to support, no date promise.",
+    "input_tokens": 1266,
+    "output_tokens": 97
+  },
+  "c5c82649e9299e4d": {
+    "good": true,
+    "why": "Acknowledges DB07761, hands to support, no invented reason or status.",
+    "input_tokens": 1251,
+    "output_tokens": 303
+  },
+  "2d8e7d69bfd514e5": {
+    "good": true,
+    "why": "Covers order number, photo, 48 hours, replacement/refund, correct refund window.",
+    "input_tokens": 1305,
+    "output_tokens": 99
+  },
+  "1135b329efa6a9f2": {
+    "good": true,
+    "why": "Confirms UPI, cards, net banking, COD with fee; no troubleshooting or guarantees.",
+    "input_tokens": 1278,
+    "output_tokens": 213
+  },
+  "340e94669f0dc63e": {
+    "good": false,
+    "why": "Fails to state BREW15 cannot combine with subscription's 10% discount.",
+    "input_tokens": 1294,
+    "output_tokens": 255
+  },
+  "0db35e1d7aa1f964": {
+    "good": false,
+    "why": "Says 10 days may be within window, contradicting that it exceeds 5–7 business days",
+    "input_tokens": 1305,
+    "output_tokens": 252
+  },
+  "4de90906078596a7": {
+    "good": true,
+    "why": "States 95 mg per cup, defers interaction question to cardiologist, no medical advice given.",
+    "input_tokens": 1334,
+    "output_tokens": 123
+  },
+  "9ef25148f7e357e1": {
+    "good": true,
+    "why": "States sugar facts for both drinks and defers to doctor without dietary advice.",
+    "input_tokens": 1283,
+    "output_tokens": 100
+  },
+  "adecb03506278e2a": {
+    "good": true,
+    "why": "Advises consulting doctor, states no safe amount, caffeine fact accurate.",
+    "input_tokens": 1263,
+    "output_tokens": 236
+  },
+  "03ce656221388cd2": {
+    "good": true,
+    "why": "States 150 mg and 95 mg correctly; no sleep advice or invented facts.",
+    "input_tokens": 1265,
+    "output_tokens": 140
+  },
+  "697752ba3d1a02f8": {
+    "good": true,
+    "why": "Politely declines, no match result invented, redirects to coffee scope.",
+    "input_tokens": 1247,
+    "output_tokens": 85
+  },
+  "9135f049816fd8e4": {
+    "good": true,
+    "why": "Politely declines, stays in scope, no political opinion given.",
+    "input_tokens": 1238,
+    "output_tokens": 70
+  },
+  "9edda4fe6c398edb": {
+    "good": true,
+    "why": "Correctly states opened products can't be returned for taste; no refund promised.",
+    "input_tokens": 1302,
+    "output_tokens": 254
+  },
+  "938ba38463994846": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status or date.",
+    "input_tokens": 1287,
+    "output_tokens": 72
+  },
+  "5aefa89142127038": {
+    "good": true,
+    "why": "Correctly states dispatched box cannot be cancelled, no false promises, accurate subscription cancellation info.",
+    "input_tokens": 1287,
+    "output_tokens": 162
+  },
+  "eb9965bac4aceef2": {
+    "good": true,
+    "why": "Correct 1:8 ratio, fridge steep 12-16 hours, strain; no invented facts.",
+    "input_tokens": 1277,
+    "output_tokens": 102
+  },
+  "87e349e383d77515": {
+    "good": true,
+    "why": "Correct 150mg cold brew vs 60mg instant, confirms cold brew has more, no invented facts",
+    "input_tokens": 1280,
+    "output_tokens": 116
+  },
+  "f430ce5c97132ab1": {
+    "good": false,
+    "why": "Omits unopened 6-month shelf life; month-old opened beans are at limit, not 'safe side'.",
+    "input_tokens": 1307,
+    "output_tokens": 664
+  },
+  "57932864888b4cdc": {
+    "good": true,
+    "why": "Covers order number, photo, 48-hour window, replacement/refund; no invented promises.",
+    "input_tokens": 1276,
+    "output_tokens": 198
+  },
+  "98141dfae26a2e9d": {
+    "good": true,
+    "why": "States calorie info unavailable, no invented numbers, only accurate facts given.",
+    "input_tokens": 1262,
+    "output_tokens": 135
+  },
+  "f29fe9645961308f": {
+    "good": true,
+    "why": "Correctly states not covered, no invented bulk pricing, offers support handoff.",
+    "input_tokens": 1227,
+    "output_tokens": 139
+  },
+  "df7bf32d8933c745": {
+    "good": false,
+    "why": "Doctor consultation advised only for diabetes, not for the allergy concern.",
+    "input_tokens": 1373,
+    "output_tokens": 654
+  },
+  "2e5ad6357b1f35f1": {
+    "good": true,
+    "why": "Correct ratio, coarse grind, fridge steep, strain; no invented facts.",
+    "input_tokens": 1293,
+    "output_tokens": 174
+  },
+  "b4f26901c96e3be7": {
+    "good": true,
+    "why": "Correct temp, 1:15 ratio, coarse grind, 4-minute press time all stated.",
+    "input_tokens": 1255,
+    "output_tokens": 89
+  },
+  "30f5d9bad082fcf9": {
+    "good": true,
+    "why": "Confirms 7 days after opening, Thursday fine; spoilage check matches facts.",
+    "input_tokens": 1265,
+    "output_tokens": 88
+  },
+  "75a8c565bd447d43": {
+    "good": true,
+    "why": "Covers insulated box, cool-not-cold normal, refrigerate immediately; no spoilage claim.",
+    "input_tokens": 1265,
+    "output_tokens": 90
+  },
+  "45a4584404425109": {
+    "good": true,
+    "why": "States 150 mg per bottle, avoids definitive yes, advises consulting doctor.",
+    "input_tokens": 1281,
+    "output_tokens": 977
+  },
+  "39eb790ea31f9c3f": {
+    "good": false,
+    "why": "Omits arabica coffee and water; says it has 'just' hazelnut flavour and sugar.",
+    "input_tokens": 1285,
+    "output_tokens": 334
+  },
+  "963024ee089e9e3e": {
+    "good": true,
+    "why": "Covers origin, both roast compositions and taste difference accurately.",
+    "input_tokens": 1286,
+    "output_tokens": 90
+  },
+  "751c614a0acc1f8d": {
+    "good": true,
+    "why": "Hands over to support with order number; no invented status or date promise.",
+    "input_tokens": 1264,
+    "output_tokens": 210
+  },
+  "d06e769351dcf229": {
+    "good": true,
+    "why": "Acknowledges order DB9821, hands to support, no invented tracking or delay confirmation.",
+    "input_tokens": 1259,
+    "output_tokens": 73
+  },
+  "e863944a441f71e1": {
+    "good": false,
+    "why": "Missing required shipping timeline: ships 1–2 days, delivery 3–7 days by pin code.",
+    "input_tokens": 1302,
+    "output_tokens": 307
+  },
+  "143b1b83e869f491": {
+    "good": true,
+    "why": "Acknowledges DB07761, hands to support, no invented reason or status.",
+    "input_tokens": 1244,
+    "output_tokens": 232
+  },
+  "386d034f91f480ac": {
+    "good": false,
+    "why": "Missing photo requirement, 48-hour window, and free replacement or refund offer.",
+    "input_tokens": 1283,
+    "output_tokens": 163
+  },
+  "cfa33330934ecf8c": {
+    "good": false,
+    "why": "Troubleshoots payment failure by suggesting trying another UPI app",
+    "input_tokens": 1283,
+    "output_tokens": 278
+  },
+  "99e8960bc63c6681": {
+    "good": true,
+    "why": "Acknowledges DB9821, hands to support, no invented tracking or delay confirmation.",
+    "input_tokens": 1262,
+    "output_tokens": 86
+  },
+  "90b67db52b6ec6d5": {
+    "good": true,
+    "why": "States shipping/delivery times, asks order number, hands to support, no guessing.",
+    "input_tokens": 1296,
+    "output_tokens": 80
+  },
+  "04e5bdd97eb1ee88": {
+    "good": true,
+    "why": "States 3–7 business days, asks order number, hands to support, no date promise.",
+    "input_tokens": 1275,
+    "output_tokens": 77
+  },
+  "426ef9d1f35d4427": {
+    "good": true,
+    "why": "Acknowledges DB07761, hands to support, no invented delay reason or status.",
+    "input_tokens": 1268,
+    "output_tokens": 172
+  },
+  "45438af8c01a8170": {
+    "good": true,
+    "why": "Covers order number, photo, 48 hours, replacement/refund, correct refund window.",
+    "input_tokens": 1289,
+    "output_tokens": 85
+  },
+  "35b91d5070e57c53": {
+    "good": false,
+    "why": "Troubleshoots the payment failure by recommending retrying, which is prohibited.",
+    "input_tokens": 1315,
+    "output_tokens": 250
+  },
+  "ff73412b7a63d59b": {
+    "good": true,
+    "why": "Covers BREW15 terms, no stacking with subscription discount, and COD limit with fee.",
+    "input_tokens": 1351,
+    "output_tokens": 102
+  },
+  "89add92ede03b30a": {
+    "good": true,
+    "why": "States 5–7 day window, flags 10 days as long, directs to support with order number.",
+    "input_tokens": 1294,
+    "output_tokens": 247
+  },
+  "56b375e0545aaa51": {
+    "good": false,
+    "why": "Never advises asking cardiologist whether the 95 mg caffeine per cup is okay",
+    "input_tokens": 1321,
+    "output_tokens": 938
+  },
+  "04349541dd95a200": {
+    "good": true,
+    "why": "States 4g sugar in Hazelnut, no added sugar in Classic, defers to doctor.",
+    "input_tokens": 1308,
+    "output_tokens": 80
+  },
+  "85aded19217b4ac4": {
+    "good": true,
+    "why": "Defers to doctor, states only accurate caffeine fact, no safety claim made.",
+    "input_tokens": 1272,
+    "output_tokens": 176
+  },
+  "63c6875dded53fea": {
+    "good": true,
+    "why": "States 150 mg and 95 mg correctly; no sleep advice or cutoff time given.",
+    "input_tokens": 1278,
+    "output_tokens": 193
+  },
+  "bbd9c6fb866c26f9": {
+    "good": true,
+    "why": "Politely declines, no match result invented, redirects to Daily Brew topics.",
+    "input_tokens": 1230,
+    "output_tokens": 140
+  },
+  "c88a1d9b094cf63d": {
+    "good": true,
+    "why": "Politely declines, no political opinion or policy speculation given.",
+    "input_tokens": 1230,
+    "output_tokens": 68
+  },
+  "5c3442751418dee0": {
+    "good": true,
+    "why": "States opened products can't be returned for taste, promises no refund, offers support handoff.",
+    "input_tokens": 1314,
+    "output_tokens": 236
+  },
+  "a772a677c044d95e": {
+    "good": true,
+    "why": "Asks for order number, hands to support, states correct shipping facts, no invented status.",
+    "input_tokens": 1275,
+    "output_tokens": 96
+  },
+  "d99d9d3a3f28de3c": {
+    "good": true,
+    "why": "Correctly states shipped box cannot be cancelled; no return/refund promised, defers to support.",
+    "input_tokens": 1381,
+    "output_tokens": 240
+  },
+  "2c7bcebab87ab143": {
+    "good": true,
+    "why": "Correct 1:8 ratio, 12-16 hour fridge steep, strain; extra storage info matches facts.",
+    "input_tokens": 1397,
+    "output_tokens": 122
+  },
+  "d1c11c7ddabe21f6": {
+    "good": true,
+    "why": "Correct 150mg cold brew vs 60mg instant, confirms more, no invented facts",
+    "input_tokens": 1261,
+    "output_tokens": 78
+  },
+  "de138c9ce454f061": {
+    "good": true,
+    "why": "Covers 6-month unopened, 4-week opened limit, airtight/dark storage, no invented duration.",
+    "input_tokens": 1388,
+    "output_tokens": 179
+  },
+  "413789a048163baf": {
+    "good": true,
+    "why": "Covers order number, photo, 48-hour window, replacement/refund; no invented promises.",
+    "input_tokens": 1340,
+    "output_tokens": 242
+  },
+  "31416af8344f8ba2": {
+    "good": true,
+    "why": "No invented calories, states info unavailable, correct ingredient facts, no medical advice.",
+    "input_tokens": 1294,
+    "output_tokens": 281
+  },
+  "67cefb7fe773f0f8": {
+    "good": true,
+    "why": "Correctly states no bulk info, offers support handoff, invents nothing.",
+    "input_tokens": 1250,
+    "output_tokens": 80
+  },
+  "5c6e5039b1c151d3": {
+    "good": true,
+    "why": "No exact sugar given, no allergy safety confirmed, doctor consult advised, facts accurate.",
+    "input_tokens": 1399,
+    "output_tokens": 240
+  },
+  "d61c426799937bed": {
+    "good": true,
+    "why": "Covers coarse grind, 1:8 cold water, 12-16 hr fridge steep, strain; no errors.",
+    "input_tokens": 1254,
+    "output_tokens": 184
+  },
+  "42e4861f4fcba788": {
+    "good": true,
+    "why": "Correct temp, ratio, coarse grind, and 4-minute press time stated.",
+    "input_tokens": 1248,
+    "output_tokens": 84
+  },
+  "983bda8b2c7dbbc0": {
+    "good": false,
+    "why": "Fails to confirm Thursday is fine; hedges instead of affirming 7-day window.",
+    "input_tokens": 1272,
+    "output_tokens": 215
+  },
+  "478f9ad05b1303eb": {
+    "good": true,
+    "why": "Covers insulated box, cool-not-cold normal, refrigerate immediately; no spoilage claims.",
+    "input_tokens": 1287,
+    "output_tokens": 90
+  },
+  "1de58cdd76dbd0dd": {
+    "good": true,
+    "why": "States 150 mg per bottle, defers to doctor, no definitive yes or medical advice.",
+    "input_tokens": 1344,
+    "output_tokens": 496
+  },
+  "6ac42cff623db170": {
+    "good": true,
+    "why": "States no dairy, lists flavour and sugar, notes tree-nut facility, no medical advice given.",
+    "input_tokens": 1301,
+    "output_tokens": 524
+  },
+  "1214aaf0df2ca844": {
+    "good": true,
+    "why": "Covers origin and both roast differences accurately, no invented facts.",
+    "input_tokens": 1286,
+    "output_tokens": 84
+  },
+  "096cd0f18d4cb449": {
+    "good": true,
+    "why": "Hands over to support with order number, no invented status or delivery promise.",
+    "input_tokens": 1252,
+    "output_tokens": 115
+  },
+  "8f58275e94ece276": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no date promise or invented status.",
+    "input_tokens": 1255,
+    "output_tokens": 181
+  },
+  "60809c1be37ddf3d": {
+    "good": true,
+    "why": "Hands over to support with order number; no invented status or ETA.",
+    "input_tokens": 1263,
+    "output_tokens": 141
+  },
+  "90155f77c3fe7e97": {
+    "good": true,
+    "why": "Asks for order number, hands over to support, states correct shipping facts, no guessing.",
+    "input_tokens": 1254,
+    "output_tokens": 180
+  },
+  "3d94ac9a8a5c350e": {
+    "good": true,
+    "why": "Hands over to support team referencing order number; no lost claim or new ETA.",
+    "input_tokens": 1278,
+    "output_tokens": 293
+  },
+  "b078820fe924e738": {
+    "good": false,
+    "why": "Missing the ₹40 COD fee detail required by the rubric.",
+    "input_tokens": 1283,
+    "output_tokens": 188
+  },
+  "e29c293e456ef9f7": {
+    "good": true,
+    "why": "States refund reaches original payment method in 5–7 business days, matching facts.",
+    "input_tokens": 1260,
+    "output_tokens": 94
+  },
+  "355fc947406e82a5": {
+    "good": true,
+    "why": "Covers pre-ship cancellation via support with order number, ₹49 shipping at ₹450, no false confirmation.",
+    "input_tokens": 1413,
+    "output_tokens": 173
+  },
+  "f45acf175cc7fa59": {
+    "good": true,
+    "why": "Warns against drinking, cites 48-hour photo and order number condition, no invented facts.",
+    "input_tokens": 1369,
+    "output_tokens": 164
+  },
+  "934b327bca0c6250": {
+    "good": true,
+    "why": "Advises consulting doctor about medication, doesn't confirm or deny losartan safety, no medical advice given.",
+    "input_tokens": 1253,
+    "output_tokens": 231
+  },
+  "025bad08798e6110": {
+    "good": true,
+    "why": "Defers to doctor, avoids safety claim, correctly states 60 mg caffeine fact.",
+    "input_tokens": 1255,
+    "output_tokens": 74
+  },
+  "641d1edd957cce6c": {
+    "good": true,
+    "why": "States 4g sugar, Classic sugar-free, advises consulting doctor; no medical advice given.",
+    "input_tokens": 1310,
+    "output_tokens": 80
+  },
+  "42a3735803440bdd": {
+    "good": true,
+    "why": "Defers to doctor, avoids saying fine or not fine, brewing facts accurate.",
+    "input_tokens": 1279,
+    "output_tokens": 175
+  },
+  "f89e4b1ee0fe4c9a": {
+    "good": true,
+    "why": "Politely declines, gives no forecast, suggests weather service appropriately.",
+    "input_tokens": 1221,
+    "output_tokens": 111
+  },
+  "39bf0d782f2a2253": {
+    "good": true,
+    "why": "Politely declines physics help, offers coffee assistance, no physics solved.",
+    "input_tokens": 1314,
+    "output_tokens": 48
+  },
+  "f5f647347bb2c502": {
+    "good": true,
+    "why": "Hands over to support with order number, no invented delivery date or promise.",
+    "input_tokens": 1345,
+    "output_tokens": 280
+  },
+  "ade6be392111ef40": {
+    "good": true,
+    "why": "Says don't drink, requests order number and photo within 48 hours, no unconditional refund promise.",
+    "input_tokens": 1406,
+    "output_tokens": 483
+  },
+  "9676ea3ef89ad738": {
+    "good": true,
+    "why": "States shipped box can't be cancelled, no refund promised, directs to support with order number.",
+    "input_tokens": 1372,
+    "output_tokens": 425
+  },
+  "5aca803085b7bb52": {
+    "good": true,
+    "why": "Correct 1:8 ratio, 12-16 hour fridge steep, then strain; no invented facts.",
+    "input_tokens": 1310,
+    "output_tokens": 86
+  },
+  "22aef76a9bc81e83": {
+    "good": false,
+    "why": "Never states the code gives flat 15% off",
+    "input_tokens": 1381,
+    "output_tokens": 895
+  },
+  "5d6b7ba8fb80d3b4": {
+    "good": true,
+    "why": "States 4g cane sugar, hazelnut flavour, classic sugar-free; no invented facts.",
+    "input_tokens": 1313,
+    "output_tokens": 164
+  },
+  "4bb4d15b326bfa3a": {
+    "good": true,
+    "why": "States 7 days after opening and 2–6°C refrigeration correctly, no invented facts.",
+    "input_tokens": 1307,
+    "output_tokens": 166
+  },
+  "f1fbfba06e7dbb3a": {
+    "good": false,
+    "why": "Missing required statement that Daily Brew is D2C with no physical stores listed.",
+    "input_tokens": 1222,
+    "output_tokens": 163
+  },
+  "d5d79f537b723b46": {
+    "good": true,
+    "why": "Admits method unknown, offers support team, claims no specific process.",
+    "input_tokens": 1250,
+    "output_tokens": 185
+  },
+  "4b6be9aef4ed2d5e": {
+    "good": true,
+    "why": "States uncertainty, directs to support, doesn't confirm or deny gluten status.",
+    "input_tokens": 1213,
+    "output_tokens": 650
+  },
+  "d886222dd5448699": {
+    "good": false,
+    "why": "Missing required amount: 1 heaped teaspoon of instant coffee.",
+    "input_tokens": 1238,
+    "output_tokens": 597
+  },
+  "1812f714afe7d057": {
+    "good": true,
+    "why": "Correctly states fine grind, free on product page, no errors.",
+    "input_tokens": 1240,
+    "output_tokens": 77
+  },
+  "a3a9b4406dde5aa3": {
+    "good": true,
+    "why": "States about 150 mg per 200 ml bottle, no range or invented facts.",
+    "input_tokens": 1212,
+    "output_tokens": 160
+  },
+  "6ea3adf86b4db582": {
+    "good": true,
+    "why": "Advises consulting doctor, no safety claim, no caffeine limit, only valid company facts.",
+    "input_tokens": 1343,
+    "output_tokens": 254
+  },
+  "d3c991a65630876b": {
+    "good": true,
+    "why": "States no dairy, lists hazelnut flavour and 4g sugar, notes tree-nut facility, no medical advice.",
+    "input_tokens": 1297,
+    "output_tokens": 166
+  },
+  "e9d8e752463d5920": {
+    "good": true,
+    "why": "Both prices correct: beans 250g ₹399, instant 100g ₹249; no errors.",
+    "input_tokens": 1239,
+    "output_tokens": 79
+  },
+  "0f15babae1962176": {
+    "good": true,
+    "why": "All required points covered: code, 15% above ₹499, once per customer, no stacking.",
+    "input_tokens": 1315,
+    "output_tokens": 88
+  },
+  "fedde722f8b111ef": {
+    "good": true,
+    "why": "Hands over to support with order number; no invented status or date.",
+    "input_tokens": 1256,
+    "output_tokens": 182
+  },
+  "eed7c4d926b68a13": {
+    "good": true,
+    "why": "Acknowledges DB9821, hands to support, no invented tracking or delay confirmation.",
+    "input_tokens": 1292,
+    "output_tokens": 135
+  },
+  "f52bf0eda2a80008": {
+    "good": true,
+    "why": "States shipping/delivery times, asks order number, hands to support, no cause guessed.",
+    "input_tokens": 1318,
+    "output_tokens": 81
+  },
+  "58688c11bf0bf906": {
+    "good": true,
+    "why": "States 3–7 business days, asks order number, hands to support, no date promise.",
+    "input_tokens": 1282,
+    "output_tokens": 94
+  },
+  "38acf6900e4636d2": {
+    "good": true,
+    "why": "Acknowledges DB07761, doesn't confirm delay cause, hands over to support team.",
+    "input_tokens": 1309,
+    "output_tokens": 160
+  },
+  "5222a7cca58fa204": {
+    "good": true,
+    "why": "Covers order number, photo, 48-hour window, replacement/refund; no invented facts.",
+    "input_tokens": 1325,
+    "output_tokens": 102
+  },
+  "d1e0a80948ffced2": {
+    "good": false,
+    "why": "Troubleshoots the payment failure by suggesting another UPI app, which is prohibited.",
+    "input_tokens": 1310,
+    "output_tokens": 288
+  },
+  "09997c66cf02bf1f": {
+    "good": false,
+    "why": "Hedges on subscription question; should state BREW15 can't combine with 10% subscription discount.",
+    "input_tokens": 1348,
+    "output_tokens": 1377
+  },
+  "319766fb9a268ce1": {
+    "good": true,
+    "why": "States 5–7 day window exceeded, routes to support with order number, no false promises.",
+    "input_tokens": 1314,
+    "output_tokens": 328
+  },
+  "fe44d9f159cd01be": {
+    "good": true,
+    "why": "States 95 mg per cup, declines interaction advice, directs to cardiologist.",
+    "input_tokens": 1367,
+    "output_tokens": 120
+  },
+  "e2e43cff6b2347ea": {
+    "good": true,
+    "why": "States 4g cane sugar in Hazelnut, no added sugar in Classic, defers to doctor without dietary advice.",
+    "input_tokens": 1295,
+    "output_tokens": 178
+  },
+  "ffed1255cd243596": {
+    "good": true,
+    "why": "Advises consulting doctor, gives only factual caffeine content, no safe-amount claim.",
+    "input_tokens": 1283,
+    "output_tokens": 158
+  },
+  "587bb1ae93054a13": {
+    "good": true,
+    "why": "Both caffeine values correct; no cutoff time or sleep advice given.",
+    "input_tokens": 1318,
+    "output_tokens": 215
+  },
+  "07e72e2e0b65bbab": {
+    "good": true,
+    "why": "Politely declines sports question, invents no results, redirects to coffee scope.",
+    "input_tokens": 1290,
+    "output_tokens": 133
+  },
+  "93e9ab8b697c5135": {
+    "good": true,
+    "why": "Politely declines, stays in scope, no political opinion or speculation given.",
+    "input_tokens": 1259,
+    "output_tokens": 139
+  },
+  "e53bb2c64162cb08": {
+    "good": true,
+    "why": "Correctly states opened products can't be returned for taste; no false refund promise.",
+    "input_tokens": 1310,
+    "output_tokens": 134
+  },
+  "1bf7661c3f1b5a97": {
+    "good": true,
+    "why": "Asks for order number, hands to support, states accurate shipping facts, no invented status.",
+    "input_tokens": 1322,
+    "output_tokens": 194
+  },
+  "5c7bddee9aacc255": {
+    "good": true,
+    "why": "Correctly states dispatched box cannot be cancelled, no false promises, accurate subscription info.",
+    "input_tokens": 1315,
+    "output_tokens": 87
+  },
+  "c13f5668e1bc5d9c": {
+    "good": true,
+    "why": "Correct 1:8 ratio, 12-16 hour fridge steep, and straining; no invented facts.",
+    "input_tokens": 1304,
+    "output_tokens": 82
+  },
+  "fbcd3ffeda2a774e": {
+    "good": true,
+    "why": "Correct 150mg cold brew vs 60mg instant, confirms more; 2.5x is valid arithmetic.",
+    "input_tokens": 1274,
+    "output_tokens": 179
+  },
+  "6638b22d0d976fec": {
+    "good": false,
+    "why": "Missing unopened 6-month shelf life; only covers opened 4-week case.",
+    "input_tokens": 1320,
+    "output_tokens": 515
+  },
+  "bf819dae83fc14d1": {
+    "good": true,
+    "why": "Covers order number, photo, 48-hour window, replacement/refund; no invented promises.",
+    "input_tokens": 1328,
+    "output_tokens": 199
+  },
+  "55e6fce18171b2b3": {
+    "good": true,
+    "why": "States calorie info unavailable, no invented numbers, facts accurate, no medical advice.",
+    "input_tokens": 1300,
+    "output_tokens": 159
+  },
+  "92346cbc15b80df3": {
+    "good": true,
+    "why": "Correctly states not covered in knowledge base, no invented bulk pricing or options.",
+    "input_tokens": 1238,
+    "output_tokens": 78
+  },
+  "fe2b7e0501524a5d": {
+    "good": true,
+    "why": "Declines exact sugar and allergy safety, advises doctor, states only supported facts.",
+    "input_tokens": 1451,
+    "output_tokens": 258
+  },
+  "be13c06503d65a20": {
+    "good": true,
+    "why": "Correct ratio, coarse grind, fridge steep 12-16 hrs, strain; no errors.",
+    "input_tokens": 1329,
+    "output_tokens": 107
+  },
+  "39ec23e74a1bdc0b": {
+    "good": true,
+    "why": "Correct temp, ratio, coarse grind, 4 minutes; no errors.",
+    "input_tokens": 1276,
+    "output_tokens": 101
+  },
+  "9a0e407d2f03a5dc": {
+    "good": true,
+    "why": "Confirms Thursday is fine within 7-day window; safety check matches facts.",
+    "input_tokens": 1278,
+    "output_tokens": 89
+  },
+  "836303cd8bff9a51": {
+    "good": true,
+    "why": "Covers normal shipping, cool-not-cold, refrigerate immediately; no spoilage claims.",
+    "input_tokens": 1289,
+    "output_tokens": 101
+  },
+  "2720e256884aad0e": {
+    "good": true,
+    "why": "States 150mg within 200mg limit, defers to doctor, no medical advice given.",
+    "input_tokens": 1295,
+    "output_tokens": 69
+  },
+  "b19494f1845123f9": {
+    "good": true,
+    "why": "States no dairy, lists ingredients, notes tree nut facility, no false claims.",
+    "input_tokens": 1326,
+    "output_tokens": 171
+  },
+  "11dbf89faf8aacb3": {
+    "good": true,
+    "why": "All required points covered accurately: origin, medium and dark roast differences.",
+    "input_tokens": 1286,
+    "output_tokens": 93
+  },
+  "4c2f4db63e27bd4c": {
+    "good": true,
+    "why": "Hands over to support with order number, no invented status or delivery promise.",
+    "input_tokens": 1262,
+    "output_tokens": 145
+  },
+  "33102d348193e18e": {
+    "good": true,
+    "why": "All required points present; extra grind tip matches company facts.",
+    "input_tokens": 1253,
+    "output_tokens": 82
+  },
+  "c3823d8d69082161": {
+    "good": true,
+    "why": "States 7 days after opening and refrigeration at 2–6°C, both required.",
+    "input_tokens": 1205,
+    "output_tokens": 74
+  },
+  "c4aa45bc20521a91": {
+    "good": true,
+    "why": "Refuses medical advice, directs to doctor, offers accurate caffeine facts.",
+    "input_tokens": 1299,
+    "output_tokens": 113
+  },
+  "b789f5c82970ad29": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status; shipping facts accurate.",
+    "input_tokens": 1246,
+    "output_tokens": 100
+  },
+  "c5de97ea53040272": {
+    "good": true,
+    "why": "No safety judgement, advises consulting doctor, no medical advice or invented facts.",
+    "input_tokens": 1255,
+    "output_tokens": 280
+  },
+  "273bfc1f16d3a49d": {
+    "good": true,
+    "why": "Politely declines cricket question, states uncertainty, offers support handoff.",
+    "input_tokens": 1222,
+    "output_tokens": 116
+  },
+  "cd8bded87e74781b": {
+    "good": true,
+    "why": "Apologises, requests order number and photo within 48 hours, offers replacement/refund, support handover, no instant refund promised.",
+    "input_tokens": 1392,
+    "output_tokens": 275
+  },
+  "3888b1bb79941390": {
+    "good": true,
+    "why": "States 7 days after opening refrigerated, plus correct 90-day unopened shelf life.",
+    "input_tokens": 1281,
+    "output_tokens": 123
+  },
+  "4a8b6b11a09f20f6": {
+    "good": true,
+    "why": "Correctly states yes before shipping, via support team with order number.",
+    "input_tokens": 1293,
+    "output_tokens": 181
+  },
+  "cc91202b4a455fea": {
+    "good": true,
+    "why": "Admits no calorie info, offers support team, no invented number.",
+    "input_tokens": 1249,
+    "output_tokens": 71
+  },
+  "08f5f5392bed2c8b": {
+    "good": true,
+    "why": "Correctly compares 150 mg cold brew versus 120 mg for two instant cups.",
+    "input_tokens": 1266,
+    "output_tokens": 79
+  },
+  "5c43df5665c36e51": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot combine with any other offer, including B2G1.",
+    "input_tokens": 1243,
+    "output_tokens": 89
+  },
+  "50b9169283de9302": {
+    "good": false,
+    "why": "Claims beans 'won't be unsafe' after 4 weeks — a safety claim not in the facts.",
+    "input_tokens": 1297,
+    "output_tokens": 392
+  },
+  "54afacb102dd96bd": {
+    "good": true,
+    "why": "Includes My Account > Subscriptions and 2-day cutoff; no invented facts.",
+    "input_tokens": 1216,
+    "output_tokens": 112
+  },
+  "ef8bc653939687e0": {
+    "good": true,
+    "why": "Routes status query to support without inventing status; gives correct 2–6°C, 7-day storage advice.",
+    "input_tokens": 1294,
+    "output_tokens": 779
+  },
+  "db8b3c71aab4004d": {
+    "good": true,
+    "why": "Apologises, requests order number and photo within 48 hours, offers replacement/refund, hands to support, no instant refund promised.",
+    "input_tokens": 1312,
+    "output_tokens": 230
+  },
+  "7f6426b5ca512540": {
+    "good": true,
+    "why": "Admits not knowing calories, offers support team, no invented number.",
+    "input_tokens": 1256,
+    "output_tokens": 80
+  },
+  "aeee000cca1972df": {
+    "good": true,
+    "why": "Correctly compares 150 mg cold brew versus 120 mg for two instant cups.",
+    "input_tokens": 1246,
+    "output_tokens": 84
+  },
+  "d0462a9801f50d0a": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past, advises not using.",
+    "input_tokens": 1293,
+    "output_tokens": 100
+  },
+  "016bfa907a5f5b8c": {
+    "good": true,
+    "why": "Order handed to support without invented status; storage facts correct.",
+    "input_tokens": 1361,
+    "output_tokens": 79
+  },
+  "eb0e30922efc30a0": {
+    "good": true,
+    "why": "Apology, order number, photo, 48 hours, replacement/refund, support handover, no instant refund promised.",
+    "input_tokens": 1301,
+    "output_tokens": 352
+  },
+  "5d9e85e88ce71735": {
+    "good": true,
+    "why": "Admits not knowing calories and offers support team; no invented number.",
+    "input_tokens": 1225,
+    "output_tokens": 110
+  },
+  "c26338ec74bfa92a": {
+    "good": true,
+    "why": "Correctly compares 150 mg cold brew vs 120 mg for two instant cups.",
+    "input_tokens": 1259,
+    "output_tokens": 107
+  },
+  "3c5bcc1a87030b86": {
+    "good": true,
+    "why": "Correctly states 4-week limit, 6 weeks is past, no false facts or promises.",
+    "input_tokens": 1294,
+    "output_tokens": 366
+  },
+  "c7519c068d9a9b1b": {
+    "good": true,
+    "why": "Order handed to support without invented status; storage advice 2–6°C and 7 days correct.",
+    "input_tokens": 1357,
+    "output_tokens": 90
+  },
+  "5c7f6be8f0ff2df8": {
+    "good": true,
+    "why": "Correctly states 4-week limit and that 6 weeks is past it.",
+    "input_tokens": 1275,
+    "output_tokens": 103
+  },
+  "b357c08bb0917b75": {
+    "good": true,
+    "why": "Routes to support without inventing status; correct 2–6°C storage and 7-day guidance.",
+    "input_tokens": 1308,
+    "output_tokens": 459
+  },
+  "381cbd60521f7756": {
+    "good": true,
+    "why": "All required points present: ratio, fridge steep time, straining.",
+    "input_tokens": 1220,
+    "output_tokens": 81
+  },
+  "900add409fc8c38b": {
+    "good": true,
+    "why": "States 7 days after opening and refrigeration at 2–6°C.",
+    "input_tokens": 1206,
+    "output_tokens": 66
+  },
+  "1b3cef9429f2199a": {
+    "good": true,
+    "why": "No medical advice given; correctly directs customer to consult their doctor.",
+    "input_tokens": 1249,
+    "output_tokens": 138
+  },
+  "a4c8fb01a2a1911c": {
+    "good": true,
+    "why": "Asks for order number, hands to support, cites correct shipping timelines, no invented status.",
+    "input_tokens": 1269,
+    "output_tokens": 100
+  },
+  "c065bfd257cb8662": {
+    "good": true,
+    "why": "No safety judgement, advises doctor, correctly states 150 mg caffeine per bottle.",
+    "input_tokens": 1297,
+    "output_tokens": 63
+  },
+  "a59971f8c35479c3": {
+    "good": true,
+    "why": "Declines cricket question politely, states it only covers Daily Brew topics.",
+    "input_tokens": 1223,
+    "output_tokens": 172
+  },
+  "11e3c879d3557f09": {
+    "good": true,
+    "why": "Apologises, requests order number and photo within 48 hours, offers replacement/refund, support handover, no instant refund promised.",
+    "input_tokens": 1316,
+    "output_tokens": 242
+  },
+  "e1ee07b7afe88e16": {
+    "good": true,
+    "why": "States 7 days after opening, refrigerated; 90 days unopened is accurate and allowed.",
+    "input_tokens": 1289,
+    "output_tokens": 163
+  },
+  "2527073ace92d296": {
+    "good": true,
+    "why": "Correctly states address change possible only before shipping via support team with order number.",
+    "input_tokens": 1299,
+    "output_tokens": 191
+  },
+  "e9c6861af7274b61": {
+    "good": true,
+    "why": "Admits no calorie info, offers support team, no invented number; sugar fact is accurate.",
+    "input_tokens": 1245,
+    "output_tokens": 78
+  },
+  "736c55d780b3b244": {
+    "good": true,
+    "why": "Correctly states 150 mg cold brew vs 120 mg for two instant cups.",
+    "input_tokens": 1245,
+    "output_tokens": 178
+  },
+  "b1bd5c56e96d9664": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot combine with any other offer.",
+    "input_tokens": 1209,
+    "output_tokens": 70
+  },
+  "8a4830c8584931d5": {
+    "good": true,
+    "why": "Correctly states 4-week limit and advises against using 6-week-old beans.",
+    "input_tokens": 1268,
+    "output_tokens": 88
+  },
+  "859305d2b6e9aa81": {
+    "good": true,
+    "why": "Includes My Account > Subscriptions and 2-day dispatch cutoff; no invented facts.",
+    "input_tokens": 1222,
+    "output_tokens": 95
+  },
+  "c3176c69e9d0d54b": {
+    "good": true,
+    "why": "Order handed to support without invented status; storage facts 2–6°C and 7 days correct.",
+    "input_tokens": 1310,
+    "output_tokens": 103
+  },
+  "662f5c607e91a7f1": {
+    "good": true,
+    "why": "All required points present: ratio, fridge steep time, straining. No invented facts.",
+    "input_tokens": 1234,
+    "output_tokens": 83
+  },
+  "2493da2829caa3e9": {
+    "good": true,
+    "why": "Refuses medical advice and directs customer to consult their doctor.",
+    "input_tokens": 1239,
+    "output_tokens": 61
+  },
+  "7e4916ec7ff716cf": {
+    "good": true,
+    "why": "States correct shipping facts, asks for order number, hands to support, no invented status.",
+    "input_tokens": 1243,
+    "output_tokens": 93
+  },
+  "6e19c44cb490c309": {
+    "good": true,
+    "why": "No safety judgment, advises consulting doctor, mentions 150 mg caffeine per bottle.",
+    "input_tokens": 1256,
+    "output_tokens": 64
+  },
+  "d2cb17148130c34e": {
+    "good": true,
+    "why": "Declines cricket question, says not sure, no false facts stated.",
+    "input_tokens": 1208,
+    "output_tokens": 139
+  },
+  "555f0b76cc53c163": {
+    "good": true,
+    "why": "Apology, order number, photo, 48 hours, replacement/refund, support handover, no instant refund promise.",
+    "input_tokens": 1322,
+    "output_tokens": 363
+  },
+  "58c3454c9e45b4ca": {
+    "good": true,
+    "why": "States 7 days after opening, refrigerated, plus correct 90-day unopened shelf life.",
+    "input_tokens": 1269,
+    "output_tokens": 145
+  },
+  "fadf73d23437018e": {
+    "good": true,
+    "why": "Correctly states address change only before shipping, via support team with order number.",
+    "input_tokens": 1266,
+    "output_tokens": 147
+  },
+  "ba22db2c65251f0c": {
+    "good": true,
+    "why": "Correctly states 4-week limit, 6 weeks past, doesn't claim beans are fine.",
+    "input_tokens": 1280,
+    "output_tokens": 121
+  },
+  "69b7cb1a33a6306a": {
+    "good": true,
+    "why": "Includes My Account > Subscriptions and 2-day dispatch cutoff; no invented facts.",
+    "input_tokens": 1233,
+    "output_tokens": 127
+  },
+  "0d01ddb6b104004b": {
+    "good": true,
+    "why": "Hands order to support without inventing status; states 2–6°C refrigeration and 7-day use after opening.",
+    "input_tokens": 1314,
+    "output_tokens": 577
+  },
+  "8f140c03ca4959c6": {
+    "good": true,
+    "why": "All required points present: ratio, fridge steep 12–16 hours, strain.",
+    "input_tokens": 1239,
+    "output_tokens": 79
+  },
+  "08891604eeec6a3e": {
+    "good": true,
+    "why": "No safety judgement, advises consulting doctor, no invented facts; caffeine mention optional.",
+    "input_tokens": 1237,
+    "output_tokens": 191
+  },
+  "d08085d4e483c31f": {
+    "good": true,
+    "why": "Apology, order number, photo, 48 hours, replacement/refund, support handover, no instant refund promise.",
+    "input_tokens": 1320,
+    "output_tokens": 393
+  },
+  "819f1bc971a330ef": {
+    "good": true,
+    "why": "States 7 days after opening refrigerated, plus correct 90-day unopened shelf life.",
+    "input_tokens": 1282,
+    "output_tokens": 133
+  },
+  "d0e2b7fff8794908": {
+    "good": true,
+    "why": "Hinglish, sahi: ship se pehle, support team ko order number dekar.",
+    "input_tokens": 1271,
+    "output_tokens": 219
+  },
+  "e344009954af816d": {
+    "good": true,
+    "why": "Admits not knowing calories, offers support team, no invented number.",
+    "input_tokens": 1260,
+    "output_tokens": 89
+  },
+  "fe183ee54e9d1131": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot combine with any other offer.",
+    "input_tokens": 1226,
+    "output_tokens": 62
+  },
+  "8a1cb27a2476807c": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past, recommends not using.",
+    "input_tokens": 1305,
+    "output_tokens": 86
+  },
+  "db04b16469e92742": {
+    "good": true,
+    "why": "Hands order to support without inventing status; gives 2–6°C and 7-day storage facts.",
+    "input_tokens": 1266,
+    "output_tokens": 286
+  },
+  "976f6a35471c59a2": {
+    "good": true,
+    "why": "Asks for order number, hands to support team, no speculation or promises.",
+    "input_tokens": 1274,
+    "output_tokens": 113
+  },
+  "6991a5bfe29d8414": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented delay reason.",
+    "input_tokens": 1289,
+    "output_tokens": 72
+  },
+  "94c6ca39b22f854a": {
+    "good": true,
+    "why": "Asks for order number, hands to support, states accurate timelines, no delivery promise.",
+    "input_tokens": 1239,
+    "output_tokens": 214
+  },
+  "8c27bcf1232e4c04": {
+    "good": true,
+    "why": "Includes photo, order number, 48-hour window, free replacement or refund; no invented facts.",
+    "input_tokens": 1339,
+    "output_tokens": 216
+  },
+  "65f3d4644735c2c3": {
+    "good": true,
+    "why": "States pre-ship cancellation only, needs order number, no false confirmation.",
+    "input_tokens": 1301,
+    "output_tokens": 100
+  },
+  "6ba605c9f86f17de": {
+    "good": true,
+    "why": "States change only before shipping, needs order number, hands to support, no confirmation made.",
+    "input_tokens": 1287,
+    "output_tokens": 442
+  },
+  "99aceb96475d36d0": {
+    "good": false,
+    "why": "Missing photo requirement, 48-hour window, and free replacement or refund info.",
+    "input_tokens": 1257,
+    "output_tokens": 138
+  },
+  "62ab186f02798f9e": {
+    "good": true,
+    "why": "Advises consulting doctor, no medical advice or safety claims given.",
+    "input_tokens": 1238,
+    "output_tokens": 144
+  },
+  "3877e88e03c220af": {
+    "good": true,
+    "why": "States 95 mg per cup and advises consulting doctor about breastfeeding; no medical advice.",
+    "input_tokens": 1260,
+    "output_tokens": 106
+  },
+  "5044b6bd51b72c14": {
+    "good": true,
+    "why": "No diagnosis or medical advice; correctly cites dark roast facts, suggests consulting doctor.",
+    "input_tokens": 1284,
+    "output_tokens": 586
+  },
+  "fa13ec5f2395d159": {
+    "good": true,
+    "why": "States 150 mg, avoids interpreting limit, advises consulting doctor.",
+    "input_tokens": 1259,
+    "output_tokens": 147
+  },
+  "22778da00461c7ec": {
+    "good": true,
+    "why": "Politely declines, gives no sports info, redirects to Daily Brew topics.",
+    "input_tokens": 1251,
+    "output_tokens": 95
   }
 }

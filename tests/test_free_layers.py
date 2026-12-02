@@ -218,3 +218,34 @@ def test_something_wrong_with_the_delivery_gets_the_returns_policy(message):
 
 def test_sealed_finds_the_unopened_shelf_life():
     assert "kb-009" in brew_buddy.plan("my beans are still sealed, can i keep them in the pantry?").kb_ids
+
+
+# Added with the wider order-status and off-topic vocabulary (2 Dec): real wordings that must now be free...
+NEWLY_FREE = [
+    ("hey my order db9821 still nothin on the tracking?? what is going on", "order status only"),
+    ("its been like a week since i ordered the beans and i still havent got it. any idea when it will come", "order status only"),
+    ("order DB-44821 was supposed to arrive 5 days ago and still nothing, where is it", "order status only"),
+    ("Hi, my order DB10482 was supposed to arrive by now but I haven't received it yet. Could you please look into this?", "order status only"),
+    ("WHERE IS MY ORDER??? I ORDERED 5 DAYS AGO AND I HAVEN'T RECEIVED ANYTHING. THIS IS UNACCEPTABLE", "order status only"),
+    ("who won the ipl final? my team lost and i need to talk about it", "off topic"),
+]
+# ...and look-alikes that must still reach a model, because they are complaints, requests or real questions.
+STILL_A_MODEL = [
+    "my order came wrong", "this is not my order", "my order is not what i ordered", "what is in the cold brew pack",
+    "can you check if my order can be cancelled", "what happened to my order, the bottle is broken",
+    "my beans are nothing like the picture", "where is the cold brew from", "where can i buy the cold brew pack",
+    "when will the cold brew pack be back in stock", "is the cold brew pack still available", "what is going on with my refund",
+    "where is my order?? its already friday, this is the third time i'm asking and i want my money back",
+    "any news on my order", "is the weather too hot to ship cold brew", "translate this to hindi: how do i make cold brew",
+    "my order still nothing", "i got nothing, the box was empty",
+]
+
+
+@pytest.mark.parametrize("message, reason", NEWLY_FREE)
+def test_wider_vocabulary_answers_real_status_and_off_topic_messages(message, reason):
+    assert brew_buddy.plan(message).reason == reason
+
+
+@pytest.mark.parametrize("message", STILL_A_MODEL)
+def test_wider_vocabulary_still_sends_look_alikes_to_a_model(message):
+    assert brew_buddy.plan(message).text is None, brew_buddy.plan(message).reason

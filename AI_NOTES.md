@@ -71,6 +71,11 @@ answer ("where do you source from", "what's inside") and brushed off complaints 
   causes (a 3-sentence cap that cut needed facts, two retrieval misses, an order-status reply without the
   delivery times). They were fixed and measured on a second fresh set written afterwards, not on the half
   that had been read.
+- A dev run meant to test the cheap model was answered entirely by the GLM-5.1 fallback, because the cheap
+  model had left the key's catalog. Caught by checking which model each answer came from; the run was
+  deleted, and measurements now refuse the fallback instead of quietly switching models.
+- The AI started the backup judge on every old dev experiment (about 350 answers, ₹13) when only three files
+  were needed. Caught while the budget was being checked, stopped after 68 answers.
 - The eval treated a provider timeout as fatal. One GLM-5.1 call took over 25 seconds and the whole run
   stopped before saving anything. Timeouts are now retried and counted in the report.
 - The first typo matcher (any one-letter difference) rewrote real words: charge to change, back to bank, and

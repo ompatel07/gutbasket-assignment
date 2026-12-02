@@ -124,6 +124,7 @@ def main():
     folder = RESULTS / f"{args.set}_{args.blind}" if args.blind else RESULTS
     folder.mkdir(parents=True, exist_ok=True)
     first_cap = random.randrange(1, 200)  # so that a later session does not hit this session's replays
+    llm.allow_fallback = False  # a measurement must not quietly switch to another model
     questions = load_questions(args.blind, args.set)
     for repeat in range(1, max(repeats.values()) + 1):
         active = [n for n in names if repeats[n] >= repeat]

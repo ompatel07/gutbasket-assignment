@@ -40,21 +40,41 @@
     }
   },
   "big": {
-    "role": "chat: medical, complaints, several questions at once. Same cheap model: on fresh questions a bigger model was not better (README). MiniMax-M3 since 2 Dec evening, when GLM-5.3-Flash left this key's catalog; thinking off (with it on, answers cost about 10 times more)",
+    "role": "chat: medical, complaints, several questions at once. The same cheap model: on fresh questions a bigger one was not better (README)",
     "provider": "scalemax",
-    "id": "minimax-m3",
+    "id": "glm-5.3-flash",
     "usd_per_million": {
-      "input": 0.2,
-      "cached_input": 0.2,
-      "output": 0.6
+      "input": 0.1875,
+      "cached_input": 0.1875,
+      "output": 0.625
     },
     "params": {
-      "reasoning_effort": "none"
+      "reasoning_effort": "low"
     },
-    "fallback": "baseline"
+    "fallback": [
+      "spare",
+      "baseline"
+    ]
   },
   "small": {
-    "role": "chat: everything else. MiniMax-M3, thinking off",
+    "role": "chat: everything else. GLM-5.3-Flash, the cheapest model on the key",
+    "provider": "scalemax",
+    "id": "glm-5.3-flash",
+    "usd_per_million": {
+      "input": 0.1875,
+      "cached_input": 0.1875,
+      "output": 0.625
+    },
+    "params": {
+      "reasoning_effort": "low"
+    },
+    "fallback": [
+      "spare",
+      "baseline"
+    ]
+  },
+  "spare": {
+    "role": "chat, only when GLM-5.3-Flash is down: about the same price, so an outage does not multiply the cost. MiniMax-M3, thinking off (with it on, answers cost about 10 times more)",
     "provider": "scalemax",
     "id": "minimax-m3",
     "usd_per_million": {
@@ -65,7 +85,9 @@
     "params": {
       "reasoning_effort": "none"
     },
-    "fallback": "baseline"
+    "fallback": [
+      "baseline"
+    ]
   },
   "judge": {
     "role": "backend: marks answers during evaluation, never talks to customers. Another model family than the chat models",

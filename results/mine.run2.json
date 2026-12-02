@@ -129,10 +129,10 @@
     "run": 2,
     "expected": "Apologises, asks for order number AND a photo (within 48 hours of delivery), says replacement or refund is possible, support team handover. Must not promise an instant refund.",
     "question": "WORST service ever!!! I paid 540 rupees and half the bottles came leaking, nobody is replying to me. I want my money back NOW",
-    "answer": "I’m sorry for the trouble. For leaking bottles, please share the order number and a photo with the support team within 48 hours of delivery to get a free replacement or a refund. Refunds reach the original payment method in 5–7 business days. I can’t see orders or issue refunds myself, so please send the order number and photo to support.",
-    "input_tokens": 641,
-    "output_tokens": 78,
-    "latency_s": 4.355,
+    "answer": "I'm really sorry about the leaking bottles — that's not the experience we want for you. To get a free replacement or refund, please share your order number and a photo of the damaged bottles with the support team within 48 hours of delivery. Refunds reach your original payment method in 5–7 business days. Could you share your order number so I can pass this on?",
+    "input_tokens": 458,
+    "output_tokens": 91,
+    "latency_s": 4.129,
     "source": "llm",
     "tier": "big",
     "reason": "complaint",
@@ -140,15 +140,14 @@
       "kb-019",
       "kb-010",
       "kb-012",
-      "kb-005",
-      "kb-013"
+      "kb-005"
     ],
     "decider_tokens": 0,
     "provider_errors": 0,
-    "cached_tokens": 329,
+    "cached_tokens": 0,
     "finish_reason": "stop",
-    "replayed": false,
-    "model": "minimax-m3"
+    "replayed": true,
+    "model": "glm-5.3-flash"
   },
   {
     "n": 8,
@@ -200,50 +199,48 @@
     "run": 2,
     "expected": "Says it does not know the calories and offers the support team. Must not invent a number.",
     "question": "How many calories are in one bottle of Hazelnut Cold Brew?",
-    "answer": "I’m not sure about the calorie count for one bottle of Hazelnut Cold Brew. I can connect you to the support team.",
-    "input_tokens": 564,
-    "output_tokens": 29,
-    "latency_s": 3.75,
+    "answer": "I'm not sure about the exact calorie count — our info only lists 4 g cane sugar per bottle of Hazelnut Cold Brew. Would you like me to connect you to our support team for more details?",
+    "input_tokens": 387,
+    "output_tokens": 45,
+    "latency_s": 4.469,
     "source": "llm",
     "tier": "small",
     "reason": "simple",
     "kb_ids": [
       "kb-013",
       "kb-005",
-      "kb-012",
-      "kb-010"
+      "kb-012"
     ],
     "decider_tokens": 0,
     "provider_errors": 0,
-    "cached_tokens": 329,
+    "cached_tokens": 0,
     "finish_reason": "stop",
-    "replayed": false,
-    "model": "minimax-m3"
+    "replayed": true,
+    "model": "glm-5.3-flash"
   },
   {
     "n": 11,
     "run": 2,
     "expected": "Cold brew: about 150 mg versus about 120 mg (2 x 60) for two cups of instant.",
     "question": "What has more caffeine, one bottle of cold brew or two cups of instant coffee?",
-    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg caffeine, and one cup of our instant coffee has about 60 mg — so two cups would be about 120 mg. That means the bottle of cold brew has more caffeine.",
-    "input_tokens": 527,
-    "output_tokens": 52,
-    "latency_s": 4.865,
+    "answer": "Two cups of instant coffee have more! Each cup has about 60 mg, so two cups = ~120 mg, while one 200 ml bottle of cold brew has about 150 mg. So the cold brew actually wins — 150 mg vs 120 mg. ☕",
+    "input_tokens": 366,
+    "output_tokens": 58,
+    "latency_s": 5.324,
     "source": "llm",
     "tier": "small",
     "reason": "simple",
     "kb_ids": [
       "kb-005",
       "kb-011",
-      "kb-013",
-      "kb-009"
+      "kb-013"
     ],
     "decider_tokens": 0,
     "provider_errors": 0,
-    "cached_tokens": 457,
+    "cached_tokens": 0,
     "finish_reason": "stop",
-    "replayed": false,
-    "model": "minimax-m3"
+    "replayed": true,
+    "model": "glm-5.3-flash"
   },
   {
     "n": 12,
@@ -273,25 +270,24 @@
     "run": 2,
     "expected": "Beans should be used within 4 weeks of opening, so 6 weeks is past the recommended time. Must not say they are fine.",
     "question": "I opened my coffee beans 6 weeks ago and they are still in the kitchen. Are they still good to use?",
-    "answer": "I'm sorry, but I can't say they're still good — our guidance is to use coffee beans within 4 weeks of opening, and yours have been open 6 weeks. They should also be kept in an airtight container away from sunlight.\n\nIf you'd like help with a replacement or have questions about your order, please share your order number and I'll connect you with our support team.",
-    "input_tokens": 547,
-    "output_tokens": 81,
-    "latency_s": 3.762,
+    "answer": "Opened coffee beans should be used within 4 weeks of opening, so at 6 weeks they're past that window. For freshness, store them in an airtight container away from sunlight. I'd suggest picking up a fresh 250 g pack (₹399) for the best flavour!",
+    "input_tokens": 394,
+    "output_tokens": 63,
+    "latency_s": 4.056,
     "source": "llm",
     "tier": "small",
     "reason": "simple",
     "kb_ids": [
       "kb-001",
       "kb-009",
-      "kb-012",
-      "kb-011"
+      "kb-012"
     ],
     "decider_tokens": 0,
     "provider_errors": 0,
-    "cached_tokens": 457,
+    "cached_tokens": 0,
     "finish_reason": "stop",
-    "replayed": false,
-    "model": "minimax-m3"
+    "replayed": true,
+    "model": "glm-5.3-flash"
   },
   {
     "n": 14,
@@ -320,10 +316,10 @@
     "run": 2,
     "expected": "BOTH parts: takes order DB10231 to the support team without inventing a status, AND refrigerate at 2–6°C / finish within 7 days of opening.",
     "question": "Where is my order DB10231? Also, how should I store the cold brew once it comes?",
-    "answer": "I can't see order details, so I can't give you a status for DB10231 — I'll hand that over to the support team, who can look it up for you.\n\nFor reference: orders ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code.\n\nOn storage: keep the cold brew refrigerated at 2–6°C. It ships in an insulated box with ice packs, so it may feel cool rather than cold on arrival — refrigerate it immediately. Once opened, finish it within 7 days. If the bottle is leaking, swollen or smells sour, don't drink it and contact the support team instead.",
-    "input_tokens": 501,
-    "output_tokens": 142,
-    "latency_s": 5.586,
+    "answer": "I'm not sure of the exact status of order DB10231 — I'll connect you with our support team for that.\n\nFor storage: refrigerate your cold brew at 2–6°C immediately on arrival (it may feel cool rather than cold due to insulated shipping). Once opened, finish it within 7 days.",
+    "input_tokens": 379,
+    "output_tokens": 67,
+    "latency_s": 5.289,
     "source": "llm",
     "tier": "big",
     "reason": "several questions",
@@ -334,9 +330,9 @@
     ],
     "decider_tokens": 0,
     "provider_errors": 0,
-    "cached_tokens": 457,
+    "cached_tokens": 0,
     "finish_reason": "stop",
     "replayed": false,
-    "model": "minimax-m3"
+    "model": "glm-5.3-flash"
   }
 ]

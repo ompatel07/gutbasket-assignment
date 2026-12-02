@@ -45,6 +45,8 @@ its own folder and must not touch Part B files.
 - Do not edit `eval/questions.txt`, `eval/expected.md`, `eval/holdout.yaml` or `eval/blind.yaml` to make a score better.
 - Do not read or tune on the `test` half of `eval/blind.yaml`. Tune on `dev`; measure `test` only for the final result.
 - Do not give the baseline a worse setting than our version (model settings such as thinking must match).
+- Do not let a measurement run use the fallback chain (`llm.allow_fallback` is off in `eval/run.py`), and keep
+  the spare model about as cheap as the main one, so an outage does not multiply the cost.
 - Do not mix judges inside one table, and never let a GLM model judge (it writes the answers). The backup judge
   (`judge_backup`) marks whole tables; `eval/report.py` picks one judge per table.
 - Do not count rate-limit waiting as latency, and do not let the answer cache survive between eval repeats.

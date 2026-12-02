@@ -13,7 +13,7 @@ import yaml
 from buddy.text import ROOT, search_terms, with_synonyms
 
 K1, B = 1.5, 0.75
-TOP_K = 4           # 4 found as many needed entries as 5 on the dev halves of the fresh sets (53 of 54)
+TOP_K = 3           # 3 entries on the dev halves missed one more needed entry than 4 (52 vs 53 of 54); each entry is ~45 tokens on every call
 KEEP_RATIO = 0.25   # drop entries scoring below 25% of the best match
 MIN_SCORE = 2.0     # below this we do not trust the search at all
 

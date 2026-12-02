@@ -333,3 +333,24 @@ def test_judge_asks_again_when_the_reply_is_empty(monkeypatch):
     replies = ["", '{"good": true, "why": "ok"}']
     monkeypatch.setattr(llm, "chat", lambda system, user, tier="big": (replies.pop(0), 100, 10))
     assert judge.judge("q", "expected", "answer", "kb")["good"] is True and replies == []
+
+
+def test_fallback_chain_tries_the_cheapest_spare_first(monkeypatch):
+    tried = []
+
+    def call_model(system, user, tier):
+        tried.append(tier)
+        if tier != "baseline":
+            raise llm.ProviderDown(1)
+        llm.last_call.update(tier=tier, model="x")
+        return "ok", 1, 1
+
+    monkeypatch.setattr(llm, "call_model", call_model)
+    monkeypatch.setattr(llm, "allow_fallback", True)
+    monkeypatch.setitem(llm.MODELS["small"], "fallback", ["spare", "baseline"])
+    assert llm.chat("s", "u", tier="small")[0] == "ok" and tried == ["small", "spare", "baseline"]
+
+
+def test_spare_costs_about_the_same_as_the_cheap_model():
+    small, spare = llm.MODELS["small"]["usd_per_million"], llm.MODELS["spare"]["usd_per_million"]
+    assert spare["input"] <= 1.2 * small["input"] and spare["output"] <= 1.2 * small["output"]

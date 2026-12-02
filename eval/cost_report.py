@@ -315,7 +315,7 @@ def section_spend():
         ("Starter script `baseline.py`", as_baseline(read(llm.ROOT / "results_baseline.json"))),
         ("Fresh set 1, dev half: choosing the setup", [r for p in sorted((RESULTS / "blind_dev").glob("*.json")) for r in read(p)]),
         ("Fresh set 1, test half", [r for p in sorted((RESULTS / "blind_test").glob("*.json")) for r in read(p)]),
-        ("Fresh set 2, dev half: checking the switch to MiniMax-M3", [r for p in sorted((RESULTS / "blind2_dev").glob("*.json")) for r in read(p)]),
+        ("Fresh set 2, dev half: checking the last changes", [r for p in sorted((RESULTS / "blind2_dev").glob("*.json")) for r in read(p)]),
         ("Fresh set 2, test half", [r for p in sorted((RESULTS / "blind2_test").glob("*.json")) for r in read(p)]),
     ]
     lines, total = [], 0

@@ -72,7 +72,7 @@ def known_prices():
     prices = {}
     paths = sorted((llm.ROOT / "config").glob("models*.json")) + sorted((llm.ROOT / "config" / "experiments").glob("*.json"))
     for config in [llm.MODELS] + [json.loads(p.read_text(encoding="utf-8")) for p in paths]:
-        for role in [r for r in ("baseline", "big", "small", "judge", "judge_backup", "writer") if r in config]:
+        for role in [r for r in ("baseline", "big", "small", "spare", "judge", "judge_backup", "writer") if r in config]:
             prices.setdefault(config[role]["id"], config[role]["usd_per_million"])
     return prices
 
@@ -114,7 +114,7 @@ def summarise(name, judge=None):
         "avg_latency_llm_only_s": round(mean(r["latency_s"] for r in llm_rows), 2) if llm_rows else 0,
         "llm_calls_per_15": round(len(llm_rows) / len(runs), 1),
         "truncated": sum(r["finish_reason"] == "length" for r in rows),
-        "replayed": sum(r.get("replayed", False) for r in rows),
+        "replayed": sum(bool(r.get("replayed")) and r["latency_s"] < llm.REPLAY_SECONDS for r in rows),  # older rows: same rule
         "models": sorted({r["model"] for r in rows if r.get("model")}),
         "judge_by_run": [count_good(run, judge) for run in runs],
         "hand_run1": count_good(runs[0], hand),
@@ -226,11 +226,30 @@ def blind_markdown():
                     "medical, complaints and multi-part questions (`config/experiments/glm51-for-hard.json`), `flash` = "
                     "GLM-5.3-Flash for everything, `flash-think` = Flash with its default thinking for those questions. "
                     "v1 first try (GLM-5.1 thinking on), v2 + the hand-over rule, v3 + typo-tolerant search with up to 5 "
-                    "entries, v4 + \"add nothing the KB does not state\". `baseline-mixed` is the baseline with thinking on:", ""] + header
+                    "entries, v4 + \"add nothing the KB does not state\", v5 + returns policy pinned and order-status times, "
+                    "v6 MiniMax-M3, v7 + more free replies, 4 entries and shorter rules, v8 + 3 entries and at most 50 words. "
+                    "`baseline-mixed` is the baseline with thinking on:", ""] + header
         dev_rows = {p: json.loads(p.read_text(encoding="utf-8")) for p in dev}
-        judge = chosen_judge([r for rows in dev_rows.values() for r in rows])[0]
+        judge, judge_id = chosen_judge([r for rows in dev_rows.values() for r in rows])
         out += [blind_line(p.name.removesuffix(".run1.json"), rows, judge) for p, rows in dev_rows.items()]
+        out += backup_dev_table(judge_id, header)
     return "\n".join(out)
+
+
+def backup_dev_table(main_judge_id, header):
+    """The dev runs that the other judge marked completely, in a table of their own (never mixed)."""
+    for role in JUDGE_ROLES:
+        if role not in llm.MODELS or llm.MODELS[role]["id"] == main_judge_id:
+            continue
+        verdicts = load_verdicts(role)
+        files = sorted((RESULTS / "blind_dev").glob("*.run1.json")) + sorted((RESULTS / "blind2_dev").glob("*.run1.json"))
+        complete = [(p, rows) for p in files for rows in [json.loads(p.read_text(encoding="utf-8"))]
+                    if all(answer_key(r["question"], r["answer"]) in verdicts for r in rows)]
+        if complete:
+            return (["", f"The dev runs that {llm.MODELS[role]['id']} marked completely (the later ones), in their own table:", ""]
+                    + header + [blind_line(f"{p.parent.name.replace('_dev', '')}: {p.name.removesuffix('.run1.json')}", rows, verdicts)
+                                for p, rows in complete])
+    return []
 
 
 def samples():

@@ -7,7 +7,7 @@
     "din": ["days"], "hafte": ["weeks"], "mahine": ["months"], "ghante": ["hours"],
     "chalega": ["finish within", "shelf life"], "chalegi": ["finish within", "shelf life"],
     "last": ["finish within", "shelf life"], "expire": ["shelf life"], "expiry": ["shelf life"],
-    "kharab": ["damaged", "shelf life"], "theek": ["shelf life"], "fresh": ["shelf life"], "normal": ["regular"], "sealed": ["unopened"],
+    "kharab": ["damaged", "shelf life"], "theek": ["shelf life"], "fresh": ["shelf life"], "normal": ["regular"], "sealed": ["unopened"], "ghar": ["home"], "ratio": ["part parts"],
     "khula": ["opened"], "kholne": ["opened"], "khol": ["opened"], "khuli": ["opened"],
     "band": ["unopened"], "sealed": ["unopened"],
     "rakhna": ["keep store refrigerated"], "rakhe": ["keep store refrigerated"], "rakhu": ["keep store refrigerated"],

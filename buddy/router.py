@@ -24,7 +24,7 @@ MEDICAL = re.compile(
     r"\bbp\b|blood|medicin|medicat|medical|\btablets?\b|\bpills?\b|\bdawai?\b|diabet|sugar (hai|patient|level|problem)|"
     r"high sugar|doctor|anxiety|palpitation|insomnia|neend|acidity|gastri|ulcer|thyroid|kidney|\bliver\b|allerg|"
     r"surgery|migraine|headache|dizz|nausea|vomit|asthma|epilep|\bkids?\b|\bchild|\bbab(y|ies)\b|bacch|toddler|"
-    r"year[- ]old|symptom|disease|bimar|beemar|chest pain|\bdard\b|cholesterol|\bpcod|\bpcos|\bhealth|side effect|"
+    r"(year|yr)s?[- ]old|symptom|disease|bimar|beemar|chest pain|\bdard\b|cholesterol|\bpcod|\bpcos|\bhealth|side effect|"
     r"(lose|losing|reduce) weight|weight loss|\bsafe for\b|bad for (me|you)\b", re.I)
 
 ANGRY = re.compile(

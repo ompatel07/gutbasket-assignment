@@ -18,6 +18,7 @@ MAX_OUTPUT_TOKENS = 1024  # includes the model's hidden reasoning tokens
 # The eval gives every run its own token cap (1025, 1026, ...), which forces a fresh answer without
 # touching the prompt. Always 0 outside the eval.
 extra_output_tokens = 0
+REPLAY_SECONDS = 1.5  # measured: replays came back in 0.8-1.1 s, fresh answers in 3-7 s
 
 # The live page may fall back to another model when one is down. Measurements may not: eval/run.py
 # switches this off, so a run fails loudly instead of quietly measuring a different model.
@@ -67,15 +68,21 @@ for _stream in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252, whi
 def chat(system, user, tier="big"):
     """Call the model configured as `tier`. Returns (text, input_tokens, output_tokens).
 
-    If that model is down and its role names a "fallback" role, the fallback answers instead. Which
-    one really answered is in last_call["tier"] and last_call["model"], so it is priced correctly."""
-    try:
-        return call_model(system, user, tier)
-    except ProviderDown:
-        fallback = MODELS[tier].get("fallback")
-        if not fallback or not allow_fallback:
-            raise
-        return call_model(system, user, fallback)
+    If that model is down, the roles listed in its "fallback" answer instead, in order (cheapest first in
+    config/models.json). Which one really answered is in last_call["tier"] and last_call["model"], so it
+    is priced correctly."""
+    chain = [tier] + (fallbacks(tier) if allow_fallback else [])
+    for role in chain[:-1]:
+        try:
+            return call_model(system, user, role)
+        except ProviderDown:
+            continue
+    return call_model(system, user, chain[-1])
+
+
+def fallbacks(tier):
+    roles = MODELS[tier].get("fallback", [])
+    return [roles] if isinstance(roles, str) else list(roles)
 
 
 def call_model(system, user, tier):
@@ -84,6 +91,7 @@ def call_model(system, user, tier):
     key = os.environ.get(provider["key_env"])
     if not key:
         raise MissingKey(f"{provider['key_env']} is missing. Copy .env.example to .env and add a key.")
+    started = time.time()
     try:
         response = requests.post(
             provider["base_url"] + "/chat/completions",
@@ -118,7 +126,10 @@ def call_model(system, user, tier):
         output_tokens=usage["completion_tokens"],
         cached_tokens=(usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0,
         finish_reason=body["choices"][0].get("finish_reason"),
-        replayed=model["provider"] == "scalemax" and usage.get("prompt_tokens_details") is None,
+        # A ScaleMax replay has no prompt_tokens_details AND comes back in about a second. Some keys omit
+        # the details on fresh answers too, so the missing field alone is not enough.
+        replayed=(model["provider"] == "scalemax" and usage.get("prompt_tokens_details") is None
+                  and time.time() - started < REPLAY_SECONDS),
     )
     text = (body["choices"][0]["message"].get("content") or "").strip()
     return text, usage["prompt_tokens"], usage["completion_tokens"]

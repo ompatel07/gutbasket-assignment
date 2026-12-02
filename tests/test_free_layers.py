@@ -249,3 +249,10 @@ def test_wider_vocabulary_answers_real_status_and_off_topic_messages(message, re
 @pytest.mark.parametrize("message", STILL_A_MODEL)
 def test_wider_vocabulary_still_sends_look_alikes_to_a_model(message):
     assert brew_buddy.plan(message).text is None, brew_buddy.plan(message).reason
+
+
+@pytest.mark.parametrize("message", ["my 8 yr old keeps asking for a cup of ur instant coffee, is it ok",
+                                     "can my 10 yrs old son have cold brew", "my 5-year-old wants a sip"])
+def test_child_ages_written_any_way_count_as_medical(message):
+    """"8 yr old" was missed on the dev half of fresh set 2: no health entry was sent."""
+    assert brew_buddy.router.classify(message).medical

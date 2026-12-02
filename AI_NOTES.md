@@ -71,6 +71,9 @@ answer ("where do you source from", "what's inside") and brushed off complaints 
   causes (a 3-sentence cap that cut needed facts, two retrieval misses, an order-status reply without the
   delivery times). They were fixed and measured on a second fresh set written afterwards, not on the half
   that had been read.
+- With the new key the replay detector flagged 13 of 15 answers as provider replays. Their latencies (4–6 s,
+  replays take about 1 s) showed they were fresh: this key leaves out the field the detector relied on. A
+  replay now also has to come back in under 1.5 s.
 - A dev run meant to test the cheap model was answered entirely by the GLM-5.1 fallback, because the cheap
   model had left the key's catalog. Caught by checking which model each answer came from; the run was
   deleted, and measurements now refuse the fallback instead of quietly switching models.

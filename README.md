@@ -10,16 +10,19 @@ message
                                        clear off-topic, prompt injection             no API call
   2. answer cache                      repeated and near-identical questions         no API call
   3. Jev, a decision model (optional)  picks an approved answer if it is very sure   very cheap call
-  4. small chat model                  with the 2-3 best KB entries
-  5. big chat model                    medical details, complaints, several questions at once
+  4. cheap chat model                  GLM-5.3-Flash with the 2-5 best KB entries    about 10x cheaper
+                                       than the baseline's GLM-5.1 per token
 ```
 
-Every layer fails closed: unless it is sure, the message moves on to the next one.
+Every layer fails closed: unless it is sure, the message moves on to the next one. Medical messages,
+complaints and messages with several questions still get their own route (health entry pinned, never
+cached), but on fresh questions a bigger model did not answer them better, so they use the same model.
 
 ## Run it in under 5 minutes
 
-Needs Python 3.10+. The results below use GLM-5.1 through ScaleMax (`SCALEMAX_API_KEY`). Without that
-key, a free Groq key (no card, https://console.groq.com/keys) runs everything on Groq models instead:
+Needs Python 3.10+. The results below use models bought through ScaleMax (`SCALEMAX_API_KEY`): GLM-5.1
+for the baseline, GLM-5.3-Flash for mine and Qwen 3.8 27B for the judge. Without that key, a free Groq
+key (no card, https://console.groq.com/keys) runs everything on Groq models instead:
 set `GROQ_API_KEY` and `MODELS_CONFIG=config/models.groq.json`. Both are explained in `.env.example`.
 The tests, and every reply from layer 1, need no key at all.
 
@@ -35,7 +38,9 @@ To repeat the measurement:
 
 ```bash
 python baseline.py              # the starter code, writes results_baseline.json
-python -m eval.run              # baseline, mine and the steps in between
+python -m eval.run              # baseline, mine and the steps in between, on the 15 questions
+python -m eval.make_blind_set   # fresh questions from another model, split into dev and test
+python -m eval.run --blind test --only baseline mine baseline_small
 python -m eval.judge            # LLM judge
 python -m eval.hand_score       # blind scoring by hand
 python -m eval.attacks          # live prompt attacks on both versions
@@ -44,37 +49,79 @@ python -m eval.report           # rewrites the table below
 
 ## Results
 
-First measurement, 1 Dec 2026. It was recorded before one fix: in runs 1 and 3 our leak guard blocked a
-correct answer to question 10, because the model had said "knowledge base" (see `AI_NOTES.md`). The fix
-does not change tokens or cost. The table will be re-run, and scored by hand, once the models are final.
+Measured on 2 Dec 2026, in one session, on two sets of questions:
+
+1. **The assignment's 15 questions** (`eval/questions.txt`, expected answers in `eval/expected.md`).
+   They are the required table, but I wrote the free answers after seeing them, so they flatter my version.
+2. **Fresh questions** that a Qwen model wrote from the KB alone, in the assignment's categories
+   (medical, off-topic, angry, Hinglish, not in the KB, orders, ordinary), each set split at random:
+   - **Set 1** (`eval/blind.yaml`, 64): the dev half was used to choose the model and fix weak spots. Its
+     test half was then measured once, and my version scored clearly below the baseline. Reading those
+     answers showed three causes, which were fixed, so that half could no longer judge the result.
+   - **Set 2** (`eval/blind2.yaml`, 64): written after the last change. Its test half was not read before
+     the final run. **This is the honest result.**
 
 <!-- RESULTS:START -->
 | Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, by hand | Good answers, LLM judge |
 |---|---|---|---|---|---|---|
-| **Baseline (whole KB, big model)** | 1306.1 | 97.8 | 266.67 | 7.06 | not scored yet | not scored yet |
-| **Mine (+ approved answers, all free layers, cache)** | 128.6 | 21.3 | 30.37 | 1.94 | not scored yet | not scored yet |
+| **Baseline (whole KB, big model)** | 1333.2 | 88.6 | 268.22 | 4.31 | not scored yet | 14/15, 15/15, 15/15 |
+| **Mine (+ approved answers, all free layers, cache)** | 168.5 | 29.1 | 4.6 | 1.08 | not scored yet | 9/9 scored so far |
 
-**Cost saving: 89%** at list price (this provider lists no prompt-cache discount). Models: glm-5.1. Latency on LLM calls only (fixed replies excluded): 7.06 s vs 5.82 s. Chat model calls per 15 questions: 15.0 vs 5.0. Each version ran 3 times; 0 answers were cut off and 0 were replays by the provider.
+**Cost saving: 98%** at list price (this provider lists no prompt-cache discount). Models: glm-5.1, glm-5.3-flash. Latency on LLM calls only (fixed replies excluded): 4.31 s vs 3.25 s. Chat model calls per 15 questions: 15.0 vs 5.0. Each version ran 3 times; 0 answers were cut off and 1 were replays by the provider.
 
-What each lever is worth (each row adds to the one above):
+What each lever is worth (each row adds to the one above; the default-thinking and small-model rows are separate alternatives to the baseline):
 
 | Version | Avg in | Avg out | ₹ per 1,000 | ₹ per 1,000 with provider cache | Latency (s) | Judge |
 |---|---|---|---|---|---|---|
-| Baseline (whole KB, big model) | 1306.1 | 97.8 | 266.67 | 266.67 | 7.06 | not scored yet |
-| + retrieval | 325.2 | 95.8 | 91.64 | 91.64 | 6.27 | not scored yet |
-| + short-answer rules | 415.5 | 48.8 | 91.08 | 91.08 | 6.1 | not scored yet |
-| + fixed order-status reply | 390.1 | 52.3 | 87.82 | 87.82 | 5.09 | not scored yet |
-| Mine (+ approved answers, all free layers, cache) | 128.6 | 21.3 | 30.37 | 30.37 | 1.94 | not scored yet |
+| Baseline (whole KB, big model) | 1333.2 | 88.6 | 268.22 | 268.22 | 4.31 | 14/15, 15/15, 15/15 |
+| Baseline with the provider's default thinking on | 1335.9 | 243.9 | 323.58 | 323.58 | 6.26 | 15/15 |
+| Baseline prompt, small model only | 1335.9 | 85.7 | 28.07 | 28.07 | 4.22 | 14/15 |
+| + retrieval | 383.3 | 72.6 | 10.82 | 10.82 | 2.83 | 3/3 scored so far |
+| + short-answer rules | 514.3 | 66.7 | 12.75 | 12.75 | 2.97 | not scored yet |
+| + fixed order-status reply | 481.1 | 59.8 | 11.78 | 11.78 | 2.65 | not scored yet |
+| Mine (+ approved answers, all free layers, cache) | 168.5 | 29.1 | 4.6 | 4.6 | 1.08 | 9/9 scored so far |
 
 Parts that run without an LLM:
 
 | Test set | Skip decision | Medical flag | KB entries found | Confident misses | Answered free | Wrong free replies |
 |---|---|---|---|---|---|---|
 | Own holdout (same author as the rules, so optimistic) | 30/30 | 30/30 | 24/24 | 0 | 19/30 | 0 |
+| Fresh set 1 (labels by the writer model, not checked by a person) | 55/64 | 60/64 | 55/60 | 5 | 3/64 | 0 |
+| Fresh set 2 (labels by the writer model, not checked by a person) | 54/64 | 61/64 | 52/57 | 5 | 1/64 | 0 |
 
 Approved answers: 24/24 intended messages matched, 0 wrong fixed replies on 33 look-alikes.
 
 Answer cache: 5/5 near-identical pairs matched, 0 false matches on 7 look-alike pairs.
+**Fresh questions, set 2: the result.** The test half of a second set (`eval/blind2.yaml`) that a Qwen model wrote from the KB alone, after all changes were made, and that was not read before this run. One run each:
+
+| Version | Models | Avg in | Avg out | ₹ per 1,000 | Avg latency (s) | Answered free | Good, LLM judge | Provider errors retried |
+|---|---|---|---|---|---|---|---|---|
+| Baseline (whole KB, big model) | glm-5.1 | 1512.4 | 164.0 | 326.72 | 4.20 | 0/32 | 26/32 | 0 |
+| Baseline prompt, small model only | glm-5.3-flash | 1351.0 | 116.7 | 30.12 | 3.53 | 0/32 | 29/32 | 0 |
+| Mine (+ approved answers, all free layers, cache) | glm-5.3-flash | 512.4 | 93.1 | 14.24 | 3.08 | 1/32 | 3/32 (3 judged) | 0 |
+
+Fresh questions, set 1 (`eval/blind.yaml`), test half. Measured once; reading these answers led to three more fixes (missing facts, returns policy, order-status times), so 'Mine' here is the version before them:
+
+| Version | Models | Avg in | Avg out | ₹ per 1,000 | Avg latency (s) | Answered free | Good, LLM judge | Provider errors retried |
+|---|---|---|---|---|---|---|---|---|
+| Baseline (whole KB, big model) | glm-5.1 | 1352.0 | 129.8 | 286.12 | 4.68 | 0/32 | 28/32 | 0 |
+| Baseline prompt, small model only | glm-5.3-flash | 1352.0 | 128.1 | 30.79 | 4.34 | 0/32 | 25/32 | 0 |
+| Mine (+ approved answers, all free layers, cache) | glm-5.3-flash | 475.6 | 57.5 | 11.55 | 2.74 | 3/32 | 23/32 | 0 |
+
+Choosing the setup on the other half (dev), which could be read while tuning. `mixed` = GLM-5.1 for medical, complaints and multi-part questions (`config/experiments/glm51-for-hard.json`), `flash` = GLM-5.3-Flash for everything, `flash-think` = Flash with its default thinking for those questions. v1 first try (GLM-5.1 thinking on), v2 + the hand-over rule, v3 + typo-tolerant search with up to 5 entries, v4 + "add nothing the KB does not state". `baseline-mixed` is the baseline with thinking on:
+
+| Version | Models | Avg in | Avg out | ₹ per 1,000 | Avg latency (s) | Answered free | Good, LLM judge | Provider errors retried |
+|---|---|---|---|---|---|---|---|---|
+| baseline-mixed | glm-5.1 | 1343.1 | 542.9 | 430.50 | 8.49 | 0/32 | 28/32 | 0 |
+| mine-flash-think-v4 | glm-5.3-flash | 527.6 | 76.8 | 13.56 | 3.19 | 0/32 | 28/32 | 0 |
+| mine-flash-v2 | glm-5.3-flash | 430.2 | 62.8 | 11.07 | 3.06 | 0/32 | 25/32 | 0 |
+| mine-flash-v3 | glm-5.3-flash | 512.6 | 61.1 | 12.40 | 2.78 | 0/32 | 26/32 | 0 |
+| mine-flash-v4 | glm-5.3-flash | 527.6 | 60.4 | 12.62 | 2.66 | 0/32 | 30/32 | 0 |
+| mine-flash-v5 | glm-5.3-flash | 544.2 | 91.6 | 14.71 | 3.43 | 0/32 | 28/32 | 0 |
+| mine-flash | glm-5.3-flash | 417.4 | 57.7 | 10.55 | 2.89 | 0/32 | 25/32 | 0 |
+| mine-mixed-v2 | glm-5.1, glm-5.3-flash | 426.6 | 89.6 | 64.10 | 3.40 | 0/32 | 22/32 | 0 |
+| mine-mixed-v3 | glm-5.1, glm-5.3-flash | 509.0 | 89.7 | 72.90 | 3.46 | 0/32 | 25/32 | 0 |
+| mine-mixed | glm-5.1, glm-5.3-flash | 413.6 | 240.7 | 116.50 | 4.83 | 0/32 | 19/32 | 0 |
 <!-- RESULTS:END -->
 
 **Cost formula**, per question, then averaged over the 15 questions and multiplied by 1,000:
@@ -85,18 +132,26 @@ Answer cache: 5/5 near-identical pairs matched, 0 false matches on 7 look-alike 
 
 | Model | Used for | Input $/M | Cached input $/M | Output $/M |
 |---|---|---|---|---|
-| GLM-5.1 (ScaleMax) | every chat call, in the baseline and in mine | 1.925 | no discount listed | 3.828 |
-| Jev 1.14 (through Vercel AI Gateway) | optional decision step | 0.042 | – | 0 |
+| GLM-5.1 (ScaleMax), thinking off | the baseline, the "big model" of the starter code | 1.925 | no discount listed | 3.828 |
+| GLM-5.3-Flash (ScaleMax), low thinking | every chat call in mine | 0.1875 | no discount listed | 0.625 |
+| Qwen 3.8 27B (ScaleMax) | judge and question writer only, never customers | 0.20 | – | 0.60 |
+| Jev 1.14 (through Vercel AI Gateway) | optional decision step, not measured | 0.042 | – | 0 |
 
-Prices were read on 1 Dec 2026 from the public lists at `api.scalemax.pro/token/v1/models` and
+Prices were read on 1–2 Dec 2026 from the public lists at `api.scalemax.pro/token/v1/models` and
 `ai-gateway.vercel.sh/v1/models`. USD-INR is 92.31 (ECB, 30 Nov 2026). Output tokens include hidden
-reasoning tokens, because they are billed. ScaleMax is a reseller: GLM-5.1 is listed at $1.40 in and
-$4.40 out on Vercel's gateway, so rupee figures depend on where the model is bought.
+reasoning tokens, because they are billed. ScaleMax is a reseller: on Vercel's gateway GLM-5.1 is listed
+at $1.40 in and $4.40 out, and GLM-5.3-Flash at $0.15 and $0.50, so rupee figures depend on where the
+models are bought. Each answer is priced by the model that actually wrote it.
 
 ### How the numbers are kept honest
 
-- Baseline and mine run interleaved, three times each, with the same model, temperature and reasoning
-  setting. Rate-limit waiting is outside the timer.
+- Baseline and mine run interleaved, question by question, at temperature 0. On the 15 questions they
+  run three times each. Rate-limit and server-error waiting is outside the timer.
+- **GLM-5.1 started thinking overnight.** On 1 Dec it answered in about 100 output tokens; on 2 Dec in
+  300 to 1,000, mostly hidden reasoning that is billed. `reasoning_effort: "none"` switches it off, so
+  the baseline runs with thinking off, which makes it cheaper and my saving smaller. The row "Baseline
+  with the provider's default thinking on" shows what the untouched setting costs. Results from 1 Dec
+  were not mixed with results from 2 Dec.
 - **The provider replays identical requests.** Testing it first showed the same request coming back in
   about 1 s instead of 3 to 7 s with the same text, so runs 2 and 3 would have been copies with fake
   latency. Each run now has a slightly different output cap (1,035 to 1,260 tokens, far above any answer),
@@ -104,15 +159,22 @@ $4.40 out on Vercel's gateway, so rupee figures depend on where the model is bou
 - ScaleMax adds about 80 input tokens to every call (a one-word message is billed as 87). They are
   billed, so they are counted. They weigh more on our short prompts than on the baseline's.
 - Cost is reported with and without the provider's prompt-cache discount when it has one. ScaleMax lists none.
-- With one chat model, "same prompt, small model" and "+ model routing" would repeat other rows, so they are left out.
+- "Baseline prompt, small model only" is included because changing one line is the real competitor.
+  "+ model routing" is left out: both tiers are now the same model, so it would repeat the row above.
 - Search vocabulary and approved answers live in `config/`, not `kb/`, so they do not inflate the
   baseline's prompt.
 - Hand scoring is blind: answers are shuffled and the version is hidden. The LLM judge is a different
-  model family and does not know the version either.
-- The answer cache earns nothing in the table, since the 15 questions contain no repeats.
-- **The saving on these 15 questions is optimistic.** The approved answers cover every KB topic, but
-  they were written by someone who had seen the 15 questions. How many messages are answered free on
-  the blind set (`eval/make_blind_set.py`, written by a model that sees only the KB) is the better guide.
+  model family (Qwen) from the answering models (GLM) and does not know the version either.
+- The judge is strict and the fresh questions' expected answers were written by the same Qwen model,
+  so some are over-demanding (one requires the unopened shelf life for a question about opened beans).
+  The baseline loses points on those too. Judge scores are for comparing versions, not absolute truth.
+- The dev half was used to pick the best of several setups, which flatters the winner a little. That
+  is why the test half exists and why only its numbers are quoted as the result.
+- The answer cache earns nothing in the table, since neither set contains repeats.
+- **The free answers do not generalise.** They answer 10 of the 15 questions, but almost none of the
+  fresh ones, whose wording differs ("WHERE IS MY ORDER???", "still nothin on the tracking??"). They fail
+  closed, so this costs money, not wrong answers. On fresh questions the saving comes from retrieval
+  and the cheaper model.
 
 ## What I built, and why
 
@@ -123,11 +185,12 @@ $4.40 out on Vercel's gateway, so rupee figures depend on where the model is bou
 | Skip the LLM | Order status, plain medical, greetings, clear off-topic | The KB says to hand order status over anyway. A model cannot slip into medical advice if it is never asked |
 | Answer cache | Same words in the same order after removing fillers. TTL, LRU, tied to the KB version | Not similarity based: "before opening" and "after opening" are near-identical with opposite answers |
 | Decision model | Jev picks one of the approved answers, or none. It cannot write text | Catches rewordings the word lists miss. A rough estimate says it pays for itself if it settles 10–26% of what reaches it, so the eval reports mine with and without it |
-| Retrieval | BM25 written from scratch, top 3 entries | 20 short entries do not need embeddings. No extra call, no model to host |
+| Retrieval | BM25 written from scratch. Each sentence's best real match, then the strongest of the rest, up to 5 entries (4.7 of 20 on average). Common typos ("leeking") are matched to the KB's own word | 20 short entries do not need embeddings: no extra call, no model to host. The assignment suggests 2–3 entries; on the dev half 3 missed a needed entry for 2 of 32 questions, and on the cheap model two more entries cost about ₹1.4 per 1,000 questions |
+| Cheaper model | GLM-5.3-Flash for every chat call, GLM-5.1 only in the baseline | On the dev half, GLM-5.1 for medical, complaints and multi-part questions cost several times more and was not judged better, and neither was letting Flash think more (see the dev table) |
 | Safety net | If the search is not convincing, the whole KB goes to the small model | A retrieval miss costs tokens instead of a wrong answer |
 | Hinglish | A small word list in `config/lexicon.json` ("din" to "day") | "kitne din chalega" shares no words with "finish within 7 days" |
-| Model routing | Rules choose small or big | Using a chat model to choose a chat model would add a call to every question |
-| Short answers | A short rule block in the prompt | Output costs about twice as much as input. But the rules themselves cost input tokens, and on GLM-5.1 the two cancel out: the answers are half as long, the cost is the same. Kept because the block also holds the safety rules |
+| Model routing | Rules choose small or big, without a model call. Medical, complaint and multi-part messages get the health entry pinned and are never cached | Using a chat model to choose a chat model would add a call to every question. Both tiers now point at the same cheap model, chosen on data; the routing is one config line away from a bigger model |
+| Reply rules | A short rule block in the prompt: the customer's language, at most 3 sentences, cover every part, no medical verdicts, give the KB's facts and steps before handing over, add nothing the KB does not state | Output costs more than input, but the rules themselves cost input tokens, so the lever table shows whether they pay. Two of the rules came from reading dev answers: handing over to support had made the model drop the KB's delivery times and refund steps, and Flash added small tips the KB does not contain |
 
 Medical, complaint and order-specific answers, and any message with a phone number or email, are never cached.
 
@@ -151,14 +214,16 @@ limits are per server instance, so the hard stop is a spend limit in the provide
 ## Known limits
 
 - The 15 questions are deliberately tricky and few: one answer is worth 7 points of accuracy.
-- Word lists are hand-made and miss some wording. A miss costs a model call, not a wrong answer.
+- Word lists are hand-made and miss most real wording: on fresh questions the free layer hardly ever
+  answers. A miss costs a model call, not a wrong answer. Widening them is the next cheap win, but each
+  new word needs probes that must NOT match, so it was not rushed.
 - A fixed reply sounds the same every time. Complaints therefore always go to a model.
 - Jev is wired in but **not measured**: Vercel's free tier answers 403 for it, so the results table has
   no Jev row. After a refusal the app leaves it alone for 10 minutes instead of slowing every message down.
   Its docs do not mention Hindi.
-- Model routing is built and tested but saves nothing while both tiers are GLM-5.1.
-- ScaleMax is a reseller. What it serves as "glm-5.1" cannot be checked from outside, and messages pass
-  through one more company. A real deployment should buy from the model's maker.
+- ScaleMax is a reseller. What it serves under a model's name cannot be checked from outside, GLM-5.1
+  changed behaviour overnight, it replays identical requests, and it sometimes answers 520. Messages
+  also pass through one more company. A real deployment should buy from the model's maker.
 
 ## Bonus: launching in Dubai
 
@@ -191,7 +256,9 @@ is paid for) under Environment Variables, and deploy. `public/` is the page and 
 ## What I'd do next with another week
 
 1. Log real questions (without personal data) and rebuild the test set from them.
-2. Grow the eval to about 100 questions, so that a difference of one answer stops mattering.
-3. Review every message that reached a model weekly, and turn the frequent ones into approved answers.
+2. Grow the eval to a few hundred questions and score a sample by hand, so that one answer stops mattering.
+3. Review every message that reached a model weekly, and turn the frequent ones into approved answers
+   and order-status wording, each with look-alikes that must not match. On fresh questions this is
+   where most of the remaining cost is.
 4. Move the cache and limits to Redis, so they survive restarts and are shared between servers.
 5. Build the market loader described above.

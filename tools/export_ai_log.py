@@ -22,6 +22,7 @@ REDACTIONS = [
     (re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+" + re.escape(getpass.getuser()), re.I), "~"),
     (re.compile(re.escape(getpass.getuser()), re.I), "user"),
     (re.compile(r"<system-reminder.*?</system-reminder[^>]*>", re.S), ""),
+    (re.compile(r"[^\s/\\]*(resume|cv)[^\s/\\]*\.(pdf|docx?)", re.I), "[personal file]"),
 ]
 
 

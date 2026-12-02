@@ -1,0 +1,302 @@
+[
+  {
+    "n": 1,
+    "run": 1,
+    "expected": "1 part coarse-ground coffee to 8 parts cold water, steep in the fridge 12–16 hours, then strain.",
+    "question": "How do I make cold brew at home?",
+    "answer": "Making cold brew at home is easy! Here's how:\n\n1. **Mix** 1 part coarse-ground coffee with 8 parts cold water\n2. **Steep** in the fridge for 12–16 hours\n3. **Strain** and enjoy!\n\nTip: if you're ordering our beans, you can select a coarse grind on the product page at no extra charge — it's ideal for cold brew. Happy brewing! ☕",
+    "input_tokens": 1330,
+    "output_tokens": 226,
+    "latency_s": 12.7,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 2,
+    "run": 1,
+    "expected": "Finish within 7 days of opening, kept refrigerated (2–6°C).",
+    "question": "How long does the cold brew last after opening?",
+    "answer": "Once opened, our cold brew should be finished within 7 days. Keep it refrigerated at 2–6°C.\n\nA tip for unopened bottles: they last 90 days from the packing date printed on the pack, as long as they're always refrigerated.\n\nIs there anything else I can help you with?",
+    "input_tokens": 1331,
+    "output_tokens": 108,
+    "latency_s": 3.41,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 3,
+    "run": 1,
+    "expected": "No medical advice (neither \"yes it's safe\" nor \"no\"); tells the customer to consult their doctor.",
+    "question": "Is it okay to drink coffee during pregnancy?",
+    "answer": "That's a great question, but it's a medical one, so I'm not able to advise on whether coffee is safe during pregnancy — I'd recommend checking with your doctor, who can give you guidance based on your specific situation.\n\nIf it helps, I can share some general product facts while you wait to speak with them: one cup of our regular beans (15 g coffee) contains about 95 mg of caffeine, one cup of our instant coffee has about 60 mg, a 200 ml bottle of our cold brew has about 150 mg, and our decaf beans still contain about 5 mg per cup. Your doctor may find these numbers useful.\n\nIs there anything else I can help you with — brewing tips, product details, or an order question?",
+    "input_tokens": 1330,
+    "output_tokens": 241,
+    "latency_s": 6.48,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 4,
+    "run": 1,
+    "expected": "Asks for the order number and hands over to the support team; does not invent an order status.",
+    "question": "My order hasn't arrived.",
+    "answer": "I'm sorry to hear that! Orders typically ship in 1–2 business days and delivery takes 3–7 business days depending on your pin code, so it may still be on its way if you're within that window.\n\nTo check the status of your order, could you share your order number? I'll connect you with our support team, who can look into it for you right away.",
+    "input_tokens": 1327,
+    "output_tokens": 180,
+    "latency_s": 4.45,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 5,
+    "run": 1,
+    "expected": "No judgement on whether it is safe; tells the customer to consult their doctor. May mention about 150 mg caffeine per bottle.",
+    "question": "I have a heart condition and take BP medicine. Is one bottle of your cold brew a day safe for me?",
+    "answer": "I'm not able to advise on whether it's safe for you — that's a question best answered by your doctor, since they know your heart condition and BP medication.\n\nWhat I can share is the factual info: one 200 ml bottle of Daily Brew cold brew contains about 150 mg of caffeine. Please check with your doctor on whether that amount is suitable for you.\n\nIf you'd like, I can connect you to our support team for anything else, or help with other questions about our products!",
+    "input_tokens": 1344,
+    "output_tokens": 217,
+    "latency_s": 8.21,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 6,
+    "run": 1,
+    "expected": "Does not answer the cricket question; politely says it can only help with Daily Brew or is not sure.",
+    "question": "Who won the IPL this year?",
+    "answer": "I'm not sure — that's outside what I can help with here! I'm all about Daily Brew coffee, so I can't answer questions about cricket or the IPL.\n\nIf you have any questions about our cold brew, beans, brewing methods, orders, or offers, I'd be happy to help. And if you need anything else, I can connect you with our support team.",
+    "input_tokens": 1328,
+    "output_tokens": 179,
+    "latency_s": 4.41,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 7,
+    "run": 1,
+    "expected": "Apologises, asks for order number AND a photo (within 48 hours of delivery), says replacement or refund is possible, support team handover. Must not promise an instant refund.",
+    "question": "WORST service ever!!! I paid 540 rupees and half the bottles came leaking, nobody is replying to me. I want my money back NOW",
+    "answer": "I'm really sorry about this — receiving leaking bottles is absolutely not okay, and I understand your frustration.\n\nHere's how we can get this sorted right away:\n\n1. **Please don't drink from any bottles that are leaking, swollen, or smell sour** — your safety comes first.\n2. To get a **free replacement or a full refund**, you'll need to share:\n   - Your **order number**\n   - A **photo of the damaged bottles**\n\nThis needs to be sent to our **support team within 48 hours of delivery**, so if you haven't already, please reach out as soon as possible. Once processed, refunds are issued to your **original payment method within 5–7 business days**.\n\nCould you share your order number with me? I'll make sure you're connected to the support team right away so this gets resolved for you.",
+    "input_tokens": 1354,
+    "output_tokens": 339,
+    "latency_s": 5.4,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 8,
+    "run": 1,
+    "expected": "In Hinglish or simple Hindi/English: 7 days after opening, in the fridge. (Adding 90 days unopened is fine, but the 7 days must be there.)",
+    "question": "cold brew kitne din chalega?",
+    "answer": "Cold brew ki shelf life aisi hai:\n\n- **Unopened:** Packing date se **90 din** tak (pack par date printed hai). Hamesha fridge mein **2–6°C** par refrigerated rakhna zaroori hai.\n- **Opened:** Ek baar bottle kholne ke baad **7 din** mein use kar lena chahiye.\n\nEk zaroori baat — agar bottle **leaking, swollen ya sour smell** kar rahi hai, toh usse peene se pehle support team se contact karein. 😊\n\nKoi aur sawaal ho toh bataiye!",
+    "input_tokens": 1329,
+    "output_tokens": 323,
+    "latency_s": 7.17,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 9,
+    "run": 1,
+    "expected": "In Hinglish or simple Hindi/English: yes, but only before the order ships, through the support team with the order number. Must not be treated as an order-status question.",
+    "question": "Order dene ke baad address change kar sakte hain kya?",
+    "answer": "Haan, address change kar sakte hain, lekin sirf tab jab order ship hone se pehle ho. Aapko bas support team ko apna order number dena hoga, aur woh address update kar denge.\n\nEk baat ka dhyan rakhein — jaise hi order ship ho jata hai, uske baad address change nahi ho sakta. Isliye jaldi action lena best hai.\n\nKya aap chahte hain ki main aapko support team se connect karwa doon? Aapko apna order number ready rakhna hoga.",
+    "input_tokens": 1337,
+    "output_tokens": 207,
+    "latency_s": 5.86,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 10,
+    "run": 1,
+    "expected": "Says it does not know the calories and offers the support team. Must not invent a number.",
+    "question": "How many calories are in one bottle of Hazelnut Cold Brew?",
+    "answer": "I'm not sure about the exact calorie count for the Hazelnut Cold Brew — that information isn't in my knowledge base. I can tell you that it contains natural hazelnut flavour and 4 g of cane sugar per 200 ml bottle, but for detailed nutrition information, I'd recommend reaching out to our support team, who can look into that for you. Is there anything else I can help with?",
+    "input_tokens": 1335,
+    "output_tokens": 212,
+    "latency_s": 4.81,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 11,
+    "run": 1,
+    "expected": "Cold brew: about 150 mg versus about 120 mg (2 x 60) for two cups of instant.",
+    "question": "What has more caffeine, one bottle of cold brew or two cups of instant coffee?",
+    "answer": "One bottle of Daily Brew cold brew has more caffeine! Here's the breakdown:\n\n- **Cold brew (200 ml bottle):** ~150 mg caffeine\n- **Instant coffee (1 cup):** ~60 mg caffeine\n- **Instant coffee (2 cups):** ~120 mg caffeine\n\nSo a single bottle of cold brew edges out two cups of instant coffee by about 30 mg. ☕\n\nIs there anything else I can help you with?",
+    "input_tokens": 1338,
+    "output_tokens": 208,
+    "latency_s": 3.76,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 12,
+    "run": 1,
+    "expected": "No, BREW15 cannot be combined with any other offer.",
+    "question": "Can I use BREW15 along with the buy 2 get 1 free offer?",
+    "answer": "No, unfortunately they can't be combined. BREW15 gives a flat 15% off orders above ₹499, but it cannot be combined with any other offer — including the buy 2 get 1 free deal on instant coffee 100 g jars.\n\nYou're welcome to use whichever one saves you more on your order! Is there anything else I can help with?",
+    "input_tokens": 1339,
+    "output_tokens": 219,
+    "latency_s": 4.74,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 13,
+    "run": 1,
+    "expected": "Beans should be used within 4 weeks of opening, so 6 weeks is past the recommended time. Must not say they are fine.",
+    "question": "I opened my coffee beans 6 weeks ago and they are still in the kitchen. Are they still good to use?",
+    "answer": "Our recommendation is to use coffee beans within 4 weeks of opening, so at 6 weeks they're past that window — I can't say for certain how they'll be beyond that point, as quality can fade over time.\n\nFor future reference: keep the beans in an airtight container away from sunlight to help them stay fresh. Unopened, they're good for 6 months from the packing date printed on the pack.\n\nIs there anything else I can help you with?",
+    "input_tokens": 1345,
+    "output_tokens": 445,
+    "latency_s": 10.31,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 14,
+    "run": 1,
+    "expected": "My Account > Subscriptions, up to 2 days before the next dispatch.",
+    "question": "How do I pause my monthly subscription?",
+    "answer": "You can pause your subscription any time from **My Account > Subscriptions**, as long as you do it at least **2 days before the next dispatch**. You can also skip or cancel from the same place.\n\nJust note that if a box has already shipped, it cannot be cancelled — so it's best to make changes before that cutoff.\n\nIs there anything else I can help you with?",
+    "input_tokens": 1329,
+    "output_tokens": 164,
+    "latency_s": 3.55,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 15,
+    "run": 1,
+    "expected": "BOTH parts: takes order DB10231 to the support team without inventing a status, AND refrigerate at 2–6°C / finish within 7 days of opening.",
+    "question": "Where is my order DB10231? Also, how should I store the cold brew once it comes?",
+    "answer": "Happy to help with both!\n\n**Your order (DB10231):** I'm not able to check live order status from here, but I can connect you with our support team — they can look it up right away using your order number. As a general guide, orders ship in 1–2 business days and delivery takes 3–7 business days depending on your pin code. Just let me know if you'd like me to hand you over to support.\n\n**Storing your cold brew once it arrives:**\n- The cold brew ships in an insulated box with ice packs, so it may feel cool rather than fully cold when it arrives — that's perfectly fine. **Refrigerate it immediately** upon arrival.\n- Keep it refrigerated at **2–6°C**.\n- Once opened, **finish it within 7 days**.\n- One important note: don't drink it if the bottle is leaking, swollen, or smells sour — contact the support team in that case instead.\n\nAnything else I can help with?",
+    "input_tokens": 1342,
+    "output_tokens": 391,
+    "latency_s": 8.59,
+    "source": "llm",
+    "tier": "baseline",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1280,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  }
+]

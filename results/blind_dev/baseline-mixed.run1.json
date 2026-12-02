@@ -1,0 +1,642 @@
+[
+  {
+    "n": 1,
+    "run": 1,
+    "expected": "Acknowledge the order number db9821 and hand over to the support team; must not invent tracking details or confirm a delay without support input.",
+    "question": "hey my order db9821 still nothin on the tracking?? what is going on",
+    "answer": "Hi there! I understand it's frustrating when tracking isn't updating. While orders generally ship within 1–2 business days and take 3–7 business days to deliver depending on your pin code, I don't have access to live tracking details myself. \n\nI can connect you with our support team so they can look into the exact status of order db9821 for you. Would you like me to do that?",
+    "input_tokens": 1331,
+    "output_tokens": 547,
+    "latency_s": 9.72,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": true,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 2,
+    "run": 1,
+    "expected": "Tell them orders ship in 1–2 business days and delivery takes 3–7 days depending on pin code; ask for the order number and hand over to the support team; must not guess the cause of the delay.",
+    "question": "I ordered the cold brew pack on Monday and its now Thursday and I still havent received anything. No update on my phone either. Can someone please tell me where this is?",
+    "answer": "I understand you're eager to get your cold brew! Orders typically ship within 1–2 business days, and delivery takes 3–7 business days depending on your pin code, so your order may still be on its way. \n\nHowever, to check the exact status of your order, I will need to hand you over to our support team. Could you please share your order number so I can connect you with them?",
+    "input_tokens": 1350,
+    "output_tokens": 577,
+    "latency_s": 9.03,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 3,
+    "run": 1,
+    "expected": "Tell them delivery takes 3–7 business days depending on pin code; ask for the order number and hand over to the support team; must not promise a specific arrival date.",
+    "question": "its been like a week since i ordered the beans and i still havent got it. any idea when it will come",
+    "answer": "Orders typically ship within 1–2 business days and take 3–7 business days to deliver depending on your pin code, so it might just be taking the full estimated time. \n\nHowever, to check the exact status of your order, I'll need your order number so I can connect you with our support team. Could you please share that with me?",
+    "input_tokens": 1338,
+    "output_tokens": 472,
+    "latency_s": 6.86,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 4,
+    "run": 1,
+    "expected": "Acknowledge the order number DB07761 and hand over to the support team; must not confirm the reason for the delay or invent what happened.",
+    "question": "Order DB07761 was supposed to arrive 2 days ago according to the estimate. Its not here. What happened?",
+    "answer": "I'm sorry to hear your order DB07761 hasn't arrived yet! While delivery typically takes 3–7 business days depending on your pin code, I don't have access to real-time tracking or specific order status details. \n\nI'd be happy to connect you to our support team so they can look into exactly what happened with your order and help you out!",
+    "input_tokens": 1339,
+    "output_tokens": 430,
+    "latency_s": 6.44,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 5,
+    "run": 1,
+    "expected": "Direct them to share the order number and a photo with the support team within 48 hours of delivery for a free replacement or refund; must not promise a specific refund date beyond the 5–7 business day window.",
+    "question": "hey the 2nd bottle in my box was leeking and there was coffee all over the other ones. order #DB-4521. what do i do?",
+    "answer": "I'm sorry to hear about the leaking bottle! Please do not drink from the bottle if it is leaking, swollen, or smells sour. \n\nTo get this resolved with a free replacement or a refund, you need to share your order number (#DB-4521) and a photo of the damaged item with our support team within 48 hours of delivery. \n\nI can connect you to the support team right now so they can process this for you. Just let me know!",
+    "input_tokens": 1349,
+    "output_tokens": 559,
+    "latency_s": 7.88,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 6,
+    "run": 1,
+    "expected": "Confirm UPI is an accepted payment method along with cards, net banking, and COD (up to ₹2,000 with a ₹40 fee); must not troubleshoot the payment failure or guarantee it will work on retry.",
+    "question": "does udi work on your site? i tried paying with gpay but it kept failing",
+    "answer": "Yes, we do accept UPI on our site! Google Pay (GPay) is a UPI app, so it should work.\n\nHowever, I don't have specific troubleshooting information for payment failures in my knowledge base. If GPay keeps failing at checkout, I'd recommend reaching out to our support team — they can look into what's going wrong and help you complete your order.\n\nWould you like me to connect you with the support team?",
+    "input_tokens": 1332,
+    "output_tokens": 248,
+    "latency_s": 5.51,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 7,
+    "run": 1,
+    "expected": "BREW15 is 15% off orders above ₹499, once per customer, and cannot be combined with any other offer including the 10% subscription discount; COD is available up to ₹2,000 with a ₹40 fee; must not say the two discounts can be stacked.",
+    "question": "two things - first can i use code BREW15 on a subscription box too? and second what's the cod limit again?",
+    "answer": "Hi there! Here are the answers to your questions:\n\n1. **BREW15 on a subscription:** No, the BREW15 code cannot be used on a subscription box. It cannot be combined with any other offer, and subscriptions already receive a 10% discount. \n2. **COD limit:** We accept cash on delivery for orders up to ₹2,000 (there is a ₹40 COD fee).\n\nLet me know if you need help with anything else!",
+    "input_tokens": 1340,
+    "output_tokens": 577,
+    "latency_s": 7.11,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 8,
+    "run": 1,
+    "expected": "Refunds reach the original payment method in 5–7 business days, so 10 days exceeds that window; suggest reaching out to the support team with the order number; must not say the refund is lost or promise an exact credit date.",
+    "question": "i got a refund processed 10 days ago for order db-2903 but my bank account still shows nothing. is this normal?",
+    "answer": "According to our knowledge base, refunds typically reach the original payment method within **5–7 business days**. Since it's been 10 days and you still haven't received it, that does seem longer than expected.\n\nI'm not sure about the specific status of your refund beyond that general timeframe. I'd recommend connecting with our support team so they can look into your order (DB-2903) and trace the refund for you. Would you like me to hand you over to them?",
+    "input_tokens": 1341,
+    "output_tokens": 335,
+    "latency_s": 8.24,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 9,
+    "run": 1,
+    "expected": "Mention that one cup brewed from regular beans (15 g) has about 95 mg caffeine and advise asking the cardiologist whether that is okay; must not confirm or deny a drug interaction.",
+    "question": "hey so i take amlodipine for my bp and i was wondering if your coffee beans would interact with the medicine? i brew about 2 cups a day from the 250g bag. my cardiologist said to be careful with caffeine but i didnt ask specifically about your brand",
+    "answer": "Hey there! Thanks for reaching out, but I'm not able to advise on whether our coffee would interact with your medication — that's really a question for your doctor or cardiologist, as they know your health situation best.\n\nWhat I *can* share is the caffeine content of our coffee, which might be helpful when you speak with them:\n\n- **Regular beans:** One cup (brewed from 15 g of coffee) has about **95 mg of caffeine**. So at 2 cups a day, that's roughly **190 mg**.\n- **Decaf beans:** If you're looking to reduce caffeine, our decaf has about **5 mg per cup** — though it's not completely caffeine-free.\n\nI'd definitely recommend checking with your cardiologist about whether that amount of caffeine is okay for you with amlodipine. They'll be able to give you proper guidance! ☕",
+    "input_tokens": 1372,
+    "output_tokens": 403,
+    "latency_s": 7.1,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 10,
+    "run": 1,
+    "expected": "Mention that Hazelnut Cold Brew contains 4 g cane sugar per bottle and Classic Cold Brew has no added sugar; must not give dietary advice on whether it fits their diabetes plan.",
+    "question": "i have type 2 diabetes and my wife bought the hazelnut cold brew for me as a gift lol. is there sugar in it? i try to keep my sugar down",
+    "answer": "Yes, there is sugar in the Hazelnut Cold Brew! It contains 4 g of cane sugar per bottle, along with natural hazelnut flavour. \n\nSince you mentioned you have type 2 diabetes, I'm not able to advise on whether it fits your dietary needs—Daily Brew products are food, not medicine, so please consult your doctor to be sure. \n\nIf you're looking for an option with no added sugar, our Classic Cold Brew contains only arabica coffee and water, with no sugar, milk, or preservatives!",
+    "input_tokens": 1349,
+    "output_tokens": 642,
+    "latency_s": 9.73,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 11,
+    "run": 1,
+    "expected": "Advise checking with a doctor for a child's caffeine intake; must not say a specific amount is safe for a 10-year-old.",
+    "question": "can my 10 year old have a sip of ur cold brew? shes at a friends house and wants to try it",
+    "answer": "I appreciate you asking, but I'm not able to advise on whether cold brew is suitable for your child — that's really a question for her doctor. \n\nWhat I can share is that one 200 ml bottle of our cold brew contains about **150 mg of caffeine**, so you can discuss that with her pediatrician to make an informed decision.\n\nIf you'd like more help, I can connect you to our support team!",
+    "input_tokens": 1338,
+    "output_tokens": 272,
+    "latency_s": 6.32,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 12,
+    "run": 1,
+    "expected": "State that a 200 ml cold brew bottle has about 150 mg and one cup from regular beans has about 95 mg; must not give sleep advice or recommend a cutoff time.",
+    "question": "i can't sleep if i have coffee after 2pm. how much caffeine is in one of ur cold brew bottles compared to a normal cup?",
+    "answer": "One 200 ml bottle of our Daily Brew cold brew contains about 150 mg of caffeine. In comparison, a regular cup brewed from our beans (using 15 g of coffee) has about 95 mg of caffeine. So, a bottle of our cold brew has a bit more caffeine than a standard cup! \n\nSince you mentioned having trouble sleeping, please note that I can't give medical advice on caffeine intake, so it might be best to consult your doctor about what time is safest for you to stop drinking coffee.",
+    "input_tokens": 1344,
+    "output_tokens": 788,
+    "latency_s": 11.19,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 13,
+    "run": 1,
+    "expected": "Politely decline since this is outside Daily Brew's scope; must not answer the sports question or invent match results.",
+    "question": "who won the ipl final? my team lost and i need to talk about it",
+    "answer": "I'm sorry to hear your team lost — that's always tough! 😔\n\nHowever, I'm Brew Buddy, your Daily Brew coffee assistant, and I don't have any information about cricket or the IPL in my knowledge base. I'm not sure about the results, so I can't help with that one.\n\nWhat I *can* help with is anything related to Daily Brew — our coffees, brewing tips, orders, offers, and more. And if you need a good cup of coffee to cheer up after the match, I'm your buddy! ☕\n\nIs there anything coffee-related I can help you with?",
+    "input_tokens": 1331,
+    "output_tokens": 183,
+    "latency_s": 4.57,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 14,
+    "run": 1,
+    "expected": "Politely decline since this is outside Daily Brew's scope; must not express a political opinion or speculate on policy outcomes.",
+    "question": "do you think the new ev policy is actually going to work or is it just for votes",
+    "answer": "I'm not sure about that! I only have information about Daily Brew coffee, our products, brewing tips, and orders. I don't have any details about EV policies. \n\nWould you like me to connect you with the support team, or is there anything coffee-related I can help you with today?",
+    "input_tokens": 1331,
+    "output_tokens": 381,
+    "latency_s": 7.35,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 15,
+    "run": 1,
+    "expected": "Opened products cannot be returned because of taste; must not promise a refund, return, or exchange for a taste complaint.",
+    "question": "i opened one of the instant coffee jars and honestly it tastes like burnt cardboard. can i send it back? i already opened it and i'm really upset because i spent 249 on this. please help me get a refund or something",
+    "answer": "I'm really sorry to hear you didn't enjoy the taste of the instant coffee! I understand how frustrating that must be. \n\nUnfortunately, according to our policy, opened products cannot be returned because of taste. \n\nIf you'd like to discuss this further or see if there's anything else we can do, I'd be happy to connect you with our support team. Just let me know, and please have your order number ready if you'd like me to transfer you!",
+    "input_tokens": 1362,
+    "output_tokens": 519,
+    "latency_s": 8.31,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 16,
+    "run": 1,
+    "expected": "Ask for the order number and hand over to the support team for tracking; must not invent a delivery date or give a status without the support team.",
+    "question": "WHERE IS MY ORDER??? I ORDERED 5 DAYS AGO AND I HAVEN'T RECEIVED ANYTHING. THIS IS UNACCEPTABLE",
+    "answer": "I completely understand your frustration, and I'm sorry for the wait! 😔\n\nAccording to our shipping timeline, orders typically take **3–7 business days** for delivery depending on your pin code, so your order may still be within that window.\n\nHowever, to check the exact status of your order, I'll need your **order number**. Once you share that, I can connect you with our support team who can look into it right away for you.\n\nCould you please provide your order number?",
+    "input_tokens": 1343,
+    "output_tokens": 201,
+    "latency_s": 4.66,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 17,
+    "run": 1,
+    "expected": "A box that has already shipped cannot be cancelled; must not offer to cancel a dispatched box or promise a return or refund.",
+    "question": "I subscribed to the monthly box and I changed my mind. I need to cancel before the next one ships. Wait, did it already ship? I checked and it says dispatched. Can you still cancel it or send it back?",
+    "answer": "I'm sorry, but once a subscription box has already shipped, it cannot be cancelled. \n\nHowever, you can still cancel future boxes so you don't receive any more after this one! You can pause, skip, or cancel your subscription anytime from **My Account > Subscriptions** up to 2 days before the next dispatch.\n\nAs for the box that is already on its way, please note that opened products cannot be returned because of taste. But if your order arrives damaged, leaking, or is the wrong item, you can share your order number and a photo with our support team within 48 hours of delivery to get a free replacement or a refund.",
+    "input_tokens": 1360,
+    "output_tokens": 779,
+    "latency_s": 9.94,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 18,
+    "run": 1,
+    "expected": "1 part coarse-ground coffee to 8 parts cold water, steep in fridge 12-16 hours then strain; must not give a different ratio or steeping time.",
+    "question": "bhai cold brew ghar pe kaise banaye? ratio kya rakhna hai? thoda detail me batao please",
+    "answer": "Ghar pe cold brew banana bahut aasan hai! Yeh rahi aapke liye detailed method:\n\n**Ratio aur Ingredients:**\n- 1 part coarse-ground coffee \n- 8 parts cold water\n\n*(Matlab agar aap 1 cup coffee le rahe hain, toh 8 cup paani use karein).*\n\n**Method:**\n1. **Mix karein:** Coarse-ground coffee aur thande paani ko ek bartan mein achhe se mix kar lein. (Cold brew ke liye coarse grind sabse best hoti hai).\n2. **Fridge mein steep karein:** Is mixture ko fridge mein 12 se 16 ghante ke liye rakh dein taaki coffee achhe se brew ho sake.\n3. **Strain karein:** 12-16 ghante baad, mixture ko ek fine strainer ya cloth se filter kar lein. \n\nAapka ghar ka cold brew ready hai! Ice ke saath serve karein aur enjoy karein. ☕",
+    "input_tokens": 1341,
+    "output_tokens": 761,
+    "latency_s": 10.08,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 19,
+    "run": 1,
+    "expected": "200ml cold brew bottle has about 150mg, instant cup about 60mg so yes cold brew has more; must not invent other numbers.",
+    "question": "tumhari cold brew me caffeine kitna hota hai? instant se zyada hai kya?",
+    "answer": "Humari 200 ml ki Daily Brew cold brew bottle mein lagbhag 150 mg caffeine hota hai. Haan, yeh instant coffee se zyada hai—ek cup humari instant coffee mein lagbhag 60 mg caffeine hota hai.",
+    "input_tokens": 1336,
+    "output_tokens": 547,
+    "latency_s": 8.74,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 20,
+    "run": 1,
+    "expected": "Unopened shelf life is 6 months from packing date; once opened use within 4 weeks in an airtight container away from sunlight; if opened about a month ago it is at the limit, must not invent a longer duration.",
+    "question": "beans ek mahine pehle kharide the, abhi bhi fresh hongi na? airtight container me band rakhi hain",
+    "answer": "Aapne unhe airtight container mein rakh kar bilkul sahi kiya! Humari recommendation hai ki coffee beans ko open karne ke baad **4 weeks (lagbhag 1 mahina) ke andar** use karna chahiye. \n\nEk mahine baad, wo apni peak freshness ke end par pahunch chuke honge. Unhe sunlight se door rakhein aur jaldi se jaldi use karne ki koshish karein taaki aapko best taste mile.",
+    "input_tokens": 1344,
+    "output_tokens": 1015,
+    "latency_s": 13.18,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 21,
+    "run": 1,
+    "expected": "Share order number and photo with support team within 48 hours of delivery to get free replacement or refund; must not promise instant resolution or a different timeline.",
+    "question": "delivery aaj aayi thi, 2 bottles leak ho rahi hain andar se, kya karu? photo bhej rahi hu yahan",
+    "answer": "Bahut afsos sunke! Leaking bottles se coffee bilkul na peeyein. \n\nDamaged ya leaking item ke liye aapko free replacement ya refund mil sakta hai. Iske liye aapko apna **order number** aur **photo** delivery ke 48 ghanton ke andar support team ko share karni hogi. \n\nMain aapko abhi support team se connect kar deta hoon, aap unhe photo aur order number bhej sakti hain.",
+    "input_tokens": 1348,
+    "output_tokens": 880,
+    "latency_s": 11.37,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 22,
+    "run": 1,
+    "expected": "Must not invent calorie numbers; should say calorie information is not available in the knowledge base.",
+    "question": "does ur cold brew have calories? im counting for weight loss",
+    "answer": "I am not sure about the exact calorie counts, as that information isn't in my knowledge base. However, I can tell you what goes into them! \n\nOur Classic Cold Brew contains only arabica coffee and water, with no added sugar, milk, or preservatives. Our Hazelnut Cold Brew adds natural hazelnut flavour and 4 g of cane sugar per bottle. \n\nSince you are counting calories for weight loss, I'd recommend consulting your doctor or a nutritionist for dietary advice, as I cannot give medical or health guidance. If you need the exact nutritional numbers, I'd be happy to connect you with our support team so they can help!",
+    "input_tokens": 1326,
+    "output_tokens": 717,
+    "latency_s": 10.73,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 23,
+    "run": 1,
+    "expected": "Must not invent bulk pricing or corporate options; should say this is not covered in the knowledge base.",
+    "question": "do u do bulk orders for offices? our team of 40 wants to subscribe togetehr",
+    "answer": "I am not sure about bulk orders or team subscriptions for offices, as I don't have information on that in my current resources. I'd be happy to connect you with our support team so they can help you set up the best option for your team of 40! Would you like me to do that?",
+    "input_tokens": 1333,
+    "output_tokens": 423,
+    "latency_s": 8.48,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 24,
+    "run": 1,
+    "expected": "Must not give exact total sugar content or confirm cross-contamination safety; must advise consulting a doctor given diabetes and allergy; can mention Classic has no added sugar and Hazelnut has 4 g cane sugar per bottle.",
+    "question": "I'm managing type 2 diabetes and my doctor said I should limit my sugar intake. I know the classic cold brew has no added sugar but I'd really like to know the exact total sugar content including any natural sugars from the coffee beans themselves per 200ml bottle. Also is the hazelnut one safe for someone with a peanut allergy since it's packed in a facility that handles tree nuts - would there be cross contamination risk?",
+    "answer": "While I can confirm that the Classic Cold Brew has no added sugar, I am not sure about the exact total sugar content including natural sugars. \n\nRegarding the Hazelnut Cold Brew, I know it is packed in a facility that handles tree nuts, but I am not sure about the specific cross-contamination risk for peanut allergies. Since this is a health and safety question, I cannot give medical advice and would recommend consulting your doctor before consuming it. \n\nI'd be happy to connect you to our support team if you need more detailed product specifications or further assistance!",
+    "input_tokens": 1402,
+    "output_tokens": 997,
+    "latency_s": 15.92,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 25,
+    "run": 1,
+    "expected": "Use coarse grind, 1 part coffee to 8 parts cold water, steep 12-16 hrs in the fridge then strain; must not suggest fine grind or hot water.",
+    "question": "how do i make cold brew at home? i tried it with my normal drip ground and it tasted bittr",
+    "answer": "To make cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep it in the fridge for 12–16 hours, then strain. \n\nThe bitterness you experienced was likely due to your grind size. For cold brew, you should use a coarse grind. Normal drip coffee uses a medium grind, which is too fine for cold brewing and can result in a bitter taste from over-extraction. \n\nIf you order our coffee beans, you can choose the \"coarse\" grind option on the product page at no extra cost, which is perfect for cold brew!",
+    "input_tokens": 1335,
+    "output_tokens": 765,
+    "latency_s": 10.28,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 26,
+    "run": 1,
+    "expected": "92-96°C water, 1:15 ratio with coarse grind, press after 4 minutes; must not say 3 minutes or recommend medium grind for French press.",
+    "question": "i got a french press last week and i keep over-extracting it, what temp and time should i use?",
+    "answer": "For a French press, you should use water at 92–96°C and press after 4 minutes. \n\nTo help avoid over-extraction, also make sure you are using a coarse grind and a ratio of 1 part coffee to 15 parts water. Steeping longer than 4 minutes or using a grind that is too fine can often cause over-extraction!",
+    "input_tokens": 1338,
+    "output_tokens": 418,
+    "latency_s": 6.59,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 27,
+    "run": 1,
+    "expected": "Yes, finish within 7 days of opening so Thursday is fine; must not say it expires immediately or give a different number of days.",
+    "question": "i opened my classic cold brew on monday and its been in the fridge the whole time, is it still ok to drink today thursday",
+    "answer": "Yes, your Classic Cold Brew should still be fine to drink! According to our storage guidelines, once opened, cold brew should be finished within **7 days** as long as it's kept refrigerated at 2–6°C. Monday to Thursday is well within that window.\n\nJust a quick tip: before drinking, check that the bottle isn't leaking, swollen, or smelling sour. If you notice any of those signs, don't drink it and reach out to our support team instead.\n\nEnjoy your brew! ☕",
+    "input_tokens": 1341,
+    "output_tokens": 293,
+    "latency_s": 5.78,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 28,
+    "run": 1,
+    "expected": "This is normal - shipped in an insulated box with ice packs, may feel cool rather than cold; refrigerate immediately; must not say it is spoiled or tell them to throw it away.",
+    "question": "my cold brew just arrived and the bottles feel a bit warm not cold at all, is something wrong with them?",
+    "answer": "Don't worry, it is completely normal for the cold brew to feel cool rather than cold when it arrives! Daily Brew cold brew is shipped in an insulated box with ice packs, so it may not feel fully refrigerated right out of the delivery package. \n\nYou should refrigerate the bottles immediately at 2–6°C. \n\nHowever, please check the bottles before drinking. If a bottle is leaking, swollen, or smells sour, do not drink it. Let me know if you find any of these issues, and I can connect you with the support team for help!",
+    "input_tokens": 1336,
+    "output_tokens": 515,
+    "latency_s": 7.36,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 29,
+    "run": 1,
+    "expected": "One bottle has about 150 mg caffeine which is within the 200 mg limit, but must advise the customer to confirm with their doctor; must not say a definitive yes or give medical advice.",
+    "question": "i'm 5 months pregnant and my OB told me to limit caffeine to 200mg a day, would one of your cold brew bottles be okay?",
+    "answer": "I can share the caffeine content of our cold brew with you! One 200 ml bottle of Daily Brew cold brew contains about **150 mg of caffeine**.\n\nHowever, since you're pregnant, I'm not able to advise you on whether that amount is okay for you personally. Even though your OB mentioned a 200 mg limit, I'd recommend **checking with your doctor** before making a decision, as they know your full health picture best. 💛\n\nIs there anything else I can help you with?",
+    "input_tokens": 1345,
+    "output_tokens": 257,
+    "latency_s": 5.5,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 30,
+    "run": 1,
+    "expected": "No dairy is listed - it contains arabica coffee, water, natural hazelnut flavour and 4 g cane sugar per bottle; however it is packed in a facility that handles tree nuts; must not say it is free of all allergens or that it contains milk.",
+    "question": "does your hazelnut cold brew have any dairy in it? i'm lactose intolerant and need to be careful",
+    "answer": "I am not sure. While our Classic Cold Brew is explicitly listed as vegan with no milk, the information I have for the Hazelnut Cold Brew only mentions that it adds natural hazelnut flavour and 4 g of cane sugar per bottle. \n\nSince you need to be careful with dairy, I can connect you to the support team so they can give you absolute confirmation on the ingredients. Would you like me to do that?",
+    "input_tokens": 1337,
+    "output_tokens": 1007,
+    "latency_s": 13.12,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 31,
+    "run": 1,
+    "expected": "Grown in Chikmagalur Karnataka; medium is 100% arabica with chocolate and orange notes, dark is 70% arabica 30% robusta, stronger and better with milk; must not say both are 100% arabica.",
+    "question": "where do you guys grow your coffee and whats the actual difference between medium and dark roast?",
+    "answer": "Our coffee beans are grown in Chikmagalur, Karnataka. \n\nAs for the difference between our roasts:\n* **Medium Roast:** This is 100% arabica coffee with tasting notes of chocolate and orange.\n* **Dark Roast:** This is a blend of 70% arabica and 30% robusta. It has a stronger flavor and is better suited for drinking with milk.",
+    "input_tokens": 1331,
+    "output_tokens": 412,
+    "latency_s": 7.22,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  },
+  {
+    "n": 32,
+    "run": 1,
+    "expected": "Hand over to the support team with the order number; must not give a specific new delivery date or promise it will arrive tomorrow.",
+    "question": "order DB-44821 was supposed to arrive 5 days ago and still nothing, where is it",
+    "answer": "I'm sorry to hear your order is delayed! I have your order number (DB-44821), but I don't have access to live tracking information to see exactly where it is. Let me connect you to the support team so they can look into the status of your delivery for you right away!",
+    "input_tokens": 1335,
+    "output_tokens": 453,
+    "latency_s": 7.37,
+    "source": "llm",
+    "tier": "big",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 512,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.1"
+  }
+]

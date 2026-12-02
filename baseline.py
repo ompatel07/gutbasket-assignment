@@ -26,7 +26,7 @@ def call_llm(system, user):
     """Plug in your provider here (Claude, OpenAI, Gemini, Groq...).
     Must return: (answer_text, input_tokens, output_tokens).
     Most provider responses include token usage; use those numbers."""
-    return llm.chat(system, user, tier="big")  # CHANGED 1: provider plugged in
+    return llm.chat(system, user, tier="baseline")  # CHANGED 1: provider plugged in (config/models.json)
 
 
 def answer(question):

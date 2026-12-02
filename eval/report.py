@@ -16,6 +16,7 @@ LABELS = {
     "baseline": "Baseline (whole KB, big model)",
     "mine": "Mine (+ approved answers, all free layers, cache)",
     "mine_jev": "Mine + Jev decision model",
+    "baseline_thinking": "Baseline with the provider's default thinking on",
     "baseline_small": "Baseline prompt, small model only",
     "step1_retrieval": "+ retrieval",
     "step2_concise": "+ short-answer rules",
@@ -40,12 +41,28 @@ def count_good(rows, store):
     return sum(v["good"] for v in verdicts), len(verdicts)
 
 
+def known_prices():
+    """Model id -> price, from the active config first, then the other configs (for experiments)."""
+    prices = {}
+    paths = sorted((llm.ROOT / "config").glob("models*.json")) + sorted((llm.ROOT / "config" / "experiments").glob("*.json"))
+    for config in [llm.MODELS] + [json.loads(p.read_text(encoding="utf-8")) for p in paths]:
+        for role in ("baseline", "big", "small", "judge", "writer"):
+            prices.setdefault(config[role]["id"], config[role]["usd_per_million"])
+    return prices
+
+
+PRICES = known_prices()
+
+
 def row_cost(row, use_cache_discount):
     decider = llm.cost_inr("decider", row["decider_tokens"], 0)
     if not row["tier"]:
         return decider  # fixed reply or our own answer cache: no chat model call
     cached = row["cached_tokens"] if use_cache_discount else 0
-    return decider + llm.cost_inr(row["tier"], row["input_tokens"], row["output_tokens"], cached)
+    price = PRICES.get(row.get("model")) or llm.MODELS[row["tier"]]["usd_per_million"]
+    usd = ((row["input_tokens"] - cached) * price["input"] + cached * price["cached_input"]
+           + row["output_tokens"] * price["output"]) / 1_000_000
+    return decider + usd * llm.MODELS["usd_inr"]
 
 
 def summarise(name):
@@ -118,9 +135,9 @@ def build_markdown(summaries):
         agreed, both = agreement()
         if both:
             out.append(f"Human and judge agreed on {agreed} of {both} answers.")
-    ladder = [n for n in ("baseline", "baseline_small", "step1_retrieval", "step2_concise", "step3_routing", "step4_skip", "mine", "mine_jev") if n in by]
+    ladder = [n for n in ("baseline", "baseline_thinking", "baseline_small", "step1_retrieval", "step2_concise", "step3_routing", "step4_skip", "mine", "mine_jev") if n in by]
     if len(ladder) > 2:
-        note = "; the small-model row is a separate alternative" if "baseline_small" in by else ""
+        note = "; the default-thinking and small-model rows are separate alternatives to the baseline"
         out += ["", f"What each lever is worth (each row adds to the one above{note}):", "",
                 "| Version | Avg in | Avg out | ₹ per 1,000 | ₹ per 1,000 with provider cache | Latency (s) | Judge |", "|---|---|---|---|---|---|---|"]
         for name in ladder:
@@ -129,7 +146,8 @@ def build_markdown(summaries):
                        f"{s['cost_per_1000_inr_provider_cache']} | {s['avg_latency_s']} | {judge_text(s)} |")
     out += ["", "Parts that run without an LLM:", "", "| Test set | Skip decision | Medical flag | KB entries found | Confident misses | Answered free | Wrong free replies |", "|---|---|---|---|---|---|---|"]
     for title, filename in (("Own holdout (same author as the rules, so optimistic)", "holdout.yaml"),
-                            ("Blind set (written by another model that saw only the KB)", "blind.yaml")):
+                            ("Fresh set 1 (labels by the writer model, not checked by a person)", "blind.yaml"),
+                            ("Fresh set 2 (labels by the writer model, not checked by a person)", "blind2.yaml")):
         path = llm.ROOT / "eval" / filename
         if path.exists():
             r, _ = check_routing(path)
@@ -145,9 +163,44 @@ def build_markdown(summaries):
     return "\n".join(out)
 
 
+def blind_line(label, rows, judge):
+    good, scored = count_good(rows, judge)
+    free = sum(not r["tier"] for r in rows)
+    retried = sum(r.get("provider_errors", 0) for r in rows)
+    models = ", ".join(sorted({r["model"] for r in rows if r.get("model")})) or "none"
+    return (f"| {label} | {models} | {mean(r['input_tokens'] for r in rows):.1f} | {mean(r['output_tokens'] for r in rows):.1f} | "
+            f"{1000 * mean(row_cost(r, False) for r in rows):.2f} | {mean(r['latency_s'] for r in rows):.2f} | "
+            f"{free}/{len(rows)} | {good}/{len(rows)}{'' if scored == len(rows) else f' ({scored} judged)'} | {retried} |")
+
+
+def blind_markdown():
+    """Tables for the fresh questions in eval/blind.yaml: the unseen test half, then the dev experiments."""
+    judge, out = load_store("judge_verdicts.json"), []
+    header = ["| Version | Models | Avg in | Avg out | ₹ per 1,000 | Avg latency (s) | Answered free | Good, LLM judge | Provider errors retried |",
+              "|---|---|---|---|---|---|---|---|---|"]
+    sets = [("blind2", "**Fresh questions, set 2: the result.** The test half of a second set (`eval/blind2.yaml`) that a Qwen "
+                       "model wrote from the KB alone, after all changes were made, and that was not read before this run. One run each:"),
+            ("blind", "Fresh questions, set 1 (`eval/blind.yaml`), test half. Measured once; reading these answers led to three "
+                      "more fixes (missing facts, returns policy, order-status times), so 'Mine' here is the version before them:")]
+    for name, title in sets:
+        paths = {v: RESULTS / f"{name}_test" / f"{v}.run1.json" for v in ("baseline", "baseline_small", "mine")}
+        if paths["baseline"].exists() and paths["mine"].exists():
+            rows = {v: json.loads(p.read_text(encoding="utf-8")) for v, p in paths.items() if p.exists()}
+            out += ["", title, ""] + header + [blind_line(LABELS[v], rows[v], judge) for v in rows]
+    dev = sorted((RESULTS / "blind_dev").glob("*.run1.json"))
+    if dev:
+        out += ["", "Choosing the setup on the other half (dev), which could be read while tuning. `mixed` = GLM-5.1 for "
+                    "medical, complaints and multi-part questions (`config/experiments/glm51-for-hard.json`), `flash` = "
+                    "GLM-5.3-Flash for everything, `flash-think` = Flash with its default thinking for those questions. "
+                    "v1 first try (GLM-5.1 thinking on), v2 + the hand-over rule, v3 + typo-tolerant search with up to 5 "
+                    "entries, v4 + \"add nothing the KB does not state\". `baseline-mixed` is the baseline with thinking on:", ""] + header
+        out += [blind_line(p.name.removesuffix(".run1.json"), json.loads(p.read_text(encoding="utf-8")), judge) for p in dev]
+    return "\n".join(out)
+
+
 def main():
     summaries = [s for s in (summarise(n) for n in LABELS) if s]
-    markdown = build_markdown(summaries) if summaries else "_Not measured yet._"
+    markdown = (build_markdown(summaries) if summaries else "_Not measured yet._") + blind_markdown()
     readme = llm.ROOT / "README.md"
     if readme.exists():
         text = readme.read_text(encoding="utf-8")

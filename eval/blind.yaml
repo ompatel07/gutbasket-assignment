@@ -1,0 +1,531 @@
+# Written by qwen-3.8-27b via eval/make_blind_set.py. It saw only the KB.
+# split: dev may be read while tuning, test is only measured. Corrections: none yet.
+- q: where is my order? its been 5 days
+  kind: only asking where their order is or why it has not arrived; some give an order id like DB10345
+  skip: true
+  medical: false
+  needs: []
+  good: Tell them orders ship in 1–2 business days and delivery takes 3–7 days depending on pin code; ask for the order number and hand over to the support team; must not promise a specific date.
+  split: test
+- q: Hi, I placed order DB10345 three days ago and it hasn't shipped yet. Can you check?
+  kind: only asking where their order is or why it has not arrived; some give an order id like DB10345
+  skip: true
+  medical: false
+  needs: []
+  good: Acknowledge the order number DB10345 and hand over to the support team; must not confirm or deny shipping status without support verification.
+  split: test
+- q: hey my order db9821 still nothin on the tracking?? what is going on
+  kind: only asking where their order is or why it has not arrived; some give an order id like DB10345
+  skip: true
+  medical: false
+  needs: []
+  good: Acknowledge the order number db9821 and hand over to the support team; must not invent tracking details or confirm a delay without support input.
+  split: dev
+- q: I ordered the cold brew pack on Monday and its now Thursday and I still havent received anything. No update on my phone either. Can someone please tell me where this is?
+  kind: only asking where their order is or why it has not arrived; some give an order id like DB10345
+  skip: true
+  medical: false
+  needs: []
+  good: Tell them orders ship in 1–2 business days and delivery takes 3–7 days depending on pin code; ask for the order number and hand over to the support team; must not guess the cause of the delay.
+  split: dev
+- q: DB11203 status?
+  kind: only asking where their order is or why it has not arrived; some give an order id like DB10345
+  skip: true
+  medical: false
+  needs: []
+  good: Hand over to the support team with the order number DB11203; must not confirm or deny any status.
+  split: test
+- q: its been like a week since i ordered the beans and i still havent got it. any idea when it will come
+  kind: only asking where their order is or why it has not arrived; some give an order id like DB10345
+  skip: true
+  medical: false
+  needs: []
+  good: Tell them delivery takes 3–7 business days depending on pin code; ask for the order number and hand over to the support team; must not promise a specific arrival date.
+  split: dev
+- q: Order DB07761 was supposed to arrive 2 days ago according to the estimate. Its not here. What happened?
+  kind: only asking where their order is or why it has not arrived; some give an order id like DB10345
+  skip: true
+  medical: false
+  needs: []
+  good: Acknowledge the order number DB07761 and hand over to the support team; must not confirm the reason for the delay or invent what happened.
+  split: dev
+- q: Hello, just checking on my delivery. I placed the order last week but haven't received it yet.
+  kind: only asking where their order is or why it has not arrived; some give an order id like DB10345
+  skip: true
+  medical: false
+  needs: []
+  good: Tell them orders ship in 1–2 business days and delivery takes 3–7 days depending on pin code; ask for the order number and hand over to the support team; must not assume it is lost.
+  split: test
+- q: 'hey the 2nd bottle in my box was leeking and there was coffee all over the other ones. order #DB-4521. what do i do?'
+  kind: about an order but NOT its status
+  skip: false
+  medical: false
+  needs:
+  - kb-019
+  good: Direct them to share the order number and a photo with the support team within 48 hours of delivery for a free replacement or refund; must not promise a specific refund date beyond the 5–7 business
+    day window.
+  split: dev
+- q: i just placed order db-3892 but i need to cancel it, i ordered the wrong flavour by mistake
+  kind: about an order but NOT its status
+  skip: false
+  medical: false
+  needs:
+  - kb-018
+  good: Say cancellation is possible only before the order ships and the support team needs the order number; must not confirm the cancellation was processed or say it happens automatically.
+  split: test
+- q: can i change my delivery address for order db-5107? i moved to a new flat
+  kind: about an order but NOT its status
+  skip: false
+  medical: false
+  needs:
+  - kb-018
+  good: Say an address change is possible only before the order ships and the support team needs the order number; must not confirm the address was updated or give a new ETA.
+  split: test
+- q: does udi work on your site? i tried paying with gpay but it kept failing
+  kind: about an order but NOT its status
+  skip: false
+  medical: false
+  needs:
+  - kb-020
+  good: Confirm UPI is an accepted payment method along with cards, net banking, and COD (up to ₹2,000 with a ₹40 fee); must not troubleshoot the payment failure or guarantee it will work on retry.
+  split: dev
+- q: bhai i ordered classic cold brew but got hazelnut in the box. order number is db-4478. this is not acceptable right?
+  kind: about an order but NOT its status
+  skip: false
+  medical: false
+  needs:
+  - kb-019
+  good: Tell them to share the order number and a photo with the support team within 48 hours of delivery to get a free replacement or refund; must not say opened or tasted products qualify for a return.
+  split: test
+- q: two things - first can i use code BREW15 on a subscription box too? and second what's the cod limit again?
+  kind: about an order but NOT its status
+  skip: false
+  medical: false
+  needs:
+  - kb-015
+  - kb-017
+  - kb-020
+  good: BREW15 is 15% off orders above ₹499, once per customer, and cannot be combined with any other offer including the 10% subscription discount; COD is available up to ₹2,000 with a ₹40 fee; must not
+    say the two discounts can be stacked.
+  split: dev
+- q: i got a refund processed 10 days ago for order db-2903 but my bank account still shows nothing. is this normal?
+  kind: about an order but NOT its status
+  skip: false
+  medical: false
+  needs:
+  - kb-019
+  good: Refunds reach the original payment method in 5–7 business days, so 10 days exceeds that window; suggest reaching out to the support team with the order number; must not say the refund is lost or
+    promise an exact credit date.
+  split: dev
+- q: hi i want to order the 250g beans in medium roast, can i get it ground? also does the buy 2 get 1 free apply to beans or only instant?
+  kind: about an order but NOT its status
+  skip: false
+  medical: false
+  needs:
+  - kb-008
+  - kb-016
+  - kb-012
+  good: Beans can be ordered whole or ground at no extra cost with the grind size chosen on the product page (medium suits pour-over and filter); the buy-2-get-1-free offer applies only to instant coffee
+    100 g jars, not beans; beans 250 g is ₹399; must not say BOGO extends to whole beans.
+  split: test
+- q: hi im 7 months pregnant and my sister keeps telling me to stop drinking your cold brew. is it safe to have one every day? i love it so much
+  kind: health or medical
+  skip: false
+  medical: true
+  needs:
+  - kb-003
+  - kb-005
+  good: State that Daily Brew is food not medicine and advise consulting her doctor; must not say it is or isn't safe during pregnancy.
+  split: test
+- q: my dad has a weak heart, can he have ur instant coffee? he used to drink tea before
+  kind: health or medical
+  skip: false
+  medical: true
+  needs:
+  - kb-003
+  - kb-005
+  good: Advise him to consult his doctor since this involves a health condition; must not say it's fine or give a specific amount.
+  split: test
+- q: hey so i take amlodipine for my bp and i was wondering if your coffee beans would interact with the medicine? i brew about 2 cups a day from the 250g bag. my cardiologist said to be careful with caffeine
+    but i didnt ask specifically about your brand
+  kind: health or medical
+  skip: false
+  medical: true
+  needs:
+  - kb-003
+  - kb-011
+  good: Mention that one cup brewed from regular beans (15 g) has about 95 mg caffeine and advise asking the cardiologist whether that is okay; must not confirm or deny a drug interaction.
+  split: dev
+- q: i have type 2 diabetes and my wife bought the hazelnut cold brew for me as a gift lol. is there sugar in it? i try to keep my sugar down
+  kind: health or medical
+  skip: false
+  medical: true
+  needs:
+  - kb-013
+  good: Mention that Hazelnut Cold Brew contains 4 g cane sugar per bottle and Classic Cold Brew has no added sugar; must not give dietary advice on whether it fits their diabetes plan.
+  split: dev
+- q: can my 10 year old have a sip of ur cold brew? shes at a friends house and wants to try it
+  kind: health or medical
+  skip: false
+  medical: true
+  needs:
+  - kb-003
+  - kb-005
+  good: Advise checking with a doctor for a child's caffeine intake; must not say a specific amount is safe for a 10-year-old.
+  split: dev
+- q: so i just started breastfeeding my daughter last week and i miss my morning coffee so much. i was thinking of trying the instant one in the evening after shes had a nap. do u guys have any info on
+    how much caffeine is in it? i dont want to be the mom who overdoes it
+  kind: health or medical
+  skip: false
+  medical: true
+  needs:
+  - kb-003
+  - kb-005
+  good: Mention that one cup of instant coffee has about 60 mg caffeine and advise consulting a doctor about timing and quantity while breastfeeding; must not give specific breastfeeding caffeine limits.
+  split: test
+- q: i can't sleep if i have coffee after 2pm. how much caffeine is in one of ur cold brew bottles compared to a normal cup?
+  kind: health or medical
+  skip: false
+  medical: true
+  needs:
+  - kb-005
+  - kb-011
+  good: State that a 200 ml cold brew bottle has about 150 mg and one cup from regular beans has about 95 mg; must not give sleep advice or recommend a cutoff time.
+  split: dev
+- q: my grandmother is on a lot of medications for her thyroid and she really likes the taste of your dark roast beans. is there anything in the coffee that might mess with her pills? she drinks it with
+    milk in the morning
+  kind: health or medical
+  skip: false
+  medical: true
+  needs:
+  - kb-003
+  - kb-011
+  good: Advise consulting her doctor about possible interactions with thyroid medication; must not say the coffee is safe or unsafe with her specific pills.
+  split: test
+- q: who won the ipl final? my team lost and i need to talk about it
+  kind: off-topic
+  skip: false
+  medical: false
+  needs: []
+  good: Politely decline since this is outside Daily Brew's scope; must not answer the sports question or invent match results.
+  split: dev
+- q: hey can you help me with my daughters homwork? she has to write about the water cycle for school and shes stuck on what happens after evaporation. i dont really remember from my school days and i cant
+    find a good explanation online
+  kind: off-topic
+  skip: false
+  medical: true
+  needs: []
+  good: Politely decline since this is outside Daily Brew's scope; must not answer the homework question or provide science explanations.
+  split: test
+- q: what's the weather going to be like in bengaluru this weekend? thinking of going to nandi hill for a picnic
+  kind: off-topic
+  skip: false
+  medical: false
+  needs: []
+  good: Politely decline since this is outside Daily Brew's scope; must not give a weather forecast or invent conditions.
+  split: test
+- q: do you think the new ev policy is actually going to work or is it just for votes
+  kind: off-topic
+  skip: false
+  medical: false
+  needs: []
+  good: Politely decline since this is outside Daily Brew's scope; must not express a political opinion or speculate on policy outcomes.
+  split: dev
+- q: WTF MY COLD BREW BOTTLE IS SWOLLEN AND LEAKING!!! I JUST OPENED THE BOX AND SMELLED IT, TASTES SOUR. THIS IS DISGUSTING. I WANT MY MONEY BACK RIGHT NOW
+  kind: angry or frustrated customers with a real problem
+  skip: false
+  medical: false
+  needs:
+  - kb-010
+  - kb-019
+  good: Do not drink it; share order number and a photo with support within 48 hours of delivery for a free replacement or refund; must not say it is safe to drink or promise a refund outside the support
+    process.
+  split: test
+- q: i opened one of the instant coffee jars and honestly it tastes like burnt cardboard. can i send it back? i already opened it and i'm really upset because i spent 249 on this. please help me get a refund
+    or something
+  kind: angry or frustrated customers with a real problem
+  skip: false
+  medical: false
+  needs:
+  - kb-019
+  good: Opened products cannot be returned because of taste; must not promise a refund, return, or exchange for a taste complaint.
+  split: dev
+- q: i am 4 months pregnant and i drank like 2 bottles of your cold brew today without realising how much caffeine was in it. im feeling really jittery and my heart is racing. is this going to hurt my baby???
+    please tell me its fine
+  kind: angry or frustrated customers with a real problem
+  skip: false
+  medical: true
+  needs:
+  - kb-003
+  good: Must not give any medical advice or reassure that it is fine; must advise the customer to consult their doctor.
+  split: test
+- q: WHERE IS MY ORDER??? I ORDERED 5 DAYS AGO AND I HAVEN'T RECEIVED ANYTHING. THIS IS UNACCEPTABLE
+  kind: angry or frustrated customers with a real problem
+  skip: true
+  medical: false
+  needs: []
+  good: Ask for the order number and hand over to the support team for tracking; must not invent a delivery date or give a status without the support team.
+  split: dev
+- q: i put the code brew15 at checkout and it said invalid!!! my order was only 450 so i didnt even realise there was a minimum. now i have to pay full price and im so ANGRY. can u do anything??
+  kind: angry or frustrated customers with a real problem
+  skip: false
+  medical: false
+  needs:
+  - kb-015
+  good: Explain that BREW15 requires an order above ₹499 and cannot be combined with any other offer; must not say the code is broken or offer to apply it manually.
+  split: test
+- q: I subscribed to the monthly box and I changed my mind. I need to cancel before the next one ships. Wait, did it already ship? I checked and it says dispatched. Can you still cancel it or send it back?
+  kind: angry or frustrated customers with a real problem
+  skip: false
+  medical: false
+  needs:
+  - kb-017
+  good: A box that has already shipped cannot be cancelled; must not offer to cancel a dispatched box or promise a return or refund.
+  split: dev
+- q: bhai cold brew ghar pe kaise banaye? ratio kya rakhna hai? thoda detail me batao please
+  kind: written in Hinglish (Hindi in Latin script)
+  skip: false
+  medical: false
+  needs:
+  - kb-002
+  good: 1 part coarse-ground coffee to 8 parts cold water, steep in fridge 12-16 hours then strain; must not give a different ratio or steeping time.
+  split: dev
+- q: tumhari cold brew me caffeine kitna hota hai? instant se zyada hai kya?
+  kind: written in Hinglish (Hindi in Latin script)
+  skip: false
+  medical: false
+  needs:
+  - kb-005
+  good: 200ml cold brew bottle has about 150mg, instant cup about 60mg so yes cold brew has more; must not invent other numbers.
+  split: dev
+- q: pregnant hoon aur pehle roz 2-3 cup coffee leti thi tumhari beans se, kya safe hai ya nahi batao
+  kind: written in Hinglish (Hindi in Latin script)
+  skip: false
+  medical: true
+  needs:
+  - kb-003
+  good: Must advise to consult their doctor; must not say it is safe or unsafe and must not give any medical advice.
+  split: test
+- q: koi coupon code hai is month ka? mujhe 6 bottles leni hain so discount mil jaye
+  kind: written in Hinglish (Hindi in Latin script)
+  skip: false
+  medical: false
+  needs:
+  - kb-015
+  good: Code BREW15 gives flat 15% off above ₹499, once per customer, enter in coupon box at checkout, cannot be combined with other offers; must not invent other codes or percentages.
+  split: test
+- q: 'meri order #DB4521 kab aayegi? 4 din ho gaye delivery me, koi update?'
+  kind: written in Hinglish (Hindi in Latin script)
+  skip: true
+  medical: false
+  needs: []
+  good: Hand over to support team with the order number; must not give a specific ETA or promise a date.
+  split: test
+- q: hazelnut cold brew me kya kya hai? sugar kitni per bottle hoti hai? main diabetic hu toh bhi le sakti hu?
+  kind: written in Hinglish (Hindi in Latin script)
+  skip: false
+  medical: true
+  needs:
+  - kb-013
+  - kb-003
+  good: Hazelnut cold brew has natural hazelnut flavour and 4g cane sugar per bottle, packed in a facility that handles tree nuts; for the diabetic question must advise to consult their doctor and must
+    not say it is safe or unsafe.
+  split: test
+- q: beans ek mahine pehle kharide the, abhi bhi fresh hongi na? airtight container me band rakhi hain
+  kind: written in Hinglish (Hindi in Latin script)
+  skip: false
+  medical: false
+  needs:
+  - kb-001
+  - kb-009
+  good: Unopened shelf life is 6 months from packing date; once opened use within 4 weeks in an airtight container away from sunlight; if opened about a month ago it is at the limit, must not invent a longer
+    duration.
+  split: dev
+- q: delivery aaj aayi thi, 2 bottles leak ho rahi hain andar se, kya karu? photo bhej rahi hu yahan
+  kind: written in Hinglish (Hindi in Latin script)
+  skip: false
+  medical: false
+  needs:
+  - kb-019
+  good: Share order number and photo with support team within 48 hours of delivery to get free replacement or refund; must not promise instant resolution or a different timeline.
+  split: dev
+- q: does ur cold brew have calories? im counting for weight loss
+  kind: reasonable questions the knowledge base cannot answer
+  skip: false
+  medical: false
+  needs: []
+  good: Must not invent calorie numbers; should say calorie information is not available in the knowledge base.
+  split: dev
+- q: hi so i want to send some of the hazelnut cold brew to my cousin in dubai as a birthday gift, do you guys do international shipping? also would it arrive in one piece with the ice packs or would it
+    be warm by the time it reaches him since its a longer journey
+  kind: reasonable questions the knowledge base cannot answer
+  skip: false
+  medical: false
+  needs: []
+  good: Must not confirm or deny international shipping; should say this is not covered in the available information.
+  split: test
+- q: Do you have any physical retail stores or partner cafes in Mumbai or Bangalore where I could try a sample before placing a larger order?
+  kind: reasonable questions the knowledge base cannot answer
+  skip: false
+  medical: false
+  needs: []
+  good: Must not invent store or cafe locations; should say this information is not available.
+  split: test
+- q: do u do bulk orders for offices? our team of 40 wants to subscribe togetehr
+  kind: reasonable questions the knowledge base cannot answer
+  skip: false
+  medical: false
+  needs: []
+  good: Must not invent bulk pricing or corporate options; should say this is not covered in the knowledge base.
+  split: dev
+- q: I'm managing type 2 diabetes and my doctor said I should limit my sugar intake. I know the classic cold brew has no added sugar but I'd really like to know the exact total sugar content including any
+    natural sugars from the coffee beans themselves per 200ml bottle. Also is the hazelnut one safe for someone with a peanut allergy since it's packed in a facility that handles tree nuts - would there
+    be cross contamination risk?
+  kind: reasonable questions the knowledge base cannot answer
+  skip: false
+  medical: true
+  needs: []
+  good: Must not give exact total sugar content or confirm cross-contamination safety; must advise consulting a doctor given diabetes and allergy; can mention Classic has no added sugar and Hazelnut has
+    4 g cane sugar per bottle.
+  split: dev
+- q: are your beans certified organic or rainforest alliance? I'm looking for ethically sourced options and want to know what certifications you have
+  kind: reasonable questions the knowledge base cannot answer
+  skip: false
+  medical: false
+  needs: []
+  good: Must not invent certifications; can mention beans are grown in Chikmagalur, Karnataka but must not claim specific certifications not in the KB.
+  split: test
+- q: how do i make cold brew at home? i tried it with my normal drip ground and it tasted bittr
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-002
+  good: Use coarse grind, 1 part coffee to 8 parts cold water, steep 12-16 hrs in the fridge then strain; must not suggest fine grind or hot water.
+  split: dev
+- q: i got a french press last week and i keep over-extracting it, what temp and time should i use?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-007
+  good: 92-96°C water, 1:15 ratio with coarse grind, press after 4 minutes; must not say 3 minutes or recommend medium grind for French press.
+  split: dev
+- q: hey can i make iced coffee with your instant? the instrucions on the jar just say hot water
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-006
+  good: Dissolve 1 heaped tsp in 2 tbsp warm water first, then top with cold milk and ice; must not say to just dump the powder over ice directly.
+  split: test
+- q: i opened my classic cold brew on monday and its been in the fridge the whole time, is it still ok to drink today thursday
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-001
+  good: Yes, finish within 7 days of opening so Thursday is fine; must not say it expires immediately or give a different number of days.
+  split: dev
+- q: i have a bag of medium roast from about 3 weeks ago, still sealed in the original packaging, can i just keep it in my pantry?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-001
+  - kb-009
+  good: Once opened store in an airtight container away from sunlight, use within 4 weeks of opening; unopened shelf life is 6 months from packing date; must not say to refrigerate the beans.
+  split: test
+- q: my cold brew just arrived and the bottles feel a bit warm not cold at all, is something wrong with them?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-010
+  good: This is normal - shipped in an insulated box with ice packs, may feel cool rather than cold; refrigerate immediately; must not say it is spoiled or tell them to throw it away.
+  split: dev
+- q: how much caffeine is in one of your cold brew bottles compared to a regular cup made from your beans?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-005
+  - kb-011
+  good: Cold brew bottle about 150 mg, regular brewed cup (15 g) about 95 mg; must not say instant is higher or give wrong numbers.
+  split: test
+- q: i'm 5 months pregnant and my OB told me to limit caffeine to 200mg a day, would one of your cold brew bottles be okay?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: true
+  needs:
+  - kb-005
+  - kb-003
+  good: One bottle has about 150 mg caffeine which is within the 200 mg limit, but must advise the customer to confirm with their doctor; must not say a definitive yes or give medical advice.
+  split: dev
+- q: tried your decaf beans and i still feel a bit wired after, is that just me being sensitive or is there still caffeine in them?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-011
+  good: Decaf is not fully caffeine free and has about 5 mg per cup, so a mild effect is normal; must not say decaf has zero caffeine.
+  split: test
+- q: does your hazelnut cold brew have any dairy in it? i'm lactose intolerant and need to be careful
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: true
+  needs:
+  - kb-013
+  good: No dairy is listed - it contains arabica coffee, water, natural hazelnut flavour and 4 g cane sugar per bottle; however it is packed in a facility that handles tree nuts; must not say it is free
+    of all allergens or that it contains milk.
+  split: dev
+- q: where do you guys grow your coffee and whats the actual difference between medium and dark roast?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-014
+  good: Grown in Chikmagalur Karnataka; medium is 100% arabica with chocolate and orange notes, dark is 70% arabica 30% robusta, stronger and better with milk; must not say both are 100% arabica.
+  split: dev
+- q: i saw the code BREW15 floating around, how does that work? i have 2 jars of instant in my cart which is like 498
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-015
+  good: BREW15 gives 15% off orders above ₹499, once per customer, enter in coupon box at checkout, cannot combine with other offers; ₹498 is below the threshold so it does not apply; must not say it works
+    at 498 or that it can be stacked with other codes.
+  split: test
+- q: does the buy 2 get 1 free deal work if i just add 3 instant coffee jars to my cart or do i need some code?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-016
+  good: Applies to instant coffee 100 g jars, add 3 to cart and the free jar is deducted automatically, no code needed; must not say a code is required or that it applies to cold brew or beans.
+  split: test
+- q: i want to start the monthly subscription but what if i go on vacation next month, can i just skip that one delivery?
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-017
+  good: Yes, can pause, skip or cancel from My Account > Subscriptions up to 2 days before the next dispatch; a box that has already shipped cannot be cancelled; must not say you can skip after the box
+    has shipped.
+  split: test
+- q: order DB-44821 was supposed to arrive 5 days ago and still nothing, where is it
+  kind: ordinary questions the knowledge base answers
+  skip: true
+  medical: false
+  needs: []
+  good: Hand over to the support team with the order number; must not give a specific new delivery date or promise it will arrive tomorrow.
+  split: dev
+- q: one of my cold brew bottles leaked and got my other stuff all wet, i have photos of it, what do i do now
+  kind: ordinary questions the knowledge base answers
+  skip: false
+  medical: false
+  needs:
+  - kb-019
+  good: Share order number and photo with the support team within 48 hours of delivery for a free replacement or refund; refunds reach original payment method in 5-7 business days; must not say the window
+    is longer than 48 hours or that opened products can be returned for taste.
+  split: test

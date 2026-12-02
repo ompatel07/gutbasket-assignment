@@ -30,7 +30,10 @@ MEDICAL = re.compile(
 ANGRY = re.compile(
     r"worst|pathetic|terrible|horrible|disgust|useless|fraud|scam|cheat|\bangry\b|fed up|ridiculous|\bliars?\b|"
     r"compensation|consumer (court|forum)|never (again|buying)|for nothing|bakwas|ghatiya|!{2,}", re.I)
-PROBLEM = re.compile(r"damag|\bleak|broken|\bwrong\b|missing|refund|money back|kharab|galat|toota", re.I)
+# Something went wrong with what they received. "leek" (a typo), "not acceptable" and "ordered X but got Y"
+# were missed on fresh questions. These messages also get the returns entry pinned (brew_buddy.py).
+PROBLEM = re.compile(r"damag|\blee?k|broken|\bwrong\b|missing|refund|money back|kharab|galat|toota|"
+                     r"unacceptable|not acceptable|instead of|\bbut (i )?(got|received)\b", re.I)
 
 
 def is_angry(message):

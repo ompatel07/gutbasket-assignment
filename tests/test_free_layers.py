@@ -186,3 +186,35 @@ def test_jev_first_option_is_the_safe_one(monkeypatch, chat_calls):
     sent = use_jev(monkeypatch, FakeJev(decide.OTHER))
     ask()
     assert list(sent[0]["questions"]["intent"]["criteria"])[0] == decide.OTHER
+
+
+# --- found on the fresh questions --------------------------------------------------------------
+@pytest.mark.parametrize("message", ["where is my order? its been 5 days", "DB10231 kab aayega?"])
+def test_order_status_reply_gives_the_kb_delivery_times_and_invents_nothing(message):
+    import re
+    text = brew_buddy.plan(message).text
+    kb004 = {e["id"]: e["text"] for e in load_entries()}["kb-004"]
+    assert "3–7" in text and set(re.findall(r"\d+", ORDER_ID_FREE(text))) <= set(re.findall(r"\d+", kb004))
+    assert "starts with" not in text and "shuru" not in text
+
+
+def ORDER_ID_FREE(text):
+    return brew_buddy.router.ORDER_ID.sub("", text)
+
+
+def test_order_status_reply_drops_the_times_when_kb_004_changes(monkeypatch):
+    entries = [dict(e, text=e["text"].replace("3–7", "2–5")) if e["id"] == "kb-004" else e for e in load_entries()]
+    monkeypatch.setattr(brew_buddy, "APPROVED", ApprovedAnswers(entries, lock=kb_hashes(load_entries())))
+    text = brew_buddy.order_status_reply("where is my order")
+    assert "3–7" not in text and "support team" in text
+
+
+@pytest.mark.parametrize("message", ["the 2nd bottle was leeking, order DB4521", "i ordered classic but got hazelnut, not acceptable",
+                                     "I got the dark roast instead of medium"])
+def test_something_wrong_with_the_delivery_gets_the_returns_policy(message):
+    p = brew_buddy.plan(message)
+    assert p.reason == "complaint" and "kb-019" in p.kb_ids and not p.cacheable
+
+
+def test_sealed_finds_the_unopened_shelf_life():
+    assert "kb-009" in brew_buddy.plan("my beans are still sealed, can i keep them in the pantry?").kb_ids

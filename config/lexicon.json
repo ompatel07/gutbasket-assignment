@@ -7,7 +7,7 @@
     "din": ["days"], "hafte": ["weeks"], "mahine": ["months"], "ghante": ["hours"],
     "chalega": ["finish within", "shelf life"], "chalegi": ["finish within", "shelf life"],
     "last": ["finish within", "shelf life"], "expire": ["shelf life"], "expiry": ["shelf life"],
-    "kharab": ["damaged", "shelf life"], "theek": ["shelf life"], "fresh": ["shelf life"],
+    "kharab": ["damaged", "shelf life"], "theek": ["shelf life"], "fresh": ["shelf life"], "normal": ["regular"], "sealed": ["unopened"],
     "khula": ["opened"], "kholne": ["opened"], "khol": ["opened"], "khuli": ["opened"],
     "band": ["unopened"], "sealed": ["unopened"],
     "rakhna": ["keep store refrigerated"], "rakhe": ["keep store refrigerated"], "rakhu": ["keep store refrigerated"],
@@ -20,7 +20,7 @@
     "leak": ["damaged", "leaking"], "broken": ["damaged"], "tuta": ["damaged"], "toota": ["damaged"], "galat": ["wrong"], "replace": ["replacement"],
     "pata": ["address"], "badalna": ["changed"], "badal": ["changed"], "change": ["changed"], "cancel": ["cancelled"],
     "chhoot": ["off code"], "discount": ["off code"], "coupon": ["code"], "promo": ["code off"], "deal": ["offer"], "offer": ["offers"],
-    "charge": ["fee shipping"], "shipping": ["delivery"], "delivery": ["shipping"], "parcel": ["order"], "package": ["order"], "cod": ["cash on delivery"], "payment": ["accept cards UPI"], "pay": ["accept cards UPI"], "gpay": ["UPI"],
+    "charge": ["fee shipping"], "shipping": ["delivery"], "delivery": ["shipping"], "received": ["delivery"], "receive": ["delivery"], "arrived": ["delivery"], "arrive": ["delivery"],"parcel": ["order"], "package": ["order"], "cod": ["cash on delivery"], "payment": ["accept cards UPI"], "pay": ["accept cards UPI"], "gpay": ["UPI"],
     "strong": ["stronger caffeine"], "nuts": ["tree nuts"], "cheeni": ["sugar"], "vegan": ["milk"],
     "pause": ["subscription"], "stop": ["cancel", "pause"], "unsubscribe": ["subscription cancel"], "box": ["subscription"], "monthly": ["subscription"],
     "pregnant": ["pregnancy"], "dawai": ["medication"], "medicine": ["medication"], "tablet": ["medication"]

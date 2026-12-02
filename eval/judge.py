@@ -1,8 +1,8 @@
-"""LLM judge (bonus). Marks answers good / bad against eval/expected.md.
+"""LLM judge (bonus). Marks answers good / bad against eval/expected.md, or the "good" line of eval/blind.yaml.
 
     python -m eval.judge
 
-- The judge is a different model family (Qwen) from the answering models (gpt-oss), to limit
+- The judge is a different model family (Qwen) from the answering models (GLM), to limit
   self-preference, and it is never told which version wrote the answer.
 - Verdicts are stored by question + answer text, so identical answers get identical verdicts
   and an interrupted run continues where it stopped.
@@ -56,11 +56,12 @@ def main():
     expected = load_expected()
     kb = "\n".join(f"- {e['text']}" for e in load_entries())
     store = json.loads(STORE.read_text(encoding="utf-8")) if STORE.exists() else {}
-    for path in sorted(RESULTS.glob("*.run*.json")):
+    for path in sorted(RESULTS.rglob("*.run*.json")):
         for row in json.loads(path.read_text(encoding="utf-8")):
             key = answer_key(row["question"], row["answer"])
             if key not in store:
-                store[key] = llm.with_retry(judge, row["question"], expected[row["n"]], row["answer"], kb)
+                wanted = row.get("expected") or expected[row["n"]]  # older result files have no "expected"
+                store[key] = llm.with_retry(judge, row["question"], wanted, row["answer"], kb)
                 STORE.write_text(json.dumps(store, indent=2, ensure_ascii=False), encoding="utf-8")
         print("judged", path.name, flush=True)
 

@@ -162,12 +162,12 @@ def test_cost_formula(monkeypatch):
     assert llm.cost_inr("big", 1000, 100, cached_tokens=1000) == pytest.approx((1000 * 1 + 100 * 4) / 1e6 * 100)
 
 
-@pytest.mark.parametrize("name", ["models.json", "models.groq.json"])
+@pytest.mark.parametrize("name", ["models.json", "models.groq.json", "experiments/glm51-for-hard.json", "experiments/flash-think.json"])
 def test_every_model_config_is_complete(name):
     models = json.loads((llm.ROOT / "config" / name).read_text(encoding="utf-8"))
-    for role in ("big", "small", "judge", "writer"):
+    for role in ("baseline", "big", "small", "judge", "writer"):
         assert models[role]["provider"] in models["providers"] and models[role]["id"]
-    for role in ("decider", "big", "small", "judge", "writer"):
+    for role in ("decider", "baseline", "big", "small", "judge", "writer"):
         price = models[role]["usd_per_million"]
         assert 0 <= price["cached_input"] <= price["input"] and price["output"] >= 0
 
@@ -210,3 +210,74 @@ def test_prompt_keeps_the_starter_rules_and_puts_the_kb_last():
     for line in baseline.SYSTEM_PROMPT.split("KNOWLEDGE BASE:")[0].strip().splitlines():
         assert line in prompt
     assert prompt.rstrip().endswith("{kb}")
+
+
+def test_report_prices_each_answer_by_the_model_that_wrote_it():
+    from eval import report
+    row = {"tier": "big", "model": "glm-5.3-flash", "input_tokens": 1000, "output_tokens": 100, "cached_tokens": 0, "decider_tokens": 0}
+    flash = report.PRICES["glm-5.3-flash"]
+    assert report.row_cost(row, False) == pytest.approx((1000 * flash["input"] + 100 * flash["output"]) / 1e6 * llm.MODELS["usd_inr"])
+    assert report.row_cost(dict(row, tier=None), False) == 0
+
+
+class FakeResponse:
+    def __init__(self, status, body=None):
+        self.status_code, self.body, self.headers = status, body, {}
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise llm.requests.HTTPError(str(self.status_code))
+
+    def json(self):
+        if self.body is None:
+            raise ValueError("not JSON")
+        return self.body
+
+
+@pytest.mark.parametrize("bad", [FakeResponse(520), FakeResponse(503), FakeResponse(200, None)])
+def test_a_provider_hiccup_is_retried_and_not_timed(monkeypatch, bad):
+    good = FakeResponse(200, {"usage": {"prompt_tokens": 10, "completion_tokens": 2},
+                              "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]})
+    replies = [bad, good]
+    monkeypatch.setenv(llm.MODELS["providers"][llm.MODELS["big"]["provider"]]["key_env"], "test")
+    monkeypatch.setattr(llm.requests, "post", lambda *a, **k: replies.pop(0))
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    assert llm.with_retry(llm.chat, "system", "user")[0] == "ok" and replies == []
+
+
+@pytest.mark.parametrize("word, known, typo", [("leek", "leak", True), ("refnd", "refund", True), ("shipp", "ship", True),
+                                               ("charg", "chang", False), ("back", "bank", False), ("band", "bank", False),
+                                               ("thand", "than", False), ("stop", "stor", False), ("leak", "leak", False)])
+def test_only_common_slips_count_as_typos(word, known, typo):
+    from buddy.retrieval import is_typo
+    assert is_typo(word, known) is typo
+
+
+@pytest.mark.parametrize("question, needed", [("the bottle was leeking", "kb-019"),
+                                              ("caffeine in cold brew compared to a normal cup", "kb-011")])
+def test_search_survives_a_typo_and_a_synonym(question, needed):
+    """Both were misses on the dev half of the blind set."""
+    entries, confident = brew_buddy.RETRIEVER.search(question)
+    assert confident and needed in [e["id"] for e in entries]
+
+
+def test_hinglish_words_are_not_corrected_into_english_ones():
+    assert brew_buddy.RETRIEVER.known("hota") == "hota"
+
+
+def test_a_timeout_is_retried_and_counted(monkeypatch):
+    good = FakeResponse(200, {"usage": {"prompt_tokens": 10, "completion_tokens": 2},
+                              "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]})
+    calls = []
+
+    def post(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise llm.requests.Timeout("slow")
+        return good
+
+    monkeypatch.setenv(llm.MODELS["providers"][llm.MODELS["big"]["provider"]]["key_env"], "test")
+    monkeypatch.setattr(llm.requests, "post", post)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    before = llm.provider_errors
+    assert llm.with_retry(llm.chat, "system", "user")[0] == "ok" and llm.provider_errors == before + 1

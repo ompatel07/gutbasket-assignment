@@ -76,7 +76,7 @@ def handle_ask(body, ip):
         out = {"mine": with_cost(mine, mine["tier"])}
         if compare:
             try:
-                out["baseline"] = with_cost(baseline.answer(guard.redact(question)), "big")
+                out["baseline"] = with_cost(baseline.answer(guard.redact(question)), "baseline")
             except Exception:  # the comparison is optional: never lose the real answer over it
                 out["baseline"] = None
         return 200, out

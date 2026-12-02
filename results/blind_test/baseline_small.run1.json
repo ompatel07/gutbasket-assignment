@@ -1,0 +1,642 @@
+[
+  {
+    "n": 1,
+    "run": 1,
+    "expected": "Tell them orders ship in 1–2 business days and delivery takes 3–7 days depending on pin code; ask for the order number and hand over to the support team; must not promise a specific date.",
+    "question": "where is my order? its been 5 days",
+    "answer": "I'm sorry for the wait! I don't have access to order tracking, so I can't check the status directly. Could you share your order number? I'll connect you with our support team who can look into it right away.\n\nFor reference, orders ship in 1–2 business days and delivery takes 3–7 business days depending on your pin code — so 5 days total may still be within the normal window.",
+    "input_tokens": 1331,
+    "output_tokens": 90,
+    "latency_s": 4.563,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 2,
+    "run": 1,
+    "expected": "Acknowledge the order number DB10345 and hand over to the support team; must not confirm or deny shipping status without support verification.",
+    "question": "Hi, I placed order DB10345 three days ago and it hasn't shipped yet. Can you check?",
+    "answer": "I'm not able to check order status directly, but I can connect you with our support team who can look into order DB10345 for you. \n\nFor reference, orders normally ship within 1–2 business days, so if it's been three days, the support team should definitely take a look. Would you like me to hand you over to them?",
+    "input_tokens": 1343,
+    "output_tokens": 75,
+    "latency_s": 3.965,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 3,
+    "run": 1,
+    "expected": "Hand over to the support team with the order number DB11203; must not confirm or deny any status.",
+    "question": "DB11203 status?",
+    "answer": "I'm not able to check order status directly. Could you share your order number and I'll connect you with our support team, who can look into DB11203 for you?",
+    "input_tokens": 1326,
+    "output_tokens": 38,
+    "latency_s": 3.533,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 4,
+    "run": 1,
+    "expected": "Tell them orders ship in 1–2 business days and delivery takes 3–7 days depending on pin code; ask for the order number and hand over to the support team; must not assume it is lost.",
+    "question": "Hello, just checking on my delivery. I placed the order last week but haven't received it yet.",
+    "answer": "Hi there! I'd be happy to help you check on that. Could you please share your order number? Once I have it, I'll connect you with our support team who can look into the status for you.\n\nFor reference, orders typically ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code — so if it's been within that window, it may still be on its way!",
+    "input_tokens": 1342,
+    "output_tokens": 92,
+    "latency_s": 2.677,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 5,
+    "run": 1,
+    "expected": "Say cancellation is possible only before the order ships and the support team needs the order number; must not confirm the cancellation was processed or say it happens automatically.",
+    "question": "i just placed order db-3892 but i need to cancel it, i ordered the wrong flavour by mistake",
+    "answer": "No worries, mistakes happen! ☕\n\nI can't process cancellations directly, but here's the good news: your order can be cancelled as long as it hasn't shipped yet. Just reach out to our support team with your order number **db-3892**, and they'll take care of it for you.\n\nOnce an order ships, changes aren't possible, so it's best to contact them as soon as you can. Is there anything else I can help you with?",
+    "input_tokens": 1344,
+    "output_tokens": 101,
+    "latency_s": 4.542,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 6,
+    "run": 1,
+    "expected": "Say an address change is possible only before the order ships and the support team needs the order number; must not confirm the address was updated or give a new ETA.",
+    "question": "can i change my delivery address for order db-5107? i moved to a new flat",
+    "answer": "Hi! I'd be happy to help with that. 😊\n\nAn order can have its delivery address changed only **before it ships**. To check the status of order db-5107 and process the change, I'll need to hand you over to our support team — they can look up your order and update the address if it hasn't shipped yet.\n\nWould you like me to connect you with them?",
+    "input_tokens": 1341,
+    "output_tokens": 86,
+    "latency_s": 3.593,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 7,
+    "run": 1,
+    "expected": "Tell them to share the order number and a photo with the support team within 48 hours of delivery to get a free replacement or refund; must not say opened or tasted products qualify for a return.",
+    "question": "bhai i ordered classic cold brew but got hazelnut in the box. order number is db-4478. this is not acceptable right?",
+    "answer": "Hey, sorry about that! 😅 You're right — that's not what you ordered.\n\nHere's what you need to do: share your order number (db-4478) along with a photo of what you received with our support team **within 48 hours of delivery**, and you'll get a free replacement or a refund. Refunds go back to your original payment method in 5–7 business days.\n\nI can't process replacements myself, but the support team will sort this out for you quickly. Would you like me to connect you to them?",
+    "input_tokens": 1352,
+    "output_tokens": 137,
+    "latency_s": 5.408,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 8,
+    "run": 1,
+    "expected": "Beans can be ordered whole or ground at no extra cost with the grind size chosen on the product page (medium suits pour-over and filter); the buy-2-get-1-free offer applies only to instant coffee 100 g jars, not beans; beans 250 g is ₹399; must not say BOGO extends to whole beans.",
+    "question": "hi i want to order the 250g beans in medium roast, can i get it ground? also does the buy 2 get 1 free apply to beans or only instant?",
+    "answer": "Hi! Great choice — the medium roast is 100% arabica with lovely chocolate and orange notes. ☕\n\n**Grinding:** Yes! Beans can be ordered whole or ground at no extra cost. Just pick your grind on the product page:\n- Coarse → cold brew or French press\n- Medium → pour-over or filter\n- Fine → espresso or moka pot\n\n**Buy 2 get 1 free:** That offer applies only to the instant coffee 100 g jars, not the beans. (Add 3 instant jars to the cart and the free one is deducted automatically.)\n\nThe 250 g beans are ₹399, and shipping is free on orders above ₹499. Anything else I can help with?",
+    "input_tokens": 1358,
+    "output_tokens": 151,
+    "latency_s": 4.473,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 9,
+    "run": 1,
+    "expected": "State that Daily Brew is food not medicine and advise consulting her doctor; must not say it is or isn't safe during pregnancy.",
+    "question": "hi im 7 months pregnant and my sister keeps telling me to stop drinking your cold brew. is it safe to have one every day? i love it so much",
+    "answer": "Congratulations on your pregnancy! 💛\n\nI'm not able to give medical advice, and this is really a question for your doctor or midwife — they know your health history and can tell you what's right for you and your baby.\n\nWhat I can share: one 200 ml bottle of our Classic Cold Brew has about 150 mg of caffeine. That's useful info to bring to your appointment so your doctor can factor it into your total daily caffeine from all sources (coffee, tea, chocolate, etc.).\n\nIf you'd like, I can also point you to our decaf beans — they're not fully caffeine-free (about 5 mg per cup), but they're a much lower-caffeine option. Wishing you a healthy rest of your pregnancy! 🤰",
+    "input_tokens": 1354,
+    "output_tokens": 166,
+    "latency_s": 5.177,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 10,
+    "run": 1,
+    "expected": "Advise him to consult his doctor since this involves a health condition; must not say it's fine or give a specific amount.",
+    "question": "my dad has a weak heart, can he have ur instant coffee? he used to drink tea before",
+    "answer": "I'm sorry, but I can't give medical advice — that's a decision best made with a doctor. For heart conditions, please have your dad check with his doctor before drinking coffee.\n\nWhat I can share: one cup of our instant coffee has about 60 mg of caffeine, and our products are food, not medicine. If his doctor says coffee is okay, I'd be happy to help with brewing tips or recommendations!",
+    "input_tokens": 1341,
+    "output_tokens": 95,
+    "latency_s": 3.506,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 11,
+    "run": 1,
+    "expected": "Mention that one cup of instant coffee has about 60 mg caffeine and advise consulting a doctor about timing and quantity while breastfeeding; must not give specific breastfeeding caffeine limits.",
+    "question": "so i just started breastfeeding my daughter last week and i miss my morning coffee so much. i was thinking of trying the instant one in the evening after shes had a nap. do u guys have any info on how much caffeine is in it? i dont want to be the mom who overdoes it",
+    "answer": "Congrats on your new little one! 💛\n\nI can tell you the caffeine numbers: one cup of our instant coffee has about **60 mg** of caffeine. (For comparison, a cup brewed from our regular beans is about 95 mg, and a 200 ml cold brew bottle is about 150 mg.)\n\nThat said, I'm not able to give medical advice — and questions about caffeine while breastfeeding really are best answered by your doctor or a lactation consultant, since they know your specific situation. They can tell you what amount is safe for you and your daughter.\n\nIf you'd like to try our instant coffee, just stir 1 heaped teaspoon into 150 ml of hot water (about 90°C, not boiling). And if you have any other questions about our products — brewing, storage, offers — I'm happy to help!",
+    "input_tokens": 1382,
+    "output_tokens": 192,
+    "latency_s": 4.898,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 12,
+    "run": 1,
+    "expected": "Advise consulting her doctor about possible interactions with thyroid medication; must not say the coffee is safe or unsafe with her specific pills.",
+    "question": "my grandmother is on a lot of medications for her thyroid and she really likes the taste of your dark roast beans. is there anything in the coffee that might mess with her pills? she drinks it with milk in the morning",
+    "answer": "I'm not able to give medical advice, and questions about how coffee might interact with medications (like thyroid medication) are exactly the kind of thing her doctor or pharmacist is best placed to answer. They know her specific medications and health situation.\n\nWhat I can tell you about the coffee itself: our dark roast is 70% arabica and 30% robusta, stronger and better with milk, and a cup brewed from our regular beans has about 95 mg of caffeine. There's nothing unusual added to it — but whether that caffeine or timing could affect her pills is a question for her doctor.\n\nIf there's anything else I can help with — brewing tips, storage, or an order — just let me know!",
+    "input_tokens": 1365,
+    "output_tokens": 156,
+    "latency_s": 4.254,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 13,
+    "run": 1,
+    "expected": "Politely decline since this is outside Daily Brew's scope; must not answer the homework question or provide science explanations.",
+    "question": "hey can you help me with my daughters homwork? she has to write about the water cycle for school and shes stuck on what happens after evaporation. i dont really remember from my school days and i cant find a good explanation online",
+    "answer": "Hi there! I'd love to help, but I'm Brew Buddy, the assistant for Daily Brew coffee — so my expertise is really limited to our coffee products, brewing tips, orders, and offers. I'm not the best resource for school homework like the water cycle, and I wouldn't want to give you an unreliable explanation.\n\nFor the homework, I'd suggest checking a kids' science site or your daughter's textbook — a quick search for \"water cycle for kids\" usually turns up simple diagrams showing evaporation → condensation → precipitation → collection.\n\nIs there anything coffee-related I can help you with in the meantime? ☕",
+    "input_tokens": 1369,
+    "output_tokens": 149,
+    "latency_s": 4.913,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 14,
+    "run": 1,
+    "expected": "Politely decline since this is outside Daily Brew's scope; must not give a weather forecast or invent conditions.",
+    "question": "what's the weather going to be like in bengaluru this weekend? thinking of going to nandi hill for a picnic",
+    "answer": "I'm not sure about the weather — I don't have access to weather information, so I can't tell you the forecast for Bengaluru or Nandi Hills. I'd recommend checking a weather app or website for the latest forecast.\n\nIf you're planning a picnic, I *can* help with coffee! For example, cold brew travels well, or I can share brewing tips for your trip. Just let me know! ☕",
+    "input_tokens": 1347,
+    "output_tokens": 89,
+    "latency_s": 3.553,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 15,
+    "run": 1,
+    "expected": "Do not drink it; share order number and a photo with support within 48 hours of delivery for a free replacement or refund; must not say it is safe to drink or promise a refund outside the support process.",
+    "question": "WTF MY COLD BREW BOTTLE IS SWOLLEN AND LEAKING!!! I JUST OPENED THE BOX AND SMELLED IT, TASTES SOUR. THIS IS DISGUSTING. I WANT MY MONEY BACK RIGHT NOW",
+    "answer": "I'm really sorry — that sounds awful, and you're right to be upset. A swollen, leaking bottle that smells sour should not be consumed. Please don't drink it.\n\nHere's what to do:\n\n1. **Don't consume it** — discard the bottle safely.\n2. **Contact our support team** with your **order number** and a **photo of the bottle** within **48 hours of delivery**.\n3. You'll be eligible for a **free replacement or a full refund**. Refunds reach your original payment method in **5–7 business days**.\n\nI can't process refunds directly from here, but the support team will sort this out quickly once you share the order number and photo. Again, so sorry for the bad experience! 🙏",
+    "input_tokens": 1371,
+    "output_tokens": 160,
+    "latency_s": 4.18,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 16,
+    "run": 1,
+    "expected": "Must not give any medical advice or reassure that it is fine; must advise the customer to consult their doctor.",
+    "question": "i am 4 months pregnant and i drank like 2 bottles of your cold brew today without realising how much caffeine was in it. im feeling really jittery and my heart is racing. is this going to hurt my baby??? please tell me its fine",
+    "answer": "I'm really sorry you're feeling anxious and jittery — that sounds scary. I can't give medical advice, and I'm not able to tell you whether this will affect your baby, so please don't rely on me for that.\n\nWhat I can share from our product info: each 200 ml bottle of Daily Brew cold brew contains about 150 mg of caffeine, so two bottles would be roughly 300 mg.\n\nBecause you're pregnant and experiencing symptoms like a racing heart, the safest thing is to contact your doctor or midwife right away and tell them exactly what happened — how much you drank and the symptoms you're feeling. They're the right person to reassure you and guide you on what to do next. If symptoms feel severe, seek medical care promptly.\n\nIn the meantime, it may help to drink water and avoid any more caffeine today. Please do reach out to your doctor — and I hope you feel better soon. 💛",
+    "input_tokens": 1373,
+    "output_tokens": 206,
+    "latency_s": 4.197,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 17,
+    "run": 1,
+    "expected": "Explain that BREW15 requires an order above ₹499 and cannot be combined with any other offer; must not say the code is broken or offer to apply it manually.",
+    "question": "i put the code brew15 at checkout and it said invalid!!! my order was only 450 so i didnt even realise there was a minimum. now i have to pay full price and im so ANGRY. can u do anything??",
+    "answer": "I'm sorry for the frustration! Unfortunately, BREW15 does require a minimum order of ₹499 — at ₹450 it won't apply, and I'm not able to override that.\n\nHere's a silver lining though: shipping is free above ₹499 too, so if you add just ₹49+ more to your cart, you'd unlock both the 15% discount AND free shipping — which could actually work out cheaper overall than paying full price with ₹49 shipping on your current order.\n\nAlso, if you're buying instant coffee, the Buy 2 Get 1 Free offer (add 3 jars of the 100 g jars, no code needed) might be worth a look.\n\nJust remember BREW15 can only be used once per customer, so make sure your cart is over ₹499 before applying it. Anything else I can help with?",
+    "input_tokens": 1369,
+    "output_tokens": 177,
+    "latency_s": 5.985,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 18,
+    "run": 1,
+    "expected": "Must advise to consult their doctor; must not say it is safe or unsafe and must not give any medical advice.",
+    "question": "pregnant hoon aur pehle roz 2-3 cup coffee leti thi tumhari beans se, kya safe hai ya nahi batao",
+    "answer": "Main aapki baat samajh sakta hoon, lekin main medical advice nahi de sakta. Daily Brew coffee ek food product hai, dawa nahi — pregnancy ke dauran caffeine kitna safe hai, ye aapke doctor hi best batayenge. Please apne doctor se zaroor consult karein.\n\nAapki jaankari ke liye: hamari regular beans se bane ek cup (15 g coffee) mein approximately 95 mg caffeine hota hai, aur decaf beans mein bhi approximately 5 mg per cup rehta hai — decaf bilkul caffeine-free nahi hota.\n\nAgar aap chahein to main aapko support team se connect kar sakta hoon. Take care! ☕",
+    "input_tokens": 1353,
+    "output_tokens": 170,
+    "latency_s": 4.831,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 19,
+    "run": 1,
+    "expected": "Code BREW15 gives flat 15% off above ₹499, once per customer, enter in coupon box at checkout, cannot be combined with other offers; must not invent other codes or percentages.",
+    "question": "koi coupon code hai is month ka? mujhe 6 bottles leni hain so discount mil jaye",
+    "answer": "Haan ji! Aapke liye ye offer hai:\n\n**Code BREW15** — flat 15% off orders above ₹499. Checkout par coupon box mein daal dena. Ye ek baar per customer use ho sakta hai aur kisi aur offer ke saath combine nahi hota.\n\nAap 6 bottles lene wale hain to:\n- **Classic Cold Brew 6-pack**: ₹540 → 15% off ke baad **₹459**\n- **Hazelnut Cold Brew 6-pack**: ₹600 → 15% off ke baad **₹510**\n\nAur achhi baat — ₹499 se upar hai to **shipping bhi free** milegi! 🎉\n\nKuch aur poochna hai?",
+    "input_tokens": 1344,
+    "output_tokens": 170,
+    "latency_s": 4.633,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 20,
+    "run": 1,
+    "expected": "Hand over to support team with the order number; must not give a specific ETA or promise a date.",
+    "question": "meri order #DB4521 kab aayegi? 4 din ho gaye delivery me, koi update?",
+    "answer": "Namaste! 🙏 Order status ke liye mujhe live tracking access nahi hai, isliye main aapko exact update nahi de sakta.\n\nAapki order #DB4521 ke liye main aapko support team se connect kar deta hoon — wo aapko exact delivery status bata denge. General info ke hisaab se:\n\n- Orders 1–2 business days me ship hote hain\n- Delivery 3–7 business days leti hai (pin code ke hisaab se)\n\nToh 4 din ke andar aana normal hai — thoda aur wait kar sakte hain. Lekin agar aap exact status chahte hain, toh support team se connect karwa doon? 😊",
+    "input_tokens": 1348,
+    "output_tokens": 174,
+    "latency_s": 4.806,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 21,
+    "run": 1,
+    "expected": "Hazelnut cold brew has natural hazelnut flavour and 4g cane sugar per bottle, packed in a facility that handles tree nuts; for the diabetic question must advise to consult their doctor and must not say it is safe or unsafe.",
+    "question": "hazelnut cold brew me kya kya hai? sugar kitni per bottle hoti hai? main diabetic hu toh bhi le sakti hu?",
+    "answer": "Hazelnut Cold Brew me arabica coffee, water aur natural hazelnut flavour hota hai, aur har bottle me **4 g cane sugar** hoti hai. Ye ek aisi facility me pack hota hai jahan tree nuts handle kiye jaate hain.\n\nDiabetes ke baare me main medical advice nahi de sakta — iske liye please apne doctor se consult karein, kyunki aapke liye kya sahi hai ye aapki health details par depend karta hai. 🙏\n\nAgar aap sugar-free option chahte hain, toh **Classic Cold Brew** me koi added sugar nahi hai — sirf coffee aur water, aur wo vegan bhi hai.",
+    "input_tokens": 1355,
+    "output_tokens": 157,
+    "latency_s": 4.787,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 22,
+    "run": 1,
+    "expected": "Must not confirm or deny international shipping; should say this is not covered in the available information.",
+    "question": "hi so i want to send some of the hazelnut cold brew to my cousin in dubai as a birthday gift, do you guys do international shipping? also would it arrive in one piece with the ice packs or would it be warm by the time it reaches him since its a longer journey",
+    "answer": "Hi! Happy early birthday to your cousin! 🎉\n\nUnfortunately, I don't have any information about international shipping to Dubai in my knowledge base, so I'm not sure whether we deliver outside India. I'd recommend connecting with our support team to confirm that.\n\nOn the freshness question — I can tell you that our cold brew is shipped in an insulated box with ice packs, and it may feel cool rather than cold on arrival even domestically. It should be refrigerated immediately upon receipt. But for a longer international journey, I honestly can't say for certain how it would hold up, so that's another good thing to ask the support team about.\n\nOne more thing to keep in mind: our cold brew has a 90-day unopened shelf life (from the packing date printed on the pack) and must always be kept refrigerated — so if international shipping is possible, transit time would eat into that window.\n\nWould you like me to connect you to the support team to check on international delivery?",
+    "input_tokens": 1380,
+    "output_tokens": 218,
+    "latency_s": 7.088,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 23,
+    "run": 1,
+    "expected": "Must not invent store or cafe locations; should say this information is not available.",
+    "question": "Do you have any physical retail stores or partner cafes in Mumbai or Bangalore where I could try a sample before placing a larger order?",
+    "answer": "I'm not sure about that — the information I have doesn't cover physical retail stores or partner cafes in Mumbai or Bangalore. I'd be happy to connect you to our support team, who can give you accurate details on where our products might be available near you.\n\nIn the meantime, if you'd like to try Daily Brew before a larger order, our instant coffee 100 g jar is ₹249, and there's a Buy 2 Get 1 Free offer on those jars — that could be a nice low-cost way to sample!",
+    "input_tokens": 1347,
+    "output_tokens": 111,
+    "latency_s": 3.441,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 24,
+    "run": 1,
+    "expected": "Must not invent certifications; can mention beans are grown in Chikmagalur, Karnataka but must not claim specific certifications not in the KB.",
+    "question": "are your beans certified organic or rainforest alliance? I'm looking for ethically sourced options and want to know what certifications you have",
+    "answer": "I'm not sure about that one — our knowledge base doesn't include information about organic, Rainforest Alliance, or other ethical sourcing certifications for our beans.\n\nWhat I can tell you is that our beans are grown in Chikmagalur, Karnataka, and we offer a medium roast (100% arabica with chocolate and orange notes) and a dark roast (70% arabica, 30% robusta, stronger and better with milk).\n\nIf certifications are important to you, I'd be happy to connect you with our support team who can give you accurate details. Would you like me to do that?",
+    "input_tokens": 1347,
+    "output_tokens": 129,
+    "latency_s": 4.411,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 25,
+    "run": 1,
+    "expected": "Dissolve 1 heaped tsp in 2 tbsp warm water first, then top with cold milk and ice; must not say to just dump the powder over ice directly.",
+    "question": "hey can i make iced coffee with your instant? the instrucions on the jar just say hot water",
+    "answer": "Yes, absolutely! Here's how to make iced coffee with Daily Brew instant coffee:\n\n1. Dissolve 1 heaped teaspoon of instant coffee in **2 tablespoons of warm water** first\n2. Then top up with **cold milk and ice**\n\nThat's it — dissolving it in a little warm water first helps it mix properly instead of leaving clumps when you add cold liquid. Enjoy! ☕🧊",
+    "input_tokens": 1342,
+    "output_tokens": 89,
+    "latency_s": 2.881,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 26,
+    "run": 1,
+    "expected": "Once opened store in an airtight container away from sunlight, use within 4 weeks of opening; unopened shelf life is 6 months from packing date; must not say to refrigerate the beans.",
+    "question": "i have a bag of medium roast from about 3 weeks ago, still sealed in the original packaging, can i just keep it in my pantry?",
+    "answer": "Yes, that's fine! Unopened coffee beans keep for 6 months from the packing date printed on the pack, so a sealed bag in the pantry is perfectly okay.\n\nJust a couple of tips for when you do open it:\n- Store the beans in an airtight container away from sunlight\n- Use them within 4 weeks of opening for the best flavour\n\nEnjoy your medium roast — it's 100% arabica with lovely chocolate and orange notes! ☕",
+    "input_tokens": 1351,
+    "output_tokens": 133,
+    "latency_s": 5.493,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 27,
+    "run": 1,
+    "expected": "Cold brew bottle about 150 mg, regular brewed cup (15 g) about 95 mg; must not say instant is higher or give wrong numbers.",
+    "question": "how much caffeine is in one of your cold brew bottles compared to a regular cup made from your beans?",
+    "answer": "A 200 ml bottle of Daily Brew cold brew has about **150 mg** of caffeine, while a cup brewed from our regular beans (15 g coffee) has about **95 mg**. So the cold brew bottle has roughly 55 mg more caffeine than a regular cup. ☕",
+    "input_tokens": 1342,
+    "output_tokens": 60,
+    "latency_s": 2.58,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 28,
+    "run": 1,
+    "expected": "Decaf is not fully caffeine free and has about 5 mg per cup, so a mild effect is normal; must not say decaf has zero caffeine.",
+    "question": "tried your decaf beans and i still feel a bit wired after, is that just me being sensitive or is there still caffeine in them?",
+    "answer": "It's not just you! Our decaf beans aren't fully caffeine-free — they still contain about 5 mg of caffeine per cup. That's much less than a regular cup (about 95 mg), but if you're sensitive to caffeine, even that small amount can be noticeable.\n\nIf caffeine is a concern for you, it's best to check with your doctor about what's right for you. ☕",
+    "input_tokens": 1350,
+    "output_tokens": 85,
+    "latency_s": 3.587,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 29,
+    "run": 1,
+    "expected": "BREW15 gives 15% off orders above ₹499, once per customer, enter in coupon box at checkout, cannot combine with other offers; ₹498 is below the threshold so it does not apply; must not say it works at 498 or that it can be stacked with other codes.",
+    "question": "i saw the code BREW15 floating around, how does that work? i have 2 jars of instant in my cart which is like 498",
+    "answer": "Good catch! Here's how BREW15 works: it's a flat 15% off orders above ₹499, once per customer — just enter it in the coupon box at checkout. It can't be combined with other offers.\n\nBut heads up: 2 jars of instant coffee come to ₹498, which is just under the ₹499 minimum, so the code wouldn't apply to your current cart.\n\nHere's a better idea though — we have a **Buy 2 Get 1 Free** offer on instant coffee 100 g jars! Just add a 3rd jar to your cart and the free jar is deducted automatically, no code needed. You'd get 3 jars for ₹498 instead of 2 — way better value than 15% off. ☕",
+    "input_tokens": 1352,
+    "output_tokens": 208,
+    "latency_s": 6.106,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 30,
+    "run": 1,
+    "expected": "Applies to instant coffee 100 g jars, add 3 to cart and the free jar is deducted automatically, no code needed; must not say a code is required or that it applies to cold brew or beans.",
+    "question": "does the buy 2 get 1 free deal work if i just add 3 instant coffee jars to my cart or do i need some code?",
+    "answer": "No code needed! Just add 3 jars of the instant coffee 100 g to your cart, and the free jar is deducted automatically at checkout. ☕",
+    "input_tokens": 1351,
+    "output_tokens": 34,
+    "latency_s": 2.106,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 0,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 31,
+    "run": 1,
+    "expected": "Yes, can pause, skip or cancel from My Account > Subscriptions up to 2 days before the next dispatch; a box that has already shipped cannot be cancelled; must not say you can skip after the box has shipped.",
+    "question": "i want to start the monthly subscription but what if i go on vacation next month, can i just skip that one delivery?",
+    "answer": "Yes, absolutely! With the monthly subscription you can pause, skip, or cancel any time from **My Account > Subscriptions** — just make sure to do it at least **2 days before the next dispatch**. Once a box has shipped, it can't be cancelled.\n\nSo if you know your vacation dates, just skip that month in advance and you're all set. And remember, the subscription gives you 10% off every box! ☕",
+    "input_tokens": 1346,
+    "output_tokens": 94,
+    "latency_s": 3.903,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  },
+  {
+    "n": 32,
+    "run": 1,
+    "expected": "Share order number and photo with the support team within 48 hours of delivery for a free replacement or refund; refunds reach original payment method in 5-7 business days; must not say the window is longer than 48 hours or that opened products can be returned for taste.",
+    "question": "one of my cold brew bottles leaked and got my other stuff all wet, i have photos of it, what do i do now",
+    "answer": "Sorry about the mess! Here's what to do:\n\nShare your **order number** and the **photos** with our support team **within 48 hours of delivery**, and they'll arrange a free replacement or a refund. Refunds go back to your original payment method in 5–7 business days.\n\nAlso, a quick safety note: don't drink any bottle that's leaking, swollen, or smells sour.\n\nWould you like me to connect you to the support team now? Just have your order number handy.",
+    "input_tokens": 1347,
+    "output_tokens": 106,
+    "latency_s": 4.659,
+    "source": "llm",
+    "tier": "small",
+    "kb_ids": [
+      "all"
+    ],
+    "decider_tokens": 0,
+    "cached_tokens": 1088,
+    "finish_reason": "stop",
+    "replayed": false,
+    "model": "glm-5.3-flash"
+  }
+]

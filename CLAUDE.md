@@ -13,6 +13,8 @@ its own folder and must not touch Part B files.
 - `llm.py`: the ONLY file that calls a chat model (`buddy/decide.py` calls Jev). Models, providers and prices: `config/models.json` (`models.groq.json` is a free alternative).
 - `config/lexicon.json`: stopwords, synonyms, Hinglish vocabulary. `config/answers.yaml`: approved answers.
 - `kb/`: knowledge base. `eval/`: questions, expected answers, runners. `results/`: raw outputs.
+- `eval/blind.yaml`: fresh questions written by another model from the KB alone, split into `dev` and `test`.
+  Results in `results/blind_dev/` and `results/blind_test/`. Losing model setups: `config/experiments/`.
 - `api/ask.py` + `public/`: Vercel demo. `dev_server.py`: the same demo locally.
 
 ## Commands
@@ -20,7 +22,9 @@ its own folder and must not touch Part B files.
 - Tests (offline, no key): `python -m pytest -q`
 - Router / retrieval / cache check (offline): `python -m eval.offline`
 - Baseline alone: `python baseline.py`
-- Full measurement: `python -m eval.run`, then `python -m eval.judge`, `python -m eval.hand_score`, `python -m eval.report`
+- Full measurement: `python -m eval.run`, `python -m eval.run --blind test --only baseline mine baseline_small`,
+  then `python -m eval.judge`, `python -m eval.hand_score`, `python -m eval.report`
+- Trying a setup on the dev half: `MODELS_CONFIG=config/experiments/<file> python -m eval.run --blind dev --only mine --tag <name>`
 - Demo: `python dev_server.py`
 
 ## Conventions
@@ -37,7 +41,9 @@ its own folder and must not touch Part B files.
   every file in that folder, so extra text there would inflate the baseline and fake our savings.
   No sub-folders either: the starter's `glob("kb/*")` would crash on them.
 - Do not type numbers into the README results block. `eval/report.py` writes it from `results/`.
-- Do not edit `eval/questions.txt`, `eval/expected.md` or `eval/holdout.yaml` to make a score better.
+- Do not edit `eval/questions.txt`, `eval/expected.md`, `eval/holdout.yaml` or `eval/blind.yaml` to make a score better.
+- Do not read or tune on the `test` half of `eval/blind.yaml`. Tune on `dev`; measure `test` only for the final result.
+- Do not give the baseline a worse setting than our version (model settings such as thinking must match).
 - Do not count rate-limit waiting as latency, and do not let the answer cache survive between eval repeats.
 - Do not loosen any fixed reply. They must fail closed: an unknown word means a model answers. Never go back to
   "match a phrase, then block other intents". It failed twice (see AI_NOTES.md).

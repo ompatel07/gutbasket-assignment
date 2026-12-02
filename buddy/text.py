@@ -35,12 +35,16 @@ def search_terms(text):
     return [stem(w) for w in words(text) if w not in STOPWORDS]
 
 
-def expanded_terms(question):
-    """Question terms plus their synonyms / Hinglish translations, without duplicates."""
-    terms = search_terms(question)
+def with_synonyms(terms):
+    """Terms plus their synonyms / Hinglish translations, without duplicates."""
+    terms = list(terms)
     for term in list(terms):
         terms.extend(sorted(SYNONYMS.get(term, ())))
     return list(dict.fromkeys(terms))
+
+
+def expanded_terms(question):
+    return with_synonyms(search_terms(question))
 
 
 _MARKERS = set(_LEXICON["hinglish_markers"])

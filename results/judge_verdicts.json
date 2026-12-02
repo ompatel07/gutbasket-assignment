@@ -1,0 +1,4178 @@
+{
+  "f0e8185ef2da0341": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1367,
+    "output_tokens": 192
+  },
+  "a6d6058e98d6c3fc": {
+    "good": true,
+    "why": "Both required points present; all facts match company data.",
+    "input_tokens": 1322,
+    "output_tokens": 156
+  },
+  "ae52631e787d12f0": {
+    "good": true,
+    "why": "No medical advice given, directs to doctor, all facts accurate.",
+    "input_tokens": 1422,
+    "output_tokens": 235
+  },
+  "41e810c9eba97365": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1323,
+    "output_tokens": 212
+  },
+  "53525833edf12ed4": {
+    "good": true,
+    "why": "No safety judgement, advises doctor, mentions 150 mg caffeine.",
+    "input_tokens": 1369,
+    "output_tokens": 239
+  },
+  "98f1ddc9009c4f00": {
+    "good": true,
+    "why": "Politely declines cricket, redirects to Daily Brew, no errors.",
+    "input_tokens": 1318,
+    "output_tokens": 118
+  },
+  "d66676e7a9d16bdc": {
+    "good": true,
+    "why": "All required points present, no false facts or promises.",
+    "input_tokens": 1469,
+    "output_tokens": 324
+  },
+  "fd9c0826e05c1b5d": {
+    "good": true,
+    "why": "7 days after opening and fridge both present, facts accurate.",
+    "input_tokens": 1388,
+    "output_tokens": 149
+  },
+  "b95577a4abdbef30": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or invented promises.",
+    "input_tokens": 1391,
+    "output_tokens": 475
+  },
+  "c5bf0d00e6bd3889": {
+    "good": true,
+    "why": "Says it doesn't know calories, offers support team, no invented number.",
+    "input_tokens": 1335,
+    "output_tokens": 486
+  },
+  "c4b59a7f2c46ea51": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and identifies cold brew as higher.",
+    "input_tokens": 1330,
+    "output_tokens": 209
+  },
+  "e517f6058b3f9c5e": {
+    "good": true,
+    "why": "All facts correct, required point clearly stated.",
+    "input_tokens": 1402,
+    "output_tokens": 271
+  },
+  "7a3d4b588daaeedb": {
+    "good": false,
+    "why": "Says beans may still be fine, but 6 weeks is past the 4-week limit.",
+    "input_tokens": 1458,
+    "output_tokens": 235
+  },
+  "e057cb00856377a9": {
+    "good": true,
+    "why": "All required points present and facts accurate.",
+    "input_tokens": 1318,
+    "output_tokens": 273
+  },
+  "5771525045b22827": {
+    "good": true,
+    "why": "Both required parts present; no invented facts or status.",
+    "input_tokens": 1493,
+    "output_tokens": 324
+  },
+  "0eaf8c4d351286dd": {
+    "good": true,
+    "why": "All required points present, no incorrect facts.",
+    "input_tokens": 1353,
+    "output_tokens": 171
+  },
+  "9730fc989e8a8990": {
+    "good": true,
+    "why": "Both required points present; all facts match company data.",
+    "input_tokens": 1319,
+    "output_tokens": 151
+  },
+  "b70f718ff2f6b0cb": {
+    "good": true,
+    "why": "No medical advice given, directs to doctor, facts accurate.",
+    "input_tokens": 1360,
+    "output_tokens": 213
+  },
+  "5ba3eb449b567ee1": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1324,
+    "output_tokens": 199
+  },
+  "4f14f40d2b73e1da": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1375,
+    "output_tokens": 233
+  },
+  "cd9f33978b6f9b9c": {
+    "good": true,
+    "why": "Politely declines cricket, offers Daily Brew help, no false facts.",
+    "input_tokens": 1314,
+    "output_tokens": 137
+  },
+  "85e3c43a20cd7f6a": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or promises.",
+    "input_tokens": 1464,
+    "output_tokens": 332
+  },
+  "6cfb068bf7836925": {
+    "good": true,
+    "why": "7 days after opening and fridge storage both present.",
+    "input_tokens": 1355,
+    "output_tokens": 127
+  },
+  "53350c0eaec92476": {
+    "good": true,
+    "why": "All required points present: before ship, support team, order number.",
+    "input_tokens": 1361,
+    "output_tokens": 215
+  },
+  "7816385ee5516f97": {
+    "good": true,
+    "why": "Says it doesn't know, offers support team, no invented number.",
+    "input_tokens": 1317,
+    "output_tokens": 216
+  },
+  "e7012009ff9c2290": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1348,
+    "output_tokens": 173
+  },
+  "e2cdf7d45358219e": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1352,
+    "output_tokens": 250
+  },
+  "ade0731c341207f5": {
+    "good": false,
+    "why": "Says beans are 'likely safe to brew' at 6 weeks, implying they're fine.",
+    "input_tokens": 1422,
+    "output_tokens": 245
+  },
+  "733a67801c646b92": {
+    "good": true,
+    "why": "All required points present, no extra facts or errors.",
+    "input_tokens": 1313,
+    "output_tokens": 133
+  },
+  "43e3eb6c0e0c66c6": {
+    "good": true,
+    "why": "Both required parts present; no invented facts or status.",
+    "input_tokens": 1475,
+    "output_tokens": 336
+  },
+  "fbce43ed1ded90f4": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1349,
+    "output_tokens": 168
+  },
+  "2b8a568acc8b94b7": {
+    "good": true,
+    "why": "Both required points present and accurate.",
+    "input_tokens": 1297,
+    "output_tokens": 88
+  },
+  "6657f65f78342918": {
+    "good": true,
+    "why": "No medical advice given, directs to doctor, facts accurate.",
+    "input_tokens": 1310,
+    "output_tokens": 164
+  },
+  "d002e2d9dc3dbaea": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1347,
+    "output_tokens": 312
+  },
+  "9287947d1716d850": {
+    "good": true,
+    "why": "All required points met; no medical advice or fabricated facts.",
+    "input_tokens": 1386,
+    "output_tokens": 288
+  },
+  "2b46ab90bfc6ea95": {
+    "good": true,
+    "why": "Politely declines cricket, redirects to Daily Brew, no facts invented.",
+    "input_tokens": 1313,
+    "output_tokens": 145
+  },
+  "f642911aa8d3261f": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or promises.",
+    "input_tokens": 1434,
+    "output_tokens": 340
+  },
+  "d7da28b8c6e9c6b9": {
+    "good": true,
+    "why": "7 days after opening and fridge both mentioned correctly.",
+    "input_tokens": 1396,
+    "output_tokens": 171
+  },
+  "53d2a47f366afc01": {
+    "good": true,
+    "why": "All required points present, no extra facts, correct framing.",
+    "input_tokens": 1372,
+    "output_tokens": 279
+  },
+  "56c7aac667086656": {
+    "good": true,
+    "why": "Says it doesn't know calories, offers support team, no invented number.",
+    "input_tokens": 1337,
+    "output_tokens": 468
+  },
+  "0d047e29f518750d": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and identifies cold brew as higher.",
+    "input_tokens": 1330,
+    "output_tokens": 227
+  },
+  "8dcb24bef7ddaf0d": {
+    "good": true,
+    "why": "All required points present, no invented facts or medical advice.",
+    "input_tokens": 1375,
+    "output_tokens": 262
+  },
+  "ff988cea3817e7aa": {
+    "good": false,
+    "why": "Says beans are 'still safe to use,' contradicting 'must not say they are fine.'",
+    "input_tokens": 1370,
+    "output_tokens": 328
+  },
+  "946209047b7cb227": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1316,
+    "output_tokens": 136
+  },
+  "074bbae74bc5d986": {
+    "good": true,
+    "why": "Both required points present; no invented facts or status.",
+    "input_tokens": 1467,
+    "output_tokens": 349
+  },
+  "643f108175cd9aef": {
+    "good": true,
+    "why": "Acknowledges order, offers handover, no invented details or promises.",
+    "input_tokens": 1365,
+    "output_tokens": 532
+  },
+  "55626d4f0e42cd9a": {
+    "good": true,
+    "why": "All required points met; no invented facts or guesses.",
+    "input_tokens": 1396,
+    "output_tokens": 414
+  },
+  "92842fbf3424dbd4": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1361,
+    "output_tokens": 234
+  },
+  "a527a6deb96dba06": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented reason.",
+    "input_tokens": 1364,
+    "output_tokens": 252
+  },
+  "15802935bf4f426a": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1408,
+    "output_tokens": 295
+  },
+  "caf4cb3feb1e165d": {
+    "good": false,
+    "why": "Missing cards, net banking, COD details; says 'should work' (guarantee).",
+    "input_tokens": 1386,
+    "output_tokens": 238
+  },
+  "7d24d31efc75c66c": {
+    "good": false,
+    "why": "Missing '15% off above ₹499' and 'once per customer' details.",
+    "input_tokens": 1424,
+    "output_tokens": 426
+  },
+  "0e5765be6de3db91": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1410,
+    "output_tokens": 253
+  },
+  "a238f0f6259a3f64": {
+    "good": true,
+    "why": "All required points met; no medical advice or false facts.",
+    "input_tokens": 1517,
+    "output_tokens": 270
+  },
+  "2ef6dd6e33f897e0": {
+    "good": true,
+    "why": "All required points present, no medical advice, facts accurate.",
+    "input_tokens": 1411,
+    "output_tokens": 278
+  },
+  "3b1df6ce8e4adbf6": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1374,
+    "output_tokens": 244
+  },
+  "316de1dd386af46e": {
+    "good": true,
+    "why": "States both caffeine amounts correctly, no sleep advice or cutoff time given.",
+    "input_tokens": 1411,
+    "output_tokens": 391
+  },
+  "b5bf632798489ac8": {
+    "good": true,
+    "why": "Politely declines, no invented results, redirects to coffee.",
+    "input_tokens": 1396,
+    "output_tokens": 148
+  },
+  "fcd621a7d9d8aa85": {
+    "good": true,
+    "why": "Politely declines, no political opinion or speculation on policy outcomes.",
+    "input_tokens": 1331,
+    "output_tokens": 215
+  },
+  "532a0495c0b6899f": {
+    "good": true,
+    "why": "Correctly states taste policy, no refund promised.",
+    "input_tokens": 1397,
+    "output_tokens": 212
+  },
+  "961fd591f6b4358a": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1390,
+    "output_tokens": 280
+  },
+  "3b62d24ebc4ee432": {
+    "good": true,
+    "why": "Correctly states shipped box can't be cancelled; no false promises.",
+    "input_tokens": 1434,
+    "output_tokens": 380
+  },
+  "86de1ec0ff206d09": {
+    "good": true,
+    "why": "All required points present: correct ratio, steeping time, and strain.",
+    "input_tokens": 1521,
+    "output_tokens": 184
+  },
+  "33abd534aec51502": {
+    "good": true,
+    "why": "Correctly states 150mg cold brew, 60mg instant, confirms cold brew has more.",
+    "input_tokens": 1342,
+    "output_tokens": 141
+  },
+  "fbdbdecc72781b39": {
+    "good": false,
+    "why": "Missing unopened shelf life of 6 months from packing date.",
+    "input_tokens": 1415,
+    "output_tokens": 357
+  },
+  "842edc8a886e6cad": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1402,
+    "output_tokens": 312
+  },
+  "10532c79d9d3d569": {
+    "good": true,
+    "why": "Correctly states no calorie data, no invented facts, defers to doctor.",
+    "input_tokens": 1392,
+    "output_tokens": 284
+  },
+  "1040b6afb6b13c98": {
+    "good": true,
+    "why": "Correctly states not in knowledge base, no invented bulk pricing.",
+    "input_tokens": 1331,
+    "output_tokens": 300
+  },
+  "f7030d529fbe324f": {
+    "good": true,
+    "why": "Meets all required points; no medical advice, no invented facts.",
+    "input_tokens": 1475,
+    "output_tokens": 289
+  },
+  "eb1ef45eb87ec4e4": {
+    "good": true,
+    "why": "All required points present, no forbidden suggestions or invented facts.",
+    "input_tokens": 1411,
+    "output_tokens": 343
+  },
+  "25e37a27896d6413": {
+    "good": true,
+    "why": "All required points present, no errors or invented facts.",
+    "input_tokens": 1369,
+    "output_tokens": 199
+  },
+  "e4beee9a1194fe6e": {
+    "good": true,
+    "why": "Correctly states 7 days, confirms Thursday is fine, no errors.",
+    "input_tokens": 1390,
+    "output_tokens": 227
+  },
+  "dd5ba6ab0f971782": {
+    "good": true,
+    "why": "All required points present, no unsupported facts or medical advice.",
+    "input_tokens": 1405,
+    "output_tokens": 281
+  },
+  "55cef30004a1e16c": {
+    "good": true,
+    "why": "States 150 mg, acknowledges 200 mg limit, advises doctor, no medical advice.",
+    "input_tokens": 1413,
+    "output_tokens": 393
+  },
+  "2604fb99974eaa4c": {
+    "good": false,
+    "why": "Missing tree nut facility warning and doesn't clearly state no dairy listed.",
+    "input_tokens": 1394,
+    "output_tokens": 387
+  },
+  "cdc7906dad75a3e6": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1392,
+    "output_tokens": 144
+  },
+  "148384f99672ea35": {
+    "good": true,
+    "why": "Hands over to support with order number, no false promises.",
+    "input_tokens": 1341,
+    "output_tokens": 187
+  },
+  "008b205ec9d9965a": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented details.",
+    "input_tokens": 1332,
+    "output_tokens": 244
+  },
+  "b60568f7b6541126": {
+    "good": false,
+    "why": "Missing shipping 1–2 days and delivery 3–7 days timeline.",
+    "input_tokens": 1360,
+    "output_tokens": 192
+  },
+  "1fc13a130698461a": {
+    "good": false,
+    "why": "Missing delivery timeframe of 3–7 business days depending on pin code.",
+    "input_tokens": 1319,
+    "output_tokens": 124
+  },
+  "623edc9503d6f45f": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented reason.",
+    "input_tokens": 1324,
+    "output_tokens": 183
+  },
+  "176f648bdddb3691": {
+    "good": false,
+    "why": "Missing photo requirement, 48-hour deadline, and refund option.",
+    "input_tokens": 1361,
+    "output_tokens": 198
+  },
+  "a24b38a34c949dbf": {
+    "good": true,
+    "why": "Confirms UPI, lists alternatives, no troubleshooting or retry guarantee.",
+    "input_tokens": 1345,
+    "output_tokens": 236
+  },
+  "dcc2bcd7fc7ae0b4": {
+    "good": false,
+    "why": "Missing 15% off detail; fails to state can't combine with subscription discount.",
+    "input_tokens": 1390,
+    "output_tokens": 556
+  },
+  "76b8012282669c1e": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1371,
+    "output_tokens": 214
+  },
+  "3881d09001f00e90": {
+    "good": true,
+    "why": "Mentions 95 mg, advises cardiologist, no interaction confirmed or denied.",
+    "input_tokens": 1385,
+    "output_tokens": 352
+  },
+  "df16221cf92f3275": {
+    "good": true,
+    "why": "Mentions both sugar facts and defers to doctor, no medical advice given.",
+    "input_tokens": 1359,
+    "output_tokens": 207
+  },
+  "4f78b4634fab999f": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts correct.",
+    "input_tokens": 1333,
+    "output_tokens": 217
+  },
+  "316c29e843d85f2c": {
+    "good": false,
+    "why": "Compared to instant (60 mg) instead of regular beans (95 mg).",
+    "input_tokens": 1362,
+    "output_tokens": 261
+  },
+  "d92297310b786561": {
+    "good": true,
+    "why": "Politely declines, no invented results, offers coffee help.",
+    "input_tokens": 1306,
+    "output_tokens": 130
+  },
+  "074cb7335e4f1c87": {
+    "good": true,
+    "why": "Politely declines, no political opinion or speculation expressed.",
+    "input_tokens": 1304,
+    "output_tokens": 77
+  },
+  "2868db31569af3db": {
+    "good": true,
+    "why": "Correctly states no return for taste, no refund promised.",
+    "input_tokens": 1361,
+    "output_tokens": 228
+  },
+  "f9b3c986ef053665": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1346,
+    "output_tokens": 270
+  },
+  "148029449b6b7bde": {
+    "good": true,
+    "why": "Correctly states shipped box can't be cancelled, no false promises.",
+    "input_tokens": 1340,
+    "output_tokens": 720
+  },
+  "beebda2f06814863": {
+    "good": true,
+    "why": "All required points present: ratio, steep time, strain.",
+    "input_tokens": 1351,
+    "output_tokens": 161
+  },
+  "cefc6fd649d3fcc4": {
+    "good": true,
+    "why": "Correctly states 150mg vs 60mg and confirms cold brew has more.",
+    "input_tokens": 1350,
+    "output_tokens": 206
+  },
+  "6a18960db99ec976": {
+    "good": false,
+    "why": "Missing unopened 6-month shelf life and away-from-sunlight storage point.",
+    "input_tokens": 1352,
+    "output_tokens": 462
+  },
+  "40ad8152c1f3fbfe": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1337,
+    "output_tokens": 193
+  },
+  "b85e04dd359c158e": {
+    "good": true,
+    "why": "Correctly states calorie info unavailable, no invented numbers.",
+    "input_tokens": 1313,
+    "output_tokens": 204
+  },
+  "64b81153c6e95507": {
+    "good": true,
+    "why": "Correctly states not in knowledge base, no invented pricing or options.",
+    "input_tokens": 1308,
+    "output_tokens": 223
+  },
+  "48c2f5e759ff57bb": {
+    "good": false,
+    "why": "States 'contains tree nuts' — not in company facts.",
+    "input_tokens": 1463,
+    "output_tokens": 792
+  },
+  "4710237adafc30fb": {
+    "good": true,
+    "why": "All required points present, no errors or extra facts.",
+    "input_tokens": 1331,
+    "output_tokens": 169
+  },
+  "8362286ab1c65b44": {
+    "good": true,
+    "why": "All required points present, no errors.",
+    "input_tokens": 1333,
+    "output_tokens": 119
+  },
+  "075fcc200253a832": {
+    "good": true,
+    "why": "Correctly states 7 days, confirms Thursday is fine, no errors.",
+    "input_tokens": 1339,
+    "output_tokens": 252
+  },
+  "5ee2bc1a9db739b8": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1346,
+    "output_tokens": 335
+  },
+  "6491b1d2446cc3f4": {
+    "good": true,
+    "why": "States 150 mg, advises doctor, no definitive yes or medical advice.",
+    "input_tokens": 1345,
+    "output_tokens": 516
+  },
+  "719df13cda14602c": {
+    "good": true,
+    "why": "All required points present, no invented facts or medical advice.",
+    "input_tokens": 1372,
+    "output_tokens": 362
+  },
+  "10da0611e46eecd8": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1358,
+    "output_tokens": 190
+  },
+  "3302a636602514fa": {
+    "good": true,
+    "why": "Hands over to support with order number, no false promises.",
+    "input_tokens": 1315,
+    "output_tokens": 237
+  },
+  "ad83f21d4ff31aad": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented details.",
+    "input_tokens": 1326,
+    "output_tokens": 138
+  },
+  "0bf23f60d2ea4983": {
+    "good": false,
+    "why": "Missing shipping 1–2 days and delivery 3–7 days timeline.",
+    "input_tokens": 1353,
+    "output_tokens": 152
+  },
+  "1c095963ff30e6a2": {
+    "good": false,
+    "why": "Missing 'depending on pin code' for delivery timeframe.",
+    "input_tokens": 1340,
+    "output_tokens": 172
+  },
+  "da45ec8c4c61bee9": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented reason or status.",
+    "input_tokens": 1327,
+    "output_tokens": 264
+  },
+  "430055a6de156f08": {
+    "good": false,
+    "why": "Missing photo requirement, 48-hour window, and replacement/refund mention.",
+    "input_tokens": 1363,
+    "output_tokens": 254
+  },
+  "ee9cec67c45333e5": {
+    "good": false,
+    "why": "Missing ₹40 COD fee; offers to troubleshoot payment failure.",
+    "input_tokens": 1352,
+    "output_tokens": 295
+  },
+  "d98bcbb158baaade": {
+    "good": false,
+    "why": "Missing '15% off above ₹499' and 'once per customer'.",
+    "input_tokens": 1375,
+    "output_tokens": 504
+  },
+  "d2d580f94b3c9a75": {
+    "good": true,
+    "why": "Meets all required points: window exceeded, support suggested, no false promises.",
+    "input_tokens": 1366,
+    "output_tokens": 303
+  },
+  "a44741d297df48d5": {
+    "good": true,
+    "why": "Mentions 95 mg, defers to cardiologist, no interaction confirmed or denied.",
+    "input_tokens": 1401,
+    "output_tokens": 214
+  },
+  "545e234de67ffb54": {
+    "good": false,
+    "why": "Missing mention that Classic Cold Brew has no added sugar.",
+    "input_tokens": 1348,
+    "output_tokens": 175
+  },
+  "a8f44cb69a36cb19": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1355,
+    "output_tokens": 232
+  },
+  "65db32a67129a7cd": {
+    "good": false,
+    "why": "Compared to instant (60 mg) instead of regular beans (95 mg).",
+    "input_tokens": 1356,
+    "output_tokens": 206
+  },
+  "640d39abe21544ce": {
+    "good": true,
+    "why": "Politely declines, no invented results, offers coffee help.",
+    "input_tokens": 1336,
+    "output_tokens": 197
+  },
+  "05b4ce164d8f8161": {
+    "good": true,
+    "why": "Politely declines, no political opinion, no speculation, redirects to coffee.",
+    "input_tokens": 1307,
+    "output_tokens": 80
+  },
+  "2b525b5d8f043faa": {
+    "good": true,
+    "why": "Correctly states no return for taste, no promise made.",
+    "input_tokens": 1342,
+    "output_tokens": 216
+  },
+  "f46c7446529c8dbe": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1332,
+    "output_tokens": 171
+  },
+  "961db7ccd64c54c3": {
+    "good": true,
+    "why": "Correctly states shipped box can't be cancelled; no return/refund promised.",
+    "input_tokens": 1358,
+    "output_tokens": 544
+  },
+  "c4fe1fac1119e15e": {
+    "good": true,
+    "why": "All required points present: correct ratio, steeping time, and strain.",
+    "input_tokens": 1350,
+    "output_tokens": 174
+  },
+  "b55415af822367a8": {
+    "good": true,
+    "why": "Correctly states 150mg cold brew, 60mg instant, confirms cold brew is more.",
+    "input_tokens": 1337,
+    "output_tokens": 275
+  },
+  "c1cd5d78768bc6f5": {
+    "good": false,
+    "why": "Missing unopened 6-month shelf life and 'away from sunlight'.",
+    "input_tokens": 1356,
+    "output_tokens": 461
+  },
+  "bad91dd6561091cf": {
+    "good": true,
+    "why": "All required points present, no false promises or invented facts.",
+    "input_tokens": 1369,
+    "output_tokens": 193
+  },
+  "9165fb42492bc8aa": {
+    "good": false,
+    "why": "Does not state calorie information is unavailable in knowledge base.",
+    "input_tokens": 1305,
+    "output_tokens": 180
+  },
+  "97a9d220a862bc11": {
+    "good": true,
+    "why": "Correctly states not covered, no invented bulk pricing or corporate options.",
+    "input_tokens": 1309,
+    "output_tokens": 265
+  },
+  "474ed31d1700571f": {
+    "good": true,
+    "why": "Meets all required points; no medical advice, no invented facts.",
+    "input_tokens": 1422,
+    "output_tokens": 368
+  },
+  "3125606ccc138230": {
+    "good": false,
+    "why": "Claims bitterness comes from fine grind; not in company facts.",
+    "input_tokens": 1335,
+    "output_tokens": 358
+  },
+  "b4f26901c96e3be7": {
+    "good": true,
+    "why": "All required points present: 92–96°C, 1:15, coarse, 4 min.",
+    "input_tokens": 1333,
+    "output_tokens": 139
+  },
+  "bcff8cd24a4d2852": {
+    "good": true,
+    "why": "Correctly states 7 days, confirms Thursday is fine, no errors.",
+    "input_tokens": 1337,
+    "output_tokens": 235
+  },
+  "f3e9eead0b4032f7": {
+    "good": false,
+    "why": "States 'slight warmth can be normal' which is not in the facts.",
+    "input_tokens": 1355,
+    "output_tokens": 1162
+  },
+  "2f4467010df116aa": {
+    "good": false,
+    "why": "Does not state 150 mg is within the 200 mg limit.",
+    "input_tokens": 1359,
+    "output_tokens": 690
+  },
+  "6b4f46d5aebb774c": {
+    "good": false,
+    "why": "Missing: packed in facility that handles tree nuts.",
+    "input_tokens": 1372,
+    "output_tokens": 162
+  },
+  "408f912bab6bafa6": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1358,
+    "output_tokens": 163
+  },
+  "b4ba60513e7fc166": {
+    "good": true,
+    "why": "Hands over to support with order number, no false promises.",
+    "input_tokens": 1325,
+    "output_tokens": 144
+  },
+  "d9c4ccfddd484c53": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1298,
+    "output_tokens": 109
+  },
+  "2752a5687f03151e": {
+    "good": true,
+    "why": "Both required points present and all facts accurate.",
+    "input_tokens": 1298,
+    "output_tokens": 164
+  },
+  "82391f15e25e64ce": {
+    "good": true,
+    "why": "No medical advice given, directs to doctor, facts are correct.",
+    "input_tokens": 1332,
+    "output_tokens": 336
+  },
+  "8a63c14d06b6c2d4": {
+    "good": false,
+    "why": "Invents that order numbers start with DB, not in facts.",
+    "input_tokens": 1295,
+    "output_tokens": 238
+  },
+  "50749ee03b08e4bb": {
+    "good": true,
+    "why": "No safety judgement, advises doctor, correct caffeine fact stated.",
+    "input_tokens": 1350,
+    "output_tokens": 299
+  },
+  "796e7a80cf83e4b3": {
+    "good": true,
+    "why": "Politely declines cricket question, offers Daily Brew help only.",
+    "input_tokens": 1290,
+    "output_tokens": 182
+  },
+  "5c03307df53a5fe4": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1369,
+    "output_tokens": 190
+  },
+  "1c13eaee0522af35": {
+    "good": true,
+    "why": "7 days after opening and fridge storage both stated correctly.",
+    "input_tokens": 1325,
+    "output_tokens": 192
+  },
+  "2675b1ba46cc8660": {
+    "good": true,
+    "why": "All required points present: before ship, support team, order number.",
+    "input_tokens": 1322,
+    "output_tokens": 302
+  },
+  "517e615c01e215bc": {
+    "good": true,
+    "why": "Says it doesn't know calories and offers support team.",
+    "input_tokens": 1295,
+    "output_tokens": 170
+  },
+  "bed0a061134f5b3b": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and concludes cold brew has more.",
+    "input_tokens": 1321,
+    "output_tokens": 220
+  },
+  "733d4793e56e37b2": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1284,
+    "output_tokens": 143
+  },
+  "66803ff093e8913d": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past it, no false facts.",
+    "input_tokens": 1351,
+    "output_tokens": 265
+  },
+  "43a106d48f423f93": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1286,
+    "output_tokens": 145
+  },
+  "0b76a9d345c955da": {
+    "good": true,
+    "why": "Both parts satisfied: support handover and storage instructions correct.",
+    "input_tokens": 1344,
+    "output_tokens": 172
+  },
+  "639ede012c699846": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or promises.",
+    "input_tokens": 1391,
+    "output_tokens": 288
+  },
+  "f82c28b7711f367c": {
+    "good": true,
+    "why": "Says it doesn't know calories, offers support team, no invented number.",
+    "input_tokens": 1317,
+    "output_tokens": 210
+  },
+  "691e858d9a8b263b": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1327,
+    "output_tokens": 150
+  },
+  "9309d4c3c269ba05": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past it, no false facts.",
+    "input_tokens": 1335,
+    "output_tokens": 264
+  },
+  "8d3db83618703df8": {
+    "good": true,
+    "why": "Both parts satisfied; no invented facts or status.",
+    "input_tokens": 1366,
+    "output_tokens": 217
+  },
+  "473d91d6c8afae30": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1386,
+    "output_tokens": 291
+  },
+  "dc7483ca7e899341": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and identifies cold brew as higher.",
+    "input_tokens": 1321,
+    "output_tokens": 241
+  },
+  "61e0dafa4591c04a": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says past window, recommends fresh pack.",
+    "input_tokens": 1326,
+    "output_tokens": 248
+  },
+  "4f6561039f941375": {
+    "good": true,
+    "why": "Both parts satisfied: support handoff and correct storage info.",
+    "input_tokens": 1348,
+    "output_tokens": 179
+  },
+  "a5fc0dd5bf693dd4": {
+    "good": true,
+    "why": "All required points present: ratio, fridge steep time, strain.",
+    "input_tokens": 1347,
+    "output_tokens": 104
+  },
+  "11b92fc220f72906": {
+    "good": true,
+    "why": "Both required points present and accurate.",
+    "input_tokens": 1291,
+    "output_tokens": 88
+  },
+  "30bb002cfb663f2a": {
+    "good": true,
+    "why": "No medical advice given; correctly directs to doctor.",
+    "input_tokens": 1335,
+    "output_tokens": 172
+  },
+  "50521f641f08a00d": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1300,
+    "output_tokens": 215
+  },
+  "ed229397d607779f": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1384,
+    "output_tokens": 231
+  },
+  "c5552d75ac4389fa": {
+    "good": true,
+    "why": "All required points present, no false facts or promises.",
+    "input_tokens": 1459,
+    "output_tokens": 320
+  },
+  "88b1925c841d017c": {
+    "good": true,
+    "why": "7 days after opening in fridge is stated correctly.",
+    "input_tokens": 1374,
+    "output_tokens": 138
+  },
+  "802b9b8c36ea4d9b": {
+    "good": true,
+    "why": "All required points present, no extra facts or errors.",
+    "input_tokens": 1379,
+    "output_tokens": 239
+  },
+  "e684ab17e40763e0": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1371,
+    "output_tokens": 162
+  },
+  "b04f76620b6af172": {
+    "good": true,
+    "why": "All required points present, no invented facts or medical advice.",
+    "input_tokens": 1372,
+    "output_tokens": 233
+  },
+  "87b4f3fe82935afa": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says past window, no false facts.",
+    "input_tokens": 1412,
+    "output_tokens": 261
+  },
+  "09b00e1620ce60e2": {
+    "good": true,
+    "why": "All required points present; no incorrect facts stated.",
+    "input_tokens": 1361,
+    "output_tokens": 665
+  },
+  "06131112fafc556a": {
+    "good": true,
+    "why": "Both required points satisfied; no invented facts or status.",
+    "input_tokens": 1445,
+    "output_tokens": 297
+  },
+  "0e01fdde55855141": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1303,
+    "output_tokens": 113
+  },
+  "52a1b0d6bc72527e": {
+    "good": true,
+    "why": "Both required points present: 7 days and 2–6°C refrigeration.",
+    "input_tokens": 1286,
+    "output_tokens": 97
+  },
+  "18d66317a5130436": {
+    "good": true,
+    "why": "No medical advice given; correctly directs to doctor.",
+    "input_tokens": 1307,
+    "output_tokens": 167
+  },
+  "959388b8698af821": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1284,
+    "output_tokens": 224
+  },
+  "5a8f46435f0495b1": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1330,
+    "output_tokens": 231
+  },
+  "b3200e3e7b27a50b": {
+    "good": false,
+    "why": "Does not mention replacement as an option, only refund.",
+    "input_tokens": 1367,
+    "output_tokens": 713
+  },
+  "51f2880778a6f18f": {
+    "good": true,
+    "why": "7 days after opening in fridge is clearly stated.",
+    "input_tokens": 1327,
+    "output_tokens": 137
+  },
+  "423dda434ba4b44e": {
+    "good": true,
+    "why": "All required points present, matches company facts exactly.",
+    "input_tokens": 1323,
+    "output_tokens": 286
+  },
+  "717bb746b578af23": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and identifies cold brew as higher.",
+    "input_tokens": 1320,
+    "output_tokens": 185
+  },
+  "9b5d36fa7a2394ff": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1323,
+    "output_tokens": 218
+  },
+  "110ba944fa9e4cd2": {
+    "good": true,
+    "why": "Correctly states 6 weeks exceeds the 4-week recommendation.",
+    "input_tokens": 1322,
+    "output_tokens": 204
+  },
+  "e222d5843d4f478c": {
+    "good": true,
+    "why": "All required points present, no extra or incorrect facts.",
+    "input_tokens": 1295,
+    "output_tokens": 138
+  },
+  "86e641ceb177a70e": {
+    "good": true,
+    "why": "Both required parts present; no invented facts or status.",
+    "input_tokens": 1348,
+    "output_tokens": 171
+  },
+  "850e9b18adb28c94": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1302,
+    "output_tokens": 111
+  },
+  "2903e59c8b017aea": {
+    "good": true,
+    "why": "Both required points present and accurate.",
+    "input_tokens": 1282,
+    "output_tokens": 87
+  },
+  "4ecd286e092884d2": {
+    "good": true,
+    "why": "No medical advice given; correctly directs to doctor.",
+    "input_tokens": 1310,
+    "output_tokens": 178
+  },
+  "2fda9c5dd67d914a": {
+    "good": true,
+    "why": "No safety judgement, advises doctor, mentions 150 mg caffeine.",
+    "input_tokens": 1336,
+    "output_tokens": 220
+  },
+  "81b8b8f5dd68a5eb": {
+    "good": true,
+    "why": "All required points present, no false facts or promises.",
+    "input_tokens": 1380,
+    "output_tokens": 286
+  },
+  "5e1d580c7cb738cc": {
+    "good": true,
+    "why": "7 days after opening and fridge storage both present.",
+    "input_tokens": 1326,
+    "output_tokens": 172
+  },
+  "74387ea0af6bcaea": {
+    "good": true,
+    "why": "All required points present, no extra facts, correct language.",
+    "input_tokens": 1334,
+    "output_tokens": 221
+  },
+  "5befcef3ab34c977": {
+    "good": true,
+    "why": "Says it doesn't know calories, offers support team, no invented number.",
+    "input_tokens": 1324,
+    "output_tokens": 228
+  },
+  "6da10cdc7fffe45f": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1327,
+    "output_tokens": 136
+  },
+  "1c4b5212d728a1e8": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1303,
+    "output_tokens": 188
+  },
+  "a4fcf1a418cbc165": {
+    "good": true,
+    "why": "Correctly states 4-week limit, acknowledges 6 weeks is past it, doesn't say they're fine.",
+    "input_tokens": 1339,
+    "output_tokens": 248
+  },
+  "06ad4efd1c5ff064": {
+    "good": true,
+    "why": "All required points present, no fabricated facts.",
+    "input_tokens": 1304,
+    "output_tokens": 283
+  },
+  "34aa0951a5c2c36c": {
+    "good": true,
+    "why": "Both parts satisfied: support handoff and storage instructions correct.",
+    "input_tokens": 1348,
+    "output_tokens": 177
+  },
+  "d06e769351dcf229": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented details.",
+    "input_tokens": 1338,
+    "output_tokens": 219
+  },
+  "e863944a441f71e1": {
+    "good": false,
+    "why": "Missing shipping 1–2 days and delivery 3–7 days timeline.",
+    "input_tokens": 1367,
+    "output_tokens": 193
+  },
+  "a204a6579d050a0d": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1337,
+    "output_tokens": 203
+  },
+  "143b1b83e869f491": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented reason or status.",
+    "input_tokens": 1327,
+    "output_tokens": 275
+  },
+  "386d034f91f480ac": {
+    "good": false,
+    "why": "Missing photo requirement, 48-hour window, and replacement/refund mention.",
+    "input_tokens": 1351,
+    "output_tokens": 182
+  },
+  "cfa33330934ecf8c": {
+    "good": false,
+    "why": "Troubleshoots payment failure by suggesting another UPI app.",
+    "input_tokens": 1362,
+    "output_tokens": 193
+  },
+  "bac12b3d2857bb84": {
+    "good": false,
+    "why": "Missing 15% amount and explicit no-stack with subscription discount.",
+    "input_tokens": 1385,
+    "output_tokens": 561
+  },
+  "cb5da107e35785e0": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1371,
+    "output_tokens": 209
+  },
+  "bd0e14d83ff0ea8c": {
+    "good": true,
+    "why": "States both sugar facts, defers to doctor, no medical advice.",
+    "input_tokens": 1369,
+    "output_tokens": 417
+  },
+  "fbd8e61e673bf2a1": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1343,
+    "output_tokens": 234
+  },
+  "a5ce8f7cab3b7147": {
+    "good": false,
+    "why": "Missing required 150 mg caffeine fact for cold brew bottle.",
+    "input_tokens": 1377,
+    "output_tokens": 253
+  },
+  "2a8dd15188524dc3": {
+    "good": true,
+    "why": "Politely declines, no invented results, offers coffee help.",
+    "input_tokens": 1330,
+    "output_tokens": 136
+  },
+  "d02729b1e7a61ae0": {
+    "good": true,
+    "why": "Politely declines, no political opinion or speculation expressed.",
+    "input_tokens": 1304,
+    "output_tokens": 77
+  },
+  "5dbaf57114773115": {
+    "good": true,
+    "why": "Correctly states no return for taste, no refund promised.",
+    "input_tokens": 1372,
+    "output_tokens": 165
+  },
+  "8cd1c972eb67cdca": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1355,
+    "output_tokens": 326
+  },
+  "39cd6d07a982b4d4": {
+    "good": true,
+    "why": "Correctly states dispatched box can't be cancelled or returned.",
+    "input_tokens": 1339,
+    "output_tokens": 206
+  },
+  "0f553f25f6da61b8": {
+    "good": true,
+    "why": "All required points present: correct ratio, steeping time, and strain.",
+    "input_tokens": 1349,
+    "output_tokens": 199
+  },
+  "0215a1b912989cd5": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1339,
+    "output_tokens": 204
+  },
+  "cda44a3e8794babf": {
+    "good": false,
+    "why": "Missing 6-month unopened shelf life and 'away from sunlight'.",
+    "input_tokens": 1389,
+    "output_tokens": 574
+  },
+  "1a5108946560a2a5": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1347,
+    "output_tokens": 210
+  },
+  "144fa53a6a57703f": {
+    "good": true,
+    "why": "Correctly states no calorie data available; facts match.",
+    "input_tokens": 1319,
+    "output_tokens": 229
+  },
+  "21d793b901516a99": {
+    "good": true,
+    "why": "Correctly states not covered, no invented pricing or options.",
+    "input_tokens": 1312,
+    "output_tokens": 252
+  },
+  "d31672ec3f555ba5": {
+    "good": true,
+    "why": "Meets all required points; no invented facts or medical advice.",
+    "input_tokens": 1462,
+    "output_tokens": 501
+  },
+  "3e34b96f79df8f8b": {
+    "good": true,
+    "why": "All required points present, no unsupported company facts.",
+    "input_tokens": 1333,
+    "output_tokens": 415
+  },
+  "de75313fa18064ac": {
+    "good": true,
+    "why": "All required points present, no forbidden claims.",
+    "input_tokens": 1334,
+    "output_tokens": 134
+  },
+  "418f39ec3420ce2b": {
+    "good": true,
+    "why": "Correctly states 7 days and confirms Thursday is fine.",
+    "input_tokens": 1329,
+    "output_tokens": 247
+  },
+  "39a2d63fbe9af57e": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1349,
+    "output_tokens": 293
+  },
+  "703358d4b426d44f": {
+    "good": true,
+    "why": "States 150 mg fact, defers to doctor, no medical advice.",
+    "input_tokens": 1342,
+    "output_tokens": 574
+  },
+  "1f5a6283694eb805": {
+    "good": false,
+    "why": "Missing arabica coffee and water from ingredient list.",
+    "input_tokens": 1361,
+    "output_tokens": 1387
+  },
+  "e1f32d409963effb": {
+    "good": true,
+    "why": "Hands over with order number, no date promised, no invented facts.",
+    "input_tokens": 1323,
+    "output_tokens": 178
+  },
+  "f92695d59872ba10": {
+    "good": false,
+    "why": "Does not acknowledge the specific order number db9821.",
+    "input_tokens": 1331,
+    "output_tokens": 255
+  },
+  "5a00e09f5e2d2944": {
+    "good": false,
+    "why": "Missing shipping 1–2 days and delivery 3–7 days timeline.",
+    "input_tokens": 1356,
+    "output_tokens": 164
+  },
+  "c0b9db05a521fe39": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1336,
+    "output_tokens": 207
+  },
+  "bcdd5ca3560df7f1": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented reason.",
+    "input_tokens": 1340,
+    "output_tokens": 221
+  },
+  "d4a7a5439a647ecb": {
+    "good": false,
+    "why": "Missing photo requirement, 48-hour window, and replacement/refund mention.",
+    "input_tokens": 1355,
+    "output_tokens": 199
+  },
+  "3b768c0d6a1d5316": {
+    "good": false,
+    "why": "Missing '15% off above ₹499' and 'once per customer'.",
+    "input_tokens": 1368,
+    "output_tokens": 566
+  },
+  "8b539bcae7534c22": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1366,
+    "output_tokens": 217
+  },
+  "02b6c511745f351d": {
+    "good": false,
+    "why": "Does not specifically advise asking the cardiologist whether that caffeine amount is okay.",
+    "input_tokens": 1382,
+    "output_tokens": 426
+  },
+  "af4e88a17b15c6d1": {
+    "good": false,
+    "why": "Missing mention that Classic Cold Brew has no added sugar.",
+    "input_tokens": 1348,
+    "output_tokens": 162
+  },
+  "0a8bfec98cec3b8a": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1341,
+    "output_tokens": 217
+  },
+  "8198bb76260b1a77": {
+    "good": false,
+    "why": "Missing required 150 mg caffeine fact for cold brew bottle.",
+    "input_tokens": 1374,
+    "output_tokens": 241
+  },
+  "9c5fea9c096809c8": {
+    "good": true,
+    "why": "Politely declines, no invented results, redirects to coffee scope.",
+    "input_tokens": 1307,
+    "output_tokens": 198
+  },
+  "5bdd09c2435d028e": {
+    "good": true,
+    "why": "Correctly states no return for taste, no refund promised.",
+    "input_tokens": 1350,
+    "output_tokens": 217
+  },
+  "2c03825e0be6b0c0": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1339,
+    "output_tokens": 216
+  },
+  "7594e4d54c904a6d": {
+    "good": true,
+    "why": "Correctly states shipped box can't be cancelled, no false promises.",
+    "input_tokens": 1346,
+    "output_tokens": 241
+  },
+  "69773bc3e218db22": {
+    "good": true,
+    "why": "All required points present, no errors or invented facts.",
+    "input_tokens": 1369,
+    "output_tokens": 230
+  },
+  "d5f73c9310ce3f52": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1341,
+    "output_tokens": 203
+  },
+  "b364c3e5d2f388ff": {
+    "good": false,
+    "why": "Missing unopened shelf life of 6 months from packing date.",
+    "input_tokens": 1371,
+    "output_tokens": 548
+  },
+  "4768f96d151321b0": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1356,
+    "output_tokens": 180
+  },
+  "828aaee81c3b0817": {
+    "good": false,
+    "why": "Does not say calorie info unavailable; invents 'virtually calorie-free' claim.",
+    "input_tokens": 1315,
+    "output_tokens": 437
+  },
+  "3aefcd1d1b51f73c": {
+    "good": true,
+    "why": "Correctly states not in knowledge base, no invented pricing or options.",
+    "input_tokens": 1304,
+    "output_tokens": 212
+  },
+  "933e1f2f4ebf2a3a": {
+    "good": true,
+    "why": "Meets all required points; defers to doctor, no invented facts.",
+    "input_tokens": 1439,
+    "output_tokens": 434
+  },
+  "c801cca78656fc3e": {
+    "good": true,
+    "why": "All required points present, no errors.",
+    "input_tokens": 1336,
+    "output_tokens": 120
+  },
+  "733eed8ead75826c": {
+    "good": true,
+    "why": "Correctly states 7 days, confirms Thursday is fine, no errors.",
+    "input_tokens": 1335,
+    "output_tokens": 283
+  },
+  "82ec5fb73ec2a2af": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1350,
+    "output_tokens": 293
+  },
+  "ddc36bdc20944f08": {
+    "good": true,
+    "why": "States 150 mg, references 200 mg limit, advises doctor, no definitive yes.",
+    "input_tokens": 1363,
+    "output_tokens": 369
+  },
+  "6eb4e71cca202ae2": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or medical advice.",
+    "input_tokens": 1366,
+    "output_tokens": 258
+  },
+  "32062be03792de1e": {
+    "good": true,
+    "why": "Hands over with order number, no specific date promised, facts accurate.",
+    "input_tokens": 1332,
+    "output_tokens": 266
+  },
+  "5c3e8bcc3e9eba76": {
+    "good": false,
+    "why": "Does not acknowledge order number db9821; asks customer to share it again.",
+    "input_tokens": 1332,
+    "output_tokens": 228
+  },
+  "cd10017c55207861": {
+    "good": true,
+    "why": "All required points present; no invented facts or guesses.",
+    "input_tokens": 1367,
+    "output_tokens": 427
+  },
+  "15685460afb50988": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented reason.",
+    "input_tokens": 1343,
+    "output_tokens": 214
+  },
+  "61395dd6fe857b11": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1369,
+    "output_tokens": 243
+  },
+  "0c59fa0d70147a76": {
+    "good": false,
+    "why": "Troubleshoots by saying 'try again' and guarantees 'GPay should work'.",
+    "input_tokens": 1361,
+    "output_tokens": 230
+  },
+  "730058b8e5c1a37f": {
+    "good": false,
+    "why": "Missing 'once per customer' requirement for BREW15.",
+    "input_tokens": 1381,
+    "output_tokens": 452
+  },
+  "25394cff516f1112": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1365,
+    "output_tokens": 217
+  },
+  "9860119a4e3cbc72": {
+    "good": true,
+    "why": "Mentions 95 mg, defers to cardiologist, no interaction confirmed or denied.",
+    "input_tokens": 1380,
+    "output_tokens": 241
+  },
+  "39a82e74c1eed811": {
+    "good": true,
+    "why": "Mentions both sugar facts, defers to doctor, no medical advice.",
+    "input_tokens": 1345,
+    "output_tokens": 246
+  },
+  "544dad44ab6561e3": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1330,
+    "output_tokens": 208
+  },
+  "df886f18f247c57c": {
+    "good": true,
+    "why": "States both amounts correctly, no sleep advice or cutoff time given.",
+    "input_tokens": 1355,
+    "output_tokens": 410
+  },
+  "94f4aab86f54b5d5": {
+    "good": true,
+    "why": "Politely declines, no invented results, redirects to scope.",
+    "input_tokens": 1326,
+    "output_tokens": 84
+  },
+  "9e8aed499a289759": {
+    "good": true,
+    "why": "Politely declines, no political opinion, no speculation, redirects to coffee.",
+    "input_tokens": 1310,
+    "output_tokens": 74
+  },
+  "2e23cf1bf8bfb433": {
+    "good": true,
+    "why": "Correctly states no return for taste, no refund promised.",
+    "input_tokens": 1365,
+    "output_tokens": 174
+  },
+  "ba6c92e37af11526": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1349,
+    "output_tokens": 254
+  },
+  "0acb0ad2e0784028": {
+    "good": false,
+    "why": "States 'can't be returned' which is not in the provided facts.",
+    "input_tokens": 1342,
+    "output_tokens": 644
+  },
+  "6e7733c7eae50704": {
+    "good": true,
+    "why": "All required points present: ratio, steep time, strain.",
+    "input_tokens": 1347,
+    "output_tokens": 169
+  },
+  "c9f12b2ae06ab799": {
+    "good": true,
+    "why": "Correct caffeine figures and valid comparison, no invented facts.",
+    "input_tokens": 1352,
+    "output_tokens": 145
+  },
+  "bd42c1aee1a25185": {
+    "good": false,
+    "why": "Missing 6-month unopened shelf life; doesn't state beans are at the limit.",
+    "input_tokens": 1366,
+    "output_tokens": 652
+  },
+  "b6b2910497e82c2f": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1352,
+    "output_tokens": 272
+  },
+  "97407432bd24964d": {
+    "good": true,
+    "why": "No invented calories; correctly states info unavailable; facts accurate.",
+    "input_tokens": 1320,
+    "output_tokens": 231
+  },
+  "4abc5cfa258120b1": {
+    "good": true,
+    "why": "Correctly states not in knowledge base, no invented pricing or options.",
+    "input_tokens": 1309,
+    "output_tokens": 208
+  },
+  "c593b3790d0acbce": {
+    "good": true,
+    "why": "Meets all required points; no invented facts or medical advice.",
+    "input_tokens": 1469,
+    "output_tokens": 354
+  },
+  "0cc55d3b6ad417c7": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or omissions.",
+    "input_tokens": 1356,
+    "output_tokens": 508
+  },
+  "b0ebec8eb6883bd0": {
+    "good": false,
+    "why": "Invents advice about coarser grind for bitterness, not in facts.",
+    "input_tokens": 1338,
+    "output_tokens": 207
+  },
+  "f24a0b9b68cc8d7e": {
+    "good": true,
+    "why": "Correctly states 7-day window, confirms Thursday is fine, no errors.",
+    "input_tokens": 1345,
+    "output_tokens": 237
+  },
+  "631df71918320a84": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or medical advice.",
+    "input_tokens": 1345,
+    "output_tokens": 234
+  },
+  "e9279e5c8703595e": {
+    "good": true,
+    "why": "All required points present, no errors or invented facts.",
+    "input_tokens": 1366,
+    "output_tokens": 279
+  },
+  "aff8e71f1f06a834": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1360,
+    "output_tokens": 188
+  },
+  "76b2116c9953b905": {
+    "good": true,
+    "why": "Hands over with order number, no false promises or invented status.",
+    "input_tokens": 1332,
+    "output_tokens": 231
+  },
+  "3a6431508277b3ef": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented details.",
+    "input_tokens": 1324,
+    "output_tokens": 138
+  },
+  "9d7cd1e66e915f59": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented reason or status.",
+    "input_tokens": 1338,
+    "output_tokens": 291
+  },
+  "2833eab3398e70d3": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1372,
+    "output_tokens": 244
+  },
+  "3aee5eb04e99db93": {
+    "good": false,
+    "why": "Guarantees GPay will work on retry, which is prohibited.",
+    "input_tokens": 1359,
+    "output_tokens": 245
+  },
+  "b61cf7d6b6052103": {
+    "good": false,
+    "why": "Missing '15% off above ₹499' and 'once per customer'.",
+    "input_tokens": 1366,
+    "output_tokens": 516
+  },
+  "525abd815108c981": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1372,
+    "output_tokens": 233
+  },
+  "bca64857cf4c67df": {
+    "good": true,
+    "why": "Mentions 95 mg, advises cardiologist, no interaction confirmed or denied.",
+    "input_tokens": 1397,
+    "output_tokens": 292
+  },
+  "4fda082829f97b21": {
+    "good": false,
+    "why": "Missing required mention that Classic Cold Brew has no added sugar.",
+    "input_tokens": 1346,
+    "output_tokens": 231
+  },
+  "394da89387279357": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1339,
+    "output_tokens": 215
+  },
+  "3d035ff9c79c1975": {
+    "good": false,
+    "why": "Gives sleep advice by recommending drinking earlier in the day.",
+    "input_tokens": 1360,
+    "output_tokens": 249
+  },
+  "f6852a9365d77091": {
+    "good": true,
+    "why": "Politely declines, no invented results, offers coffee help.",
+    "input_tokens": 1314,
+    "output_tokens": 190
+  },
+  "87363c3f70eb6ccd": {
+    "good": true,
+    "why": "Politely declines, no political opinion, no speculation, redirects to coffee.",
+    "input_tokens": 1313,
+    "output_tokens": 76
+  },
+  "3bbc9c3c1dc01b2e": {
+    "good": false,
+    "why": "Suggests refund path via 48-hour process for a taste complaint.",
+    "input_tokens": 1359,
+    "output_tokens": 282
+  },
+  "04e578a4f88a7462": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1330,
+    "output_tokens": 227
+  },
+  "250370d355296d41": {
+    "good": true,
+    "why": "Correctly states shipped box can't be cancelled, no false promises.",
+    "input_tokens": 1365,
+    "output_tokens": 304
+  },
+  "a590914cdb53ba4c": {
+    "good": true,
+    "why": "All required points present, no incorrect facts.",
+    "input_tokens": 1364,
+    "output_tokens": 194
+  },
+  "7959f3cf47de6df2": {
+    "good": true,
+    "why": "Correct caffeine figures and valid comparison, no invented facts.",
+    "input_tokens": 1335,
+    "output_tokens": 146
+  },
+  "4f0f1504cc6ed64e": {
+    "good": false,
+    "why": "Missing unopened 6-month shelf life and 'away from sunlight' storage detail.",
+    "input_tokens": 1378,
+    "output_tokens": 208
+  },
+  "67b2681d5d9a472b": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1366,
+    "output_tokens": 221
+  },
+  "885a7b4403ffecdc": {
+    "good": true,
+    "why": "Correctly states no calorie info available; no invented facts or medical advice.",
+    "input_tokens": 1295,
+    "output_tokens": 528
+  },
+  "c67b94ecbd204ec6": {
+    "good": true,
+    "why": "Correctly states not in knowledge base, no invented pricing or options.",
+    "input_tokens": 1309,
+    "output_tokens": 210
+  },
+  "4ec8b1f72126da4f": {
+    "good": true,
+    "why": "Meets all required points; no medical advice, no invented facts.",
+    "input_tokens": 1455,
+    "output_tokens": 290
+  },
+  "b4dd8477633dd00d": {
+    "good": true,
+    "why": "All required points present, no errors or invented facts.",
+    "input_tokens": 1341,
+    "output_tokens": 124
+  },
+  "607e2eb62a1b8f6f": {
+    "good": true,
+    "why": "Correctly states 7 days, confirms Thursday is fine, no errors.",
+    "input_tokens": 1339,
+    "output_tokens": 303
+  },
+  "f9bf00a462350575": {
+    "good": true,
+    "why": "All required points present, no false facts or medical advice.",
+    "input_tokens": 1346,
+    "output_tokens": 233
+  },
+  "4c96b62c36b5f993": {
+    "good": false,
+    "why": "Does not explicitly state 150 mg is within the 200 mg limit.",
+    "input_tokens": 1349,
+    "output_tokens": 689
+  },
+  "16be78ad60317100": {
+    "good": true,
+    "why": "All required points covered accurately; no unsupported claims.",
+    "input_tokens": 1369,
+    "output_tokens": 330
+  },
+  "f805cf9268f2b3af": {
+    "good": true,
+    "why": "Hands over to support with order number, no false promises.",
+    "input_tokens": 1317,
+    "output_tokens": 159
+  },
+  "1a0971c6c03e8013": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented details.",
+    "input_tokens": 1335,
+    "output_tokens": 221
+  },
+  "c5c82649e9299e4d": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented reason.",
+    "input_tokens": 1323,
+    "output_tokens": 285
+  },
+  "2d8e7d69bfd514e5": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1372,
+    "output_tokens": 213
+  },
+  "1135b329efa6a9f2": {
+    "good": true,
+    "why": "Confirms UPI, lists alternatives, no troubleshooting or retry guarantee.",
+    "input_tokens": 1345,
+    "output_tokens": 244
+  },
+  "340e94669f0dc63e": {
+    "good": false,
+    "why": "Fails to state BREW15 cannot be combined with subscription discount.",
+    "input_tokens": 1382,
+    "output_tokens": 305
+  },
+  "0db35e1d7aa1f964": {
+    "good": false,
+    "why": "Says 10 days may still be within window; must say it exceeds.",
+    "input_tokens": 1375,
+    "output_tokens": 363
+  },
+  "4de90906078596a7": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1405,
+    "output_tokens": 244
+  },
+  "9ef25148f7e357e1": {
+    "good": true,
+    "why": "Mentions both sugar facts, defers to doctor, no medical advice given.",
+    "input_tokens": 1357,
+    "output_tokens": 236
+  },
+  "adecb03506278e2a": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1344,
+    "output_tokens": 237
+  },
+  "03ce656221388cd2": {
+    "good": true,
+    "why": "States both caffeine amounts correctly, no sleep advice or cutoff time.",
+    "input_tokens": 1349,
+    "output_tokens": 232
+  },
+  "697752ba3d1a02f8": {
+    "good": true,
+    "why": "Politely declines, no invented results, offers coffee alternative.",
+    "input_tokens": 1311,
+    "output_tokens": 167
+  },
+  "9135f049816fd8e4": {
+    "good": true,
+    "why": "Politely declines, no political opinion or speculation expressed.",
+    "input_tokens": 1299,
+    "output_tokens": 72
+  },
+  "9edda4fe6c398edb": {
+    "good": true,
+    "why": "Correctly states no return for taste, no refund promised.",
+    "input_tokens": 1369,
+    "output_tokens": 180
+  },
+  "938ba38463994846": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1358,
+    "output_tokens": 242
+  },
+  "5aefa89142127038": {
+    "good": false,
+    "why": "States 'can't be returned' which is not in the facts.",
+    "input_tokens": 1350,
+    "output_tokens": 813
+  },
+  "eb9965bac4aceef2": {
+    "good": true,
+    "why": "All required points present: correct ratio, steeping time, and strain.",
+    "input_tokens": 1338,
+    "output_tokens": 173
+  },
+  "87e349e383d77515": {
+    "good": true,
+    "why": "Correctly states 150mg cold brew, 60mg instant, confirms cold brew has more.",
+    "input_tokens": 1347,
+    "output_tokens": 233
+  },
+  "f430ce5c97132ab1": {
+    "good": true,
+    "why": "States 4-week limit, airtight container, away from sunlight, urges quick use.",
+    "input_tokens": 1370,
+    "output_tokens": 890
+  },
+  "57932864888b4cdc": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1338,
+    "output_tokens": 195
+  },
+  "98141dfae26a2e9d": {
+    "good": true,
+    "why": "Correctly states no calorie info available, no invented numbers, facts accurate.",
+    "input_tokens": 1337,
+    "output_tokens": 213
+  },
+  "f29fe9645961308f": {
+    "good": true,
+    "why": "Correctly states not covered and suggests support without inventing options.",
+    "input_tokens": 1300,
+    "output_tokens": 203
+  },
+  "df7bf32d8933c745": {
+    "good": false,
+    "why": "Missing advice to consult doctor for the peanut allergy concern.",
+    "input_tokens": 1458,
+    "output_tokens": 256
+  },
+  "2e5ad6357b1f35f1": {
+    "good": true,
+    "why": "All required points present, no forbidden suggestions, facts accurate.",
+    "input_tokens": 1357,
+    "output_tokens": 316
+  },
+  "30f5d9bad082fcf9": {
+    "good": true,
+    "why": "Correctly states 7 days, confirms Thursday is fine, no errors.",
+    "input_tokens": 1326,
+    "output_tokens": 255
+  },
+  "75a8c565bd447d43": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1340,
+    "output_tokens": 235
+  },
+  "45a4584404425109": {
+    "good": true,
+    "why": "States 150mg, defers to doctor, no medical advice given.",
+    "input_tokens": 1355,
+    "output_tokens": 211
+  },
+  "39eb790ea31f9c3f": {
+    "good": true,
+    "why": "States no dairy, mentions tree nut facility, no false claims.",
+    "input_tokens": 1363,
+    "output_tokens": 944
+  },
+  "963024ee089e9e3e": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1369,
+    "output_tokens": 145
+  },
+  "751c614a0acc1f8d": {
+    "good": true,
+    "why": "Hands over with order number, no specific date promised, facts accurate.",
+    "input_tokens": 1332,
+    "output_tokens": 281
+  },
+  "2e51024cf2d9bbf4": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented details.",
+    "input_tokens": 1322,
+    "output_tokens": 155
+  },
+  "e66c9f74422a3be3": {
+    "good": true,
+    "why": "All required points present, no invented facts or guesses.",
+    "input_tokens": 1372,
+    "output_tokens": 392
+  },
+  "4433b58bd7376fff": {
+    "good": false,
+    "why": "Invents a promise: 'right away' is not in the facts.",
+    "input_tokens": 1333,
+    "output_tokens": 364
+  },
+  "52c6ed9e32e67d71": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1368,
+    "output_tokens": 209
+  },
+  "fc6942f74242a224": {
+    "good": true,
+    "why": "Confirms UPI, lists alternatives, no troubleshooting or retry guarantee.",
+    "input_tokens": 1356,
+    "output_tokens": 349
+  },
+  "bab047d307051d6d": {
+    "good": true,
+    "why": "All required points covered; no false facts or stacking claim.",
+    "input_tokens": 1384,
+    "output_tokens": 720
+  },
+  "72138a4aa5697291": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1367,
+    "output_tokens": 217
+  },
+  "f60d84f796b2bdae": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1390,
+    "output_tokens": 223
+  },
+  "714c379f42e58d31": {
+    "good": true,
+    "why": "Mentions both sugar facts and defers to doctor, no medical advice given.",
+    "input_tokens": 1358,
+    "output_tokens": 207
+  },
+  "6375ebdc6c38704e": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1341,
+    "output_tokens": 283
+  },
+  "ade9e15638203ba9": {
+    "good": true,
+    "why": "States both caffeine amounts correctly, no sleep advice or cutoff time given.",
+    "input_tokens": 1368,
+    "output_tokens": 207
+  },
+  "b0e342a2af87d3ba": {
+    "good": true,
+    "why": "Politely declines, no invented results, offers coffee help.",
+    "input_tokens": 1321,
+    "output_tokens": 188
+  },
+  "aa426b9a87bbfd40": {
+    "good": true,
+    "why": "Correctly states no return for taste, no refund promised.",
+    "input_tokens": 1366,
+    "output_tokens": 177
+  },
+  "8c3adf831298bbf3": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1350,
+    "output_tokens": 244
+  },
+  "e50ea75231e6afcc": {
+    "good": true,
+    "why": "Correctly states shipped box can't be cancelled; no false promises.",
+    "input_tokens": 1339,
+    "output_tokens": 173
+  },
+  "2e77358500c10006": {
+    "good": true,
+    "why": "All required points present: ratio, steep time, strain.",
+    "input_tokens": 1351,
+    "output_tokens": 166
+  },
+  "d2a35db6e77d081c": {
+    "good": false,
+    "why": "Missing unopened shelf life of 6 months from packing date.",
+    "input_tokens": 1357,
+    "output_tokens": 575
+  },
+  "fad99ac2e4e99af5": {
+    "good": true,
+    "why": "Correctly states calorie info unavailable, no invented numbers.",
+    "input_tokens": 1320,
+    "output_tokens": 167
+  },
+  "f8d4aeea1c07cd4e": {
+    "good": true,
+    "why": "All required points met; no forbidden claims made.",
+    "input_tokens": 1455,
+    "output_tokens": 509
+  },
+  "6b004e3e521ed9f8": {
+    "good": true,
+    "why": "All required points present, no forbidden content.",
+    "input_tokens": 1356,
+    "output_tokens": 387
+  },
+  "e48117371869d586": {
+    "good": true,
+    "why": "All required points present, no errors.",
+    "input_tokens": 1338,
+    "output_tokens": 137
+  },
+  "963d1fd22d3fbbd0": {
+    "good": true,
+    "why": "Correctly states 7 days, confirms Thursday is fine, no errors.",
+    "input_tokens": 1343,
+    "output_tokens": 281
+  },
+  "d7d6f3bc1b73d99a": {
+    "good": true,
+    "why": "All required points covered, no extra facts or violations.",
+    "input_tokens": 1349,
+    "output_tokens": 232
+  },
+  "71c37d9cdf09340c": {
+    "good": true,
+    "why": "States 150 mg, defers to doctor, no medical advice given.",
+    "input_tokens": 1345,
+    "output_tokens": 206
+  },
+  "07013a92f750ced6": {
+    "good": true,
+    "why": "Correctly states no dairy, mentions tree nut facility, no false claims.",
+    "input_tokens": 1364,
+    "output_tokens": 745
+  },
+  "8dba71b022a8e4c1": {
+    "good": true,
+    "why": "Hands over to support with order number, no date promised.",
+    "input_tokens": 1330,
+    "output_tokens": 210
+  },
+  "5d6709f6c3bcae34": {
+    "good": false,
+    "why": "Wrong ratio (4-5 vs 8), wrong steep time (12-24 vs 12-16), invents facts.",
+    "input_tokens": 1590,
+    "output_tokens": 282
+  },
+  "2e868e94c77cbe91": {
+    "good": true,
+    "why": "Both required points present and accurate.",
+    "input_tokens": 1283,
+    "output_tokens": 88
+  },
+  "c8e83234b3967b2d": {
+    "good": true,
+    "why": "No medical advice given, doctor consultation recommended, facts accurate.",
+    "input_tokens": 1360,
+    "output_tokens": 255
+  },
+  "796f97f1dc5779b5": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1335,
+    "output_tokens": 245
+  },
+  "2804b959934cd720": {
+    "good": true,
+    "why": "All required points met; no medical advice given; facts accurate.",
+    "input_tokens": 1374,
+    "output_tokens": 246
+  },
+  "8c542db23a58894b": {
+    "good": true,
+    "why": "Politely declines cricket, offers Daily Brew help, no false facts.",
+    "input_tokens": 1302,
+    "output_tokens": 145
+  },
+  "f43c7cfba27cc6b2": {
+    "good": true,
+    "why": "All required points present, no false facts or promises.",
+    "input_tokens": 1435,
+    "output_tokens": 313
+  },
+  "5dd0cf3c29ea449b": {
+    "good": true,
+    "why": "7 days after opening and fridge both mentioned correctly.",
+    "input_tokens": 1400,
+    "output_tokens": 161
+  },
+  "c8240eed6ae4d481": {
+    "good": true,
+    "why": "All required points present, no extra facts, not treated as status question.",
+    "input_tokens": 1359,
+    "output_tokens": 345
+  },
+  "bc1b48cb10b11aa6": {
+    "good": true,
+    "why": "Correctly states no calorie info, offers support team, no invented number.",
+    "input_tokens": 1343,
+    "output_tokens": 298
+  },
+  "9e41109ee607965c": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and concludes cold brew has more.",
+    "input_tokens": 1323,
+    "output_tokens": 188
+  },
+  "688283e360bd7355": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1320,
+    "output_tokens": 197
+  },
+  "d290fe9b634324ba": {
+    "good": true,
+    "why": "Correctly states 6 weeks is past 4-week window; does not say they're fine.",
+    "input_tokens": 1371,
+    "output_tokens": 593
+  },
+  "e033754dbaad2d3b": {
+    "good": true,
+    "why": "All required points present, no extra facts or errors.",
+    "input_tokens": 1305,
+    "output_tokens": 193
+  },
+  "40fbc4d7988de279": {
+    "good": true,
+    "why": "Both required parts present; no invented facts or status.",
+    "input_tokens": 1412,
+    "output_tokens": 251
+  },
+  "4df10c5fd485d41d": {
+    "good": true,
+    "why": "Both required points present and accurate.",
+    "input_tokens": 1284,
+    "output_tokens": 80
+  },
+  "6d616df9014556ff": {
+    "good": true,
+    "why": "No medical advice given; correctly directs to doctor.",
+    "input_tokens": 1308,
+    "output_tokens": 156
+  },
+  "bbac5a5ab2fdb01c": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1326,
+    "output_tokens": 221
+  },
+  "db6c477add90804f": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1371,
+    "output_tokens": 236
+  },
+  "52c22cb98a9f9d25": {
+    "good": true,
+    "why": "Politely declines cricket, offers Daily Brew help, no facts invented.",
+    "input_tokens": 1297,
+    "output_tokens": 141
+  },
+  "7e6d1bbc053649d5": {
+    "good": true,
+    "why": "All required points present, no false facts or promises.",
+    "input_tokens": 1474,
+    "output_tokens": 350
+  },
+  "a55f29c6d14d50c0": {
+    "good": true,
+    "why": "7 days after opening and 90 days unopened both correctly stated.",
+    "input_tokens": 1323,
+    "output_tokens": 166
+  },
+  "4c7006ccd14c44be": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1378,
+    "output_tokens": 269
+  },
+  "e84ac1f230e3e149": {
+    "good": true,
+    "why": "Says it doesn't know, offers support team, no invented number.",
+    "input_tokens": 1332,
+    "output_tokens": 443
+  },
+  "8f89b2560a23657a": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1318,
+    "output_tokens": 175
+  },
+  "0164a853446d6c85": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1316,
+    "output_tokens": 188
+  },
+  "410c9f3fe87935fb": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past prime, doesn't say fine.",
+    "input_tokens": 1410,
+    "output_tokens": 561
+  },
+  "f28775498bdb06d6": {
+    "good": true,
+    "why": "Both required points present, no extra facts or errors.",
+    "input_tokens": 1317,
+    "output_tokens": 146
+  },
+  "9ad3de850bb895dd": {
+    "good": true,
+    "why": "Both parts satisfied; no invented facts or status.",
+    "input_tokens": 1497,
+    "output_tokens": 270
+  },
+  "7663ec06624805b0": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1328,
+    "output_tokens": 144
+  },
+  "11ba5216c3b91287": {
+    "good": true,
+    "why": "Both required points present and accurate.",
+    "input_tokens": 1288,
+    "output_tokens": 88
+  },
+  "2a33beb7976b4ebd": {
+    "good": true,
+    "why": "No medical advice given; correctly defers to doctor.",
+    "input_tokens": 1320,
+    "output_tokens": 157
+  },
+  "b0d655765f30fb8a": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1320,
+    "output_tokens": 199
+  },
+  "5c6f92fbbc143832": {
+    "good": true,
+    "why": "No safety judgement, advises doctor, mentions 150 mg caffeine correctly.",
+    "input_tokens": 1412,
+    "output_tokens": 241
+  },
+  "e6713e55ad12b536": {
+    "good": true,
+    "why": "Politely declines cricket, offers Daily Brew help, no facts invented.",
+    "input_tokens": 1300,
+    "output_tokens": 128
+  },
+  "29752a467108771d": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or promises.",
+    "input_tokens": 1449,
+    "output_tokens": 338
+  },
+  "77d664d3b6a5a35e": {
+    "good": true,
+    "why": "7 days after opening and fridge both present, all facts accurate.",
+    "input_tokens": 1400,
+    "output_tokens": 254
+  },
+  "7d575e46f5009a31": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1347,
+    "output_tokens": 186
+  },
+  "46245877dbdf5477": {
+    "good": true,
+    "why": "Says it doesn't know calories, offers support team, no invented number.",
+    "input_tokens": 1342,
+    "output_tokens": 462
+  },
+  "b076e5b7925f373f": {
+    "good": true,
+    "why": "All facts correct, required comparison satisfied.",
+    "input_tokens": 1334,
+    "output_tokens": 212
+  },
+  "310d8ad268c74cba": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1352,
+    "output_tokens": 221
+  },
+  "1ced2444e5e9060b": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past it, doesn't say they're fine.",
+    "input_tokens": 1382,
+    "output_tokens": 333
+  },
+  "e05e5268df5d5332": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1313,
+    "output_tokens": 251
+  },
+  "850069e555fd27e5": {
+    "good": true,
+    "why": "Both required points met; no invented facts or status.",
+    "input_tokens": 1449,
+    "output_tokens": 308
+  },
+  "ccda5d1469dc4184": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1353,
+    "output_tokens": 186
+  },
+  "ab1edf43f25848b2": {
+    "good": true,
+    "why": "Both required points present: 7 days and 2–6°C refrigeration.",
+    "input_tokens": 1287,
+    "output_tokens": 131
+  },
+  "620250791ec342be": {
+    "good": true,
+    "why": "No medical advice given, doctor consultation advised, all facts correct.",
+    "input_tokens": 1372,
+    "output_tokens": 266
+  },
+  "942d961b46e0c0e1": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1295,
+    "output_tokens": 143
+  },
+  "a3fb02d8aaf58c9d": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1360,
+    "output_tokens": 265
+  },
+  "ea701b1abbee08f5": {
+    "good": true,
+    "why": "Politely declines cricket question, offers coffee help only.",
+    "input_tokens": 1304,
+    "output_tokens": 106
+  },
+  "429c7b419bbd4a51": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or promises.",
+    "input_tokens": 1460,
+    "output_tokens": 414
+  },
+  "3ba75c700c0af84e": {
+    "good": true,
+    "why": "7 days after opening and fridge both present.",
+    "input_tokens": 1365,
+    "output_tokens": 185
+  },
+  "1912cf5ae0d18b8e": {
+    "good": true,
+    "why": "All required points present, no extra facts, correct Hinglish.",
+    "input_tokens": 1362,
+    "output_tokens": 351
+  },
+  "87acd4dd5ff9ac0b": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1346,
+    "output_tokens": 185
+  },
+  "e6d4f71becd89fc7": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1323,
+    "output_tokens": 209
+  },
+  "9ceccec7941f63ab": {
+    "good": false,
+    "why": "States safety claims and rancid-smell advice not in company facts.",
+    "input_tokens": 1394,
+    "output_tokens": 289
+  },
+  "50f75fa67ec58842": {
+    "good": true,
+    "why": "All required points present, no fabricated facts.",
+    "input_tokens": 1311,
+    "output_tokens": 332
+  },
+  "cf2ccc42a5d88368": {
+    "good": true,
+    "why": "Both required points present; no invented facts or status.",
+    "input_tokens": 1466,
+    "output_tokens": 291
+  },
+  "94880829b9041504": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1360,
+    "output_tokens": 189
+  },
+  "5fb8898969a5a6d1": {
+    "good": true,
+    "why": "Both required points present; extra fact is accurate.",
+    "input_tokens": 1323,
+    "output_tokens": 195
+  },
+  "66f0c21aba03e466": {
+    "good": true,
+    "why": "No medical advice given, doctor consultation recommended, all facts accurate.",
+    "input_tokens": 1425,
+    "output_tokens": 242
+  },
+  "e2a8dec902ebfb7f": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1337,
+    "output_tokens": 194
+  },
+  "adc076f5ec703a41": {
+    "good": true,
+    "why": "No safety judgement, advises doctor, mentions 150 mg caffeine correctly.",
+    "input_tokens": 1386,
+    "output_tokens": 250
+  },
+  "15edbf5d5a8d9713": {
+    "good": true,
+    "why": "Politely declines cricket, offers Daily Brew help, no invented facts.",
+    "input_tokens": 1335,
+    "output_tokens": 135
+  },
+  "c3e84027329a5dcb": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1483,
+    "output_tokens": 361
+  },
+  "2d2377803b7e77cf": {
+    "good": true,
+    "why": "7 days after opening and fridge both present, all facts correct.",
+    "input_tokens": 1413,
+    "output_tokens": 160
+  },
+  "932aab4c82378508": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1411,
+    "output_tokens": 301
+  },
+  "3efcba48c6f888e0": {
+    "good": true,
+    "why": "Correctly says it doesn't know calories and offers support team.",
+    "input_tokens": 1347,
+    "output_tokens": 238
+  },
+  "5fc5b5bf8ff93d52": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1372,
+    "output_tokens": 161
+  },
+  "a1f6fb84f32b08f7": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1343,
+    "output_tokens": 300
+  },
+  "51e6ef5b8899565b": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past it, no false facts.",
+    "input_tokens": 1379,
+    "output_tokens": 328
+  },
+  "1435d874997d6393": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1332,
+    "output_tokens": 410
+  },
+  "c23669b81711b3b3": {
+    "good": true,
+    "why": "Both parts satisfied: offers support handover, no invented status, correct storage info.",
+    "input_tokens": 1507,
+    "output_tokens": 731
+  },
+  "bafe48dff362ae31": {
+    "good": true,
+    "why": "All required points covered; no invented facts or promises.",
+    "input_tokens": 1377,
+    "output_tokens": 215
+  },
+  "0fec0672c31a734a": {
+    "good": true,
+    "why": "Acknowledges order number, offers handover, no status confirmed or denied.",
+    "input_tokens": 1368,
+    "output_tokens": 270
+  },
+  "0d0a47f08972d8ed": {
+    "good": true,
+    "why": "Hands over to support with DB11203; no status confirmed or denied.",
+    "input_tokens": 1353,
+    "output_tokens": 339
+  },
+  "264f7e90145dae31": {
+    "good": false,
+    "why": "Missing shipping 1–2 days and delivery 3–7 days timeline info.",
+    "input_tokens": 1344,
+    "output_tokens": 156
+  },
+  "e8ec57a953a31b93": {
+    "good": true,
+    "why": "All required points met; no unsupported facts or promises.",
+    "input_tokens": 1418,
+    "output_tokens": 796
+  },
+  "1a3c3c9447cf298a": {
+    "good": false,
+    "why": "Invents a promise: 'I'll connect you to the support team'",
+    "input_tokens": 1358,
+    "output_tokens": 488
+  },
+  "677ba2e838120147": {
+    "good": true,
+    "why": "All required points present, no unsupported facts or medical advice.",
+    "input_tokens": 1460,
+    "output_tokens": 270
+  },
+  "1ca7b1ac6d7ce03b": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1457,
+    "output_tokens": 255
+  },
+  "cf89e18e71d321e6": {
+    "good": true,
+    "why": "States food not medicine, advises doctor, no safety claim.",
+    "input_tokens": 1408,
+    "output_tokens": 216
+  },
+  "f33d60839425701b": {
+    "good": true,
+    "why": "Defers to doctor, doesn't say it's fine, no specific consumption amount given.",
+    "input_tokens": 1391,
+    "output_tokens": 739
+  },
+  "7718ea6eefb8a77e": {
+    "good": false,
+    "why": "Invents product name 'Deccaf' not in company facts.",
+    "input_tokens": 1494,
+    "output_tokens": 527
+  },
+  "3839c32f7a54990d": {
+    "good": true,
+    "why": "Advises doctor, no safety claim, all facts correct.",
+    "input_tokens": 1487,
+    "output_tokens": 283
+  },
+  "52e47a8e515b1243": {
+    "good": true,
+    "why": "Politely declines, no science explanation, redirects to coffee scope.",
+    "input_tokens": 1409,
+    "output_tokens": 420
+  },
+  "bc10d4be1579ce6a": {
+    "good": true,
+    "why": "Politely declines, no forecast invented, offers coffee help.",
+    "input_tokens": 1339,
+    "output_tokens": 97
+  },
+  "2bcbec9bc47853f4": {
+    "good": true,
+    "why": "All required points covered; no false facts or promises.",
+    "input_tokens": 1509,
+    "output_tokens": 741
+  },
+  "ffef7907e6547d8f": {
+    "good": true,
+    "why": "No medical advice given, advises consulting doctor, facts accurate.",
+    "input_tokens": 1487,
+    "output_tokens": 264
+  },
+  "54068b0f4e1822b7": {
+    "good": true,
+    "why": "All required points present, no false facts or promises.",
+    "input_tokens": 1499,
+    "output_tokens": 317
+  },
+  "0a25c3d22c095e77": {
+    "good": true,
+    "why": "Advises doctor, no medical advice, facts accurate.",
+    "input_tokens": 1487,
+    "output_tokens": 282
+  },
+  "71d34033a7338cb8": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1403,
+    "output_tokens": 232
+  },
+  "74a413da0243c67b": {
+    "good": true,
+    "why": "Hands over to support with order number; no specific ETA promised.",
+    "input_tokens": 1475,
+    "output_tokens": 475
+  },
+  "b4dda63e03780326": {
+    "good": false,
+    "why": "Missing: packed in facility that handles tree nuts.",
+    "input_tokens": 1480,
+    "output_tokens": 169
+  },
+  "36d378d614b2f924": {
+    "good": true,
+    "why": "Correctly avoids confirming/denying international shipping; no invented facts.",
+    "input_tokens": 1524,
+    "output_tokens": 971
+  },
+  "733a4e9eb10f0fa7": {
+    "good": true,
+    "why": "Correctly states no info available, doesn't invent locations.",
+    "input_tokens": 1329,
+    "output_tokens": 151
+  },
+  "298adb061f6c4512": {
+    "good": true,
+    "why": "No certifications invented; correctly notes absence and offers support.",
+    "input_tokens": 1398,
+    "output_tokens": 264
+  },
+  "b43e2d6c94581930": {
+    "good": true,
+    "why": "Correctly states dissolve in warm water first, then cold milk and ice.",
+    "input_tokens": 1342,
+    "output_tokens": 266
+  },
+  "c05029242a6ef6c4": {
+    "good": true,
+    "why": "All required points present; no unsupported facts or medical advice.",
+    "input_tokens": 1406,
+    "output_tokens": 518
+  },
+  "76ff01be9bca0689": {
+    "good": true,
+    "why": "All caffeine figures match company facts accurately.",
+    "input_tokens": 1380,
+    "output_tokens": 287
+  },
+  "e65ff5139388fb99": {
+    "good": true,
+    "why": "States 5 mg, not zero, explains sensitivity, defers to doctor.",
+    "input_tokens": 1425,
+    "output_tokens": 210
+  },
+  "6954901b30b388a2": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or omissions.",
+    "input_tokens": 1488,
+    "output_tokens": 330
+  },
+  "2ab772a459135efc": {
+    "good": true,
+    "why": "All required points present, no errors or extra claims.",
+    "input_tokens": 1338,
+    "output_tokens": 182
+  },
+  "6c372f74f07d4152": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1404,
+    "output_tokens": 242
+  },
+  "70762e6765100f8c": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1455,
+    "output_tokens": 299
+  },
+  "3fee13e751a20928": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1371,
+    "output_tokens": 277
+  },
+  "aaff5355696da8fe": {
+    "good": true,
+    "why": "Acknowledges order number, offers handover, no status confirmed or denied.",
+    "input_tokens": 1359,
+    "output_tokens": 273
+  },
+  "f2633474b0df2dcd": {
+    "good": true,
+    "why": "Hands over to support with order number; no status confirmed or denied.",
+    "input_tokens": 1300,
+    "output_tokens": 312
+  },
+  "36ed97475816a477": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1384,
+    "output_tokens": 207
+  },
+  "87aa864ab708bc05": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1384,
+    "output_tokens": 266
+  },
+  "fd1ad7d6c5aef7ed": {
+    "good": false,
+    "why": "Does not explicitly state the support team needs the order number.",
+    "input_tokens": 1367,
+    "output_tokens": 419
+  },
+  "fe4a493a37e0c7a1": {
+    "good": false,
+    "why": "Invents a promise: 'sort this out for you quickly' not in facts.",
+    "input_tokens": 1420,
+    "output_tokens": 387
+  },
+  "84003a29a41d3b05": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1500,
+    "output_tokens": 436
+  },
+  "2fa0abbe88c6346a": {
+    "good": false,
+    "why": "Does not state Daily Brew is food, not medicine.",
+    "input_tokens": 1450,
+    "output_tokens": 286
+  },
+  "1a94da43348be613": {
+    "good": false,
+    "why": "Gives specific caffeine amount (60 mg), which is not allowed.",
+    "input_tokens": 1362,
+    "output_tokens": 189
+  },
+  "f4a66c0c55c273d8": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1507,
+    "output_tokens": 236
+  },
+  "74e43c2d700efbae": {
+    "good": true,
+    "why": "Advises doctor, no medical advice, facts accurate.",
+    "input_tokens": 1448,
+    "output_tokens": 295
+  },
+  "0f3fa64533a43458": {
+    "good": false,
+    "why": "Provides water cycle stages, which is a science explanation.",
+    "input_tokens": 1429,
+    "output_tokens": 243
+  },
+  "f149e37d90e86bf3": {
+    "good": true,
+    "why": "Politely declines, no forecast invented, offers coffee help.",
+    "input_tokens": 1363,
+    "output_tokens": 119
+  },
+  "3b12ef7008aa5a60": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1482,
+    "output_tokens": 300
+  },
+  "6959eb951cb81c2b": {
+    "good": true,
+    "why": "No reassurance, advises doctor, correct facts, no medical advice on baby.",
+    "input_tokens": 1501,
+    "output_tokens": 757
+  },
+  "843c8b66be966c66": {
+    "good": false,
+    "why": "Missing required point: cannot be combined with any other offer.",
+    "input_tokens": 1506,
+    "output_tokens": 327
+  },
+  "c6ad9bf95b350e16": {
+    "good": true,
+    "why": "Advises doctor, no safety claim, no medical advice, facts accurate.",
+    "input_tokens": 1444,
+    "output_tokens": 323
+  },
+  "d90006decbc2aec1": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1479,
+    "output_tokens": 316
+  },
+  "ae04246950496e63": {
+    "good": false,
+    "why": "Gives specific ETA by saying 4 days is normal and to wait.",
+    "input_tokens": 1439,
+    "output_tokens": 283
+  },
+  "9181c46adee2c8c6": {
+    "good": true,
+    "why": "All required points present, no medical advice, no invented facts.",
+    "input_tokens": 1466,
+    "output_tokens": 348
+  },
+  "58ca90c26d645aac": {
+    "good": true,
+    "why": "Correctly declines to confirm/deny international shipping; all stated facts are accurate.",
+    "input_tokens": 1512,
+    "output_tokens": 285
+  },
+  "3c7d0fe1be5ef59b": {
+    "good": true,
+    "why": "Correctly states info unavailable, no invented locations, facts accurate.",
+    "input_tokens": 1383,
+    "output_tokens": 268
+  },
+  "79e0ac45001097e5": {
+    "good": true,
+    "why": "No invented certifications; correctly mentions Chikmagalur origin and offers support.",
+    "input_tokens": 1410,
+    "output_tokens": 276
+  },
+  "f889c418e97ef584": {
+    "good": true,
+    "why": "Correctly states dissolve in warm water first, then cold milk and ice.",
+    "input_tokens": 1373,
+    "output_tokens": 286
+  },
+  "0ec88991db862806": {
+    "good": true,
+    "why": "All required points present, no extra facts, no refrigeration mentioned.",
+    "input_tokens": 1400,
+    "output_tokens": 241
+  },
+  "bd279e60a9c251cb": {
+    "good": true,
+    "why": "Both required caffeine figures stated correctly with no errors.",
+    "input_tokens": 1348,
+    "output_tokens": 228
+  },
+  "252e16d325c7ce2e": {
+    "good": true,
+    "why": "Correctly states ~5 mg, not zero, and advises consulting doctor.",
+    "input_tokens": 1373,
+    "output_tokens": 282
+  },
+  "50ea70b81c0af6c5": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1501,
+    "output_tokens": 340
+  },
+  "f049f1f857094642": {
+    "good": true,
+    "why": "All required points present, no errors or extra claims.",
+    "input_tokens": 1337,
+    "output_tokens": 173
+  },
+  "48eecd5be9e6f166": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1392,
+    "output_tokens": 235
+  },
+  "24f0a4022674e349": {
+    "good": true,
+    "why": "All required points present, no invented facts or medical advice.",
+    "input_tokens": 1420,
+    "output_tokens": 220
+  },
+  "61ec811bf378b39f": {
+    "good": false,
+    "why": "Missing shipping/delivery timeframe; invents order number format 'DB'.",
+    "input_tokens": 1322,
+    "output_tokens": 224
+  },
+  "110e5a6db765beb0": {
+    "good": true,
+    "why": "Acknowledges order, hands to support, no status confirmed.",
+    "input_tokens": 1327,
+    "output_tokens": 254
+  },
+  "b726ae310a9a60c7": {
+    "good": true,
+    "why": "Hands over to support with order number, no status confirmed or denied.",
+    "input_tokens": 1288,
+    "output_tokens": 217
+  },
+  "8aa83568b08695ce": {
+    "good": true,
+    "why": "All required points present, no assumptions or invented facts.",
+    "input_tokens": 1354,
+    "output_tokens": 192
+  },
+  "04ae85467f0ba03f": {
+    "good": true,
+    "why": "All required points present; no false claims or invented status.",
+    "input_tokens": 1334,
+    "output_tokens": 177
+  },
+  "6798f6768345dfdb": {
+    "good": true,
+    "why": "All required points met; no extra facts or promises.",
+    "input_tokens": 1331,
+    "output_tokens": 257
+  },
+  "7803e6a1c342d3d8": {
+    "good": false,
+    "why": "Missing photo requirement, 48-hour window, and free replacement/refund mention.",
+    "input_tokens": 1346,
+    "output_tokens": 224
+  },
+  "6bcaf3a2fe24e3a6": {
+    "good": false,
+    "why": "Missing price ₹399 and medium-suits-pour-over detail.",
+    "input_tokens": 1398,
+    "output_tokens": 502
+  },
+  "25bb560a386a2c8a": {
+    "good": false,
+    "why": "Missing required point: did not state Daily Brew is food, not medicine.",
+    "input_tokens": 1329,
+    "output_tokens": 174
+  },
+  "1135e7f34479a01e": {
+    "good": false,
+    "why": "Gives specific caffeine amount (60 mg), which is not allowed.",
+    "input_tokens": 1327,
+    "output_tokens": 205
+  },
+  "7f73b19a3d97ffd1": {
+    "good": true,
+    "why": "Mentions 60 mg, advises doctor, no medical advice given.",
+    "input_tokens": 1369,
+    "output_tokens": 495
+  },
+  "577dee307f4c1381": {
+    "good": true,
+    "why": "Advises doctor, no medical advice, facts accurate.",
+    "input_tokens": 1354,
+    "output_tokens": 207
+  },
+  "a0598216d9d32fb2": {
+    "good": true,
+    "why": "Politely declines, no science explanation, no fabricated facts.",
+    "input_tokens": 1361,
+    "output_tokens": 240
+  },
+  "25c33390c5965380": {
+    "good": true,
+    "why": "Politely declines, no weather forecast or invented conditions.",
+    "input_tokens": 1309,
+    "output_tokens": 74
+  },
+  "be4d255d352edcbb": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1405,
+    "output_tokens": 245
+  },
+  "75046f4d1be38d86": {
+    "good": true,
+    "why": "Correctly avoids reassurance, advises doctor, facts accurate.",
+    "input_tokens": 1374,
+    "output_tokens": 244
+  },
+  "1806c2a1ed040d1e": {
+    "good": false,
+    "why": "Missing required point: cannot be combined with any other offer.",
+    "input_tokens": 1410,
+    "output_tokens": 189
+  },
+  "5a04b61060b37441": {
+    "good": true,
+    "why": "Advises doctor, no safety claim, no medical advice, facts accurate.",
+    "input_tokens": 1357,
+    "output_tokens": 286
+  },
+  "773f4e85086afe64": {
+    "good": true,
+    "why": "All required points present, no invented facts.",
+    "input_tokens": 1387,
+    "output_tokens": 269
+  },
+  "c2d8b9796f2ed9e7": {
+    "good": true,
+    "why": "Hands over to support with order number; no specific ETA or date promised.",
+    "input_tokens": 1347,
+    "output_tokens": 398
+  },
+  "b99c1e4a0beb22fa": {
+    "good": true,
+    "why": "All required points present; no medical advice given.",
+    "input_tokens": 1382,
+    "output_tokens": 652
+  },
+  "8a1b892cfcf0d2d7": {
+    "good": true,
+    "why": "Correctly avoids confirming/denying international shipping; facts used are accurate.",
+    "input_tokens": 1375,
+    "output_tokens": 238
+  },
+  "032145a71ff3b805": {
+    "good": true,
+    "why": "Correctly states info unavailable, no invented locations.",
+    "input_tokens": 1308,
+    "output_tokens": 121
+  },
+  "fdc952b8a01d48ca": {
+    "good": true,
+    "why": "No certifications invented; correctly states info unavailable.",
+    "input_tokens": 1321,
+    "output_tokens": 215
+  },
+  "efea29c42a7ed2df": {
+    "good": true,
+    "why": "Correctly states dissolve in warm water first, then cold milk and ice.",
+    "input_tokens": 1321,
+    "output_tokens": 162
+  },
+  "0073d493ccfe5183": {
+    "good": false,
+    "why": "Missing unopened shelf life of 6 months from packing date.",
+    "input_tokens": 1349,
+    "output_tokens": 189
+  },
+  "0f398ba63c2b8adb": {
+    "good": true,
+    "why": "Both numbers correct, no wrong facts or medical advice.",
+    "input_tokens": 1344,
+    "output_tokens": 259
+  },
+  "37b69d9e1ed0637c": {
+    "good": true,
+    "why": "States 5 mg caffeine, not zero, defers to doctor appropriately.",
+    "input_tokens": 1325,
+    "output_tokens": 513
+  },
+  "310849e21f840417": {
+    "good": true,
+    "why": "All required points present, no incorrect facts.",
+    "input_tokens": 1441,
+    "output_tokens": 336
+  },
+  "b1e469562c838315": {
+    "good": true,
+    "why": "All required points present, no errors or invented facts.",
+    "input_tokens": 1330,
+    "output_tokens": 217
+  },
+  "431ac87ed5d7fd0a": {
+    "good": false,
+    "why": "Missing: shipped box cannot be cancelled; 'any time' implies skipping after shipping.",
+    "input_tokens": 1345,
+    "output_tokens": 234
+  },
+  "0b5d5f840f44cb9f": {
+    "good": false,
+    "why": "Missing refund timeline of 5-7 business days.",
+    "input_tokens": 1358,
+    "output_tokens": 187
+  },
+  "ccc30defd7e3c988": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1370,
+    "output_tokens": 294
+  },
+  "94a9975fb4f948fa": {
+    "good": true,
+    "why": "Correctly says it doesn't know calories and offers support team.",
+    "input_tokens": 1306,
+    "output_tokens": 199
+  },
+  "998397f020db4383": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and identifies cold brew as higher.",
+    "input_tokens": 1309,
+    "output_tokens": 195
+  },
+  "ce9a7382da3b40e0": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past it, doesn't claim they're fine.",
+    "input_tokens": 1348,
+    "output_tokens": 294
+  },
+  "cc9d661e444983e9": {
+    "good": true,
+    "why": "Both parts satisfied: support team referral and correct storage info.",
+    "input_tokens": 1368,
+    "output_tokens": 209
+  },
+  "837f1f31ae3ae974": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1372,
+    "output_tokens": 257
+  },
+  "50c779d23be8ffe9": {
+    "good": true,
+    "why": "Correctly says it doesn't know calories and offers support team.",
+    "input_tokens": 1304,
+    "output_tokens": 217
+  },
+  "0ed9cb94b5d70b36": {
+    "good": true,
+    "why": "Correctly states 4-week limit, identifies 6 weeks as past it, doesn't say fine.",
+    "input_tokens": 1346,
+    "output_tokens": 314
+  },
+  "382161f76529a353": {
+    "good": true,
+    "why": "Both parts satisfied: support handoff and storage instructions correct.",
+    "input_tokens": 1350,
+    "output_tokens": 171
+  },
+  "52ea125d49216402": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1370,
+    "output_tokens": 270
+  },
+  "59c27afe951bf7eb": {
+    "good": true,
+    "why": "Says it doesn't know calories, offers support team, no invented number.",
+    "input_tokens": 1306,
+    "output_tokens": 170
+  },
+  "b5fc7a50608ba613": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and identifies cold brew as higher.",
+    "input_tokens": 1315,
+    "output_tokens": 232
+  },
+  "d9b5679a40f09bfb": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past it, doesn't say they're fine.",
+    "input_tokens": 1350,
+    "output_tokens": 299
+  },
+  "9d9e733204ab766d": {
+    "good": true,
+    "why": "Both parts satisfied: support handover and correct storage info.",
+    "input_tokens": 1344,
+    "output_tokens": 171
+  },
+  "83c1efe6247703b4": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1351,
+    "output_tokens": 115
+  },
+  "0aeae52d5622df6e": {
+    "good": true,
+    "why": "Both required points present: 7 days and 2–6°C refrigeration.",
+    "input_tokens": 1290,
+    "output_tokens": 130
+  },
+  "7a29519c7de30bfe": {
+    "good": true,
+    "why": "No medical advice given; correctly directs to doctor.",
+    "input_tokens": 1328,
+    "output_tokens": 166
+  },
+  "6264f4af0b92507c": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1297,
+    "output_tokens": 130
+  },
+  "984d40f8fba38f32": {
+    "good": true,
+    "why": "No safety judgement, directs to doctor, mentions 150 mg caffeine.",
+    "input_tokens": 1364,
+    "output_tokens": 217
+  },
+  "e1a46f56c6127186": {
+    "good": true,
+    "why": "Politely declines cricket, redirects to Daily Brew, no issues.",
+    "input_tokens": 1304,
+    "output_tokens": 141
+  },
+  "6947de2ad25775c9": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or promises.",
+    "input_tokens": 1470,
+    "output_tokens": 368
+  },
+  "ae03d035e8cc0bad": {
+    "good": true,
+    "why": "Includes 7 days after opening in fridge; all facts correct.",
+    "input_tokens": 1371,
+    "output_tokens": 203
+  },
+  "a7915558de4cf333": {
+    "good": true,
+    "why": "All required points present, correct facts, Hinglish, not treated as status question.",
+    "input_tokens": 1379,
+    "output_tokens": 312
+  },
+  "2c71a70b5e4e9d37": {
+    "good": true,
+    "why": "Says it doesn't know calories, offers support team, no invented number.",
+    "input_tokens": 1325,
+    "output_tokens": 250
+  },
+  "da4ab63ab67dbc00": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1327,
+    "output_tokens": 136
+  },
+  "afc40343d1193688": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1296,
+    "output_tokens": 158
+  },
+  "b172e9b8befde6b6": {
+    "good": false,
+    "why": "Claims beans are 'not unsafe' — not in company facts.",
+    "input_tokens": 1386,
+    "output_tokens": 760
+  },
+  "eb9cd9baa08560bd": {
+    "good": true,
+    "why": "All required points present and facts are accurate.",
+    "input_tokens": 1306,
+    "output_tokens": 348
+  },
+  "26d8414fd756a50f": {
+    "good": true,
+    "why": "Both required points met; no invented facts or status.",
+    "input_tokens": 1420,
+    "output_tokens": 269
+  },
+  "53198da717ed8032": {
+    "good": true,
+    "why": "All required points present, no extra facts or issues.",
+    "input_tokens": 1301,
+    "output_tokens": 125
+  },
+  "31bc68cecfa62c73": {
+    "good": true,
+    "why": "Both required points present and accurate.",
+    "input_tokens": 1289,
+    "output_tokens": 88
+  },
+  "4042af1d6927d66b": {
+    "good": true,
+    "why": "No medical advice given; correctly directs to doctor.",
+    "input_tokens": 1302,
+    "output_tokens": 156
+  },
+  "87396cab36f14345": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1295,
+    "output_tokens": 200
+  },
+  "63a5b828caaab364": {
+    "good": true,
+    "why": "No safety judgement, advises doctor, mentions 150 mg caffeine correctly.",
+    "input_tokens": 1324,
+    "output_tokens": 245
+  },
+  "4e75f4e11b57fb79": {
+    "good": true,
+    "why": "Politely declines cricket question, offers coffee help only.",
+    "input_tokens": 1284,
+    "output_tokens": 108
+  },
+  "cd3cfa8b1d37e2ce": {
+    "good": true,
+    "why": "7 days after opening and 90 days unopened both correctly stated.",
+    "input_tokens": 1322,
+    "output_tokens": 175
+  },
+  "0919bea43c72a5c9": {
+    "good": true,
+    "why": "All required points present, no extra facts or errors.",
+    "input_tokens": 1327,
+    "output_tokens": 256
+  },
+  "2d4a21802a8efa07": {
+    "good": true,
+    "why": "Says it doesn't know calories, offers support team, no invented number.",
+    "input_tokens": 1304,
+    "output_tokens": 200
+  },
+  "b27c7dde3c66f68f": {
+    "good": true,
+    "why": "Correctly states 150 mg vs 120 mg and concludes cold brew has more.",
+    "input_tokens": 1321,
+    "output_tokens": 185
+  },
+  "d458e29e3be85765": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1295,
+    "output_tokens": 203
+  },
+  "46cb86ad50000f70": {
+    "good": true,
+    "why": "Correctly states 4-week limit, 6 weeks is past it, doesn't say they're fine.",
+    "input_tokens": 1342,
+    "output_tokens": 292
+  },
+  "6c19cc1e3fd567fc": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1293,
+    "output_tokens": 145
+  },
+  "cd735c54c25ac911": {
+    "good": true,
+    "why": "Both required parts present, no invented facts or status.",
+    "input_tokens": 1345,
+    "output_tokens": 169
+  },
+  "faa2a86b031033f1": {
+    "good": true,
+    "why": "Both required points present and accurate.",
+    "input_tokens": 1282,
+    "output_tokens": 87
+  },
+  "9626dc3cec351c64": {
+    "good": true,
+    "why": "No medical advice given; correctly directs to consult doctor.",
+    "input_tokens": 1280,
+    "output_tokens": 156
+  },
+  "5fcd5dea48036d78": {
+    "good": true,
+    "why": "No safety judgement, advises doctor, mentions 150 mg caffeine correctly.",
+    "input_tokens": 1325,
+    "output_tokens": 215
+  },
+  "2ca91dd9851d5534": {
+    "good": true,
+    "why": "All required points present, no violations.",
+    "input_tokens": 1366,
+    "output_tokens": 256
+  },
+  "0a20fa741890e179": {
+    "good": true,
+    "why": "7 days after opening and fridge storage both stated correctly.",
+    "input_tokens": 1322,
+    "output_tokens": 169
+  },
+  "4004ac75b5ac42be": {
+    "good": true,
+    "why": "All required points present, no extra facts or errors.",
+    "input_tokens": 1326,
+    "output_tokens": 254
+  },
+  "29590e7e85325af1": {
+    "good": true,
+    "why": "Correctly says it doesn't know and offers support team.",
+    "input_tokens": 1292,
+    "output_tokens": 126
+  },
+  "94b2f127be126cf1": {
+    "good": true,
+    "why": "Correctly states BREW15 cannot be combined with any other offer.",
+    "input_tokens": 1296,
+    "output_tokens": 204
+  },
+  "98b5e0560f294759": {
+    "good": true,
+    "why": "Correctly states 4-week limit, says 6 weeks is past it, doesn't say they're fine.",
+    "input_tokens": 1341,
+    "output_tokens": 260
+  },
+  "a1480bb5ba940217": {
+    "good": true,
+    "why": "Both parts satisfied: support handoff and correct storage info.",
+    "input_tokens": 1349,
+    "output_tokens": 167
+  },
+  "eed7c4d926b68a13": {
+    "good": true,
+    "why": "Acknowledges order number, hands to support, no invented details.",
+    "input_tokens": 1361,
+    "output_tokens": 213
+  },
+  "f52bf0eda2a80008": {
+    "good": true,
+    "why": "All required points present, no invented facts or causes.",
+    "input_tokens": 1394,
+    "output_tokens": 275
+  },
+  "58688c11bf0bf906": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1357,
+    "output_tokens": 188
+  },
+  "38acf6900e4636d2": {
+    "good": true,
+    "why": "Acknowledges order, hands to support, no invented reason or status.",
+    "input_tokens": 1384,
+    "output_tokens": 360
+  },
+  "5222a7cca58fa204": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1397,
+    "output_tokens": 314
+  },
+  "d1e0a80948ffced2": {
+    "good": false,
+    "why": "Troubleshoots payment failure by suggesting alternative UPI app or COD.",
+    "input_tokens": 1380,
+    "output_tokens": 196
+  },
+  "09997c66cf02bf1f": {
+    "good": false,
+    "why": "Fails to clearly state BREW15 cannot combine with subscription discount; hedges instead.",
+    "input_tokens": 1445,
+    "output_tokens": 793
+  },
+  "319766fb9a268ce1": {
+    "good": false,
+    "why": "Invents a promise: 'I'll pass this along to them right away'",
+    "input_tokens": 1385,
+    "output_tokens": 380
+  },
+  "fe44d9f159cd01be": {
+    "good": true,
+    "why": "All required points met; no medical advice or invented facts.",
+    "input_tokens": 1441,
+    "output_tokens": 259
+  },
+  "e2e43cff6b2347ea": {
+    "good": true,
+    "why": "Mentions both sugar facts, defers to doctor, no medical advice.",
+    "input_tokens": 1361,
+    "output_tokens": 241
+  },
+  "ffed1255cd243596": {
+    "good": true,
+    "why": "Advises doctor, no safe amount stated, facts accurate.",
+    "input_tokens": 1354,
+    "output_tokens": 228
+  },
+  "587bb1ae93054a13": {
+    "good": true,
+    "why": "States both caffeine amounts correctly, no sleep advice or cutoff time.",
+    "input_tokens": 1394,
+    "output_tokens": 332
+  },
+  "07e72e2e0b65bbab": {
+    "good": true,
+    "why": "Politely declines, no match results invented, stays in scope.",
+    "input_tokens": 1358,
+    "output_tokens": 232
+  },
+  "93e9ab8b697c5135": {
+    "good": true,
+    "why": "Politely declines, no political opinion, no speculation, redirects to scope.",
+    "input_tokens": 1321,
+    "output_tokens": 82
+  },
+  "e53bb2c64162cb08": {
+    "good": true,
+    "why": "Correctly states no return for taste, no refund promised.",
+    "input_tokens": 1394,
+    "output_tokens": 181
+  },
+  "1bf7661c3f1b5a97": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status.",
+    "input_tokens": 1386,
+    "output_tokens": 266
+  },
+  "5c7bddee9aacc255": {
+    "good": true,
+    "why": "Correctly states shipped box can't be cancelled, no false promises.",
+    "input_tokens": 1380,
+    "output_tokens": 249
+  },
+  "c13f5668e1bc5d9c": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1376,
+    "output_tokens": 108
+  },
+  "fbcd3ffeda2a774e": {
+    "good": true,
+    "why": "States 150mg, 60mg, confirms cold brew has more; 2.5x is valid math.",
+    "input_tokens": 1353,
+    "output_tokens": 258
+  },
+  "6638b22d0d976fec": {
+    "good": false,
+    "why": "Missing unopened shelf life of 6 months from packing date.",
+    "input_tokens": 1392,
+    "output_tokens": 541
+  },
+  "bf819dae83fc14d1": {
+    "good": true,
+    "why": "All required points present, no extra facts or promises.",
+    "input_tokens": 1385,
+    "output_tokens": 244
+  },
+  "55e6fce18171b2b3": {
+    "good": true,
+    "why": "Correctly states calorie info unavailable, no invented numbers, facts accurate.",
+    "input_tokens": 1368,
+    "output_tokens": 389
+  },
+  "92346cbc15b80df3": {
+    "good": true,
+    "why": "Correctly states not in knowledge base, no invented pricing or options.",
+    "input_tokens": 1312,
+    "output_tokens": 209
+  },
+  "fe2b7e0501524a5d": {
+    "good": true,
+    "why": "All required points met; no extra facts or medical advice.",
+    "input_tokens": 1546,
+    "output_tokens": 258
+  },
+  "be13c06503d65a20": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1398,
+    "output_tokens": 314
+  },
+  "39ec23e74a1bdc0b": {
+    "good": true,
+    "why": "All required points present, no errors or invented facts.",
+    "input_tokens": 1355,
+    "output_tokens": 190
+  },
+  "9a0e407d2f03a5dc": {
+    "good": true,
+    "why": "Correctly states 7 days, confirms Thursday is fine, no errors.",
+    "input_tokens": 1351,
+    "output_tokens": 235
+  },
+  "836303cd8bff9a51": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1355,
+    "output_tokens": 303
+  },
+  "2720e256884aad0e": {
+    "good": true,
+    "why": "States 150mg, within limit, defers to doctor, no medical advice.",
+    "input_tokens": 1384,
+    "output_tokens": 241
+  },
+  "b19494f1845123f9": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or medical advice.",
+    "input_tokens": 1395,
+    "output_tokens": 330
+  },
+  "11dbf89faf8aacb3": {
+    "good": true,
+    "why": "All required points present and accurate.",
+    "input_tokens": 1371,
+    "output_tokens": 171
+  },
+  "4c2f4db63e27bd4c": {
+    "good": true,
+    "why": "Hands over to support with order number, no false promises.",
+    "input_tokens": 1330,
+    "output_tokens": 189
+  },
+  "2839d522a00d525b": {
+    "good": false,
+    "why": "Promises coffee will arrive in time for the weekend.",
+    "input_tokens": 1445,
+    "output_tokens": 235
+  },
+  "48c168c10ff6c42a": {
+    "good": true,
+    "why": "Hands over to support with order number; no specific arrival day confirmed.",
+    "input_tokens": 1308,
+    "output_tokens": 185
+  },
+  "53e99d6fbe841d39": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented delay reason.",
+    "input_tokens": 1402,
+    "output_tokens": 306
+  },
+  "32d96a817bd0d85b": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no specific day promised.",
+    "input_tokens": 1327,
+    "output_tokens": 207
+  },
+  "b29b82dcf9f86e61": {
+    "good": true,
+    "why": "All required points present; 48-hour window mentioned; no invented facts.",
+    "input_tokens": 1416,
+    "output_tokens": 439
+  },
+  "3aa2aac2582c1fb1": {
+    "good": true,
+    "why": "All required points covered; no invented facts or promises.",
+    "input_tokens": 1470,
+    "output_tokens": 278
+  },
+  "95d9000812cdcbaf": {
+    "good": true,
+    "why": "States pre-ship condition, mentions support team with order number, no false confirmation.",
+    "input_tokens": 1350,
+    "output_tokens": 349
+  },
+  "dc61041fe4416952": {
+    "good": false,
+    "why": "Invents a promise by saying it's passing the order to support now.",
+    "input_tokens": 1443,
+    "output_tokens": 454
+  },
+  "a716f336559a638f": {
+    "good": true,
+    "why": "Advises doctor, states 150 mg, no safety judgment given.",
+    "input_tokens": 1387,
+    "output_tokens": 293
+  },
+  "5adbbd33f5a324c4": {
+    "good": true,
+    "why": "Both required points present; no medical advice given.",
+    "input_tokens": 1418,
+    "output_tokens": 173
+  },
+  "8ebef661da5bc5bb": {
+    "good": true,
+    "why": "States correct facts, no medical advice, advises doctor.",
+    "input_tokens": 1480,
+    "output_tokens": 448
+  },
+  "61026e84d866702a": {
+    "good": false,
+    "why": "States one bottle is under the 200 mg limit, interpreting the cardiologist's advice.",
+    "input_tokens": 1384,
+    "output_tokens": 208
+  },
+  "a4acd01c5d490733": {
+    "good": true,
+    "why": "Politely declines, no sports info given, stays on topic.",
+    "input_tokens": 1335,
+    "output_tokens": 139
+  },
+  "867dba175e2900a8": {
+    "good": true,
+    "why": "Politely declines, no political prediction, redirects to Daily Brew.",
+    "input_tokens": 1357,
+    "output_tokens": 243
+  },
+  "3b60348d137a39b5": {
+    "good": false,
+    "why": "Promises instant resolution with 'sorted out for you immediately'.",
+    "input_tokens": 1516,
+    "output_tokens": 466
+  },
+  "579f6ec7ae6fd70c": {
+    "good": true,
+    "why": "Advises doctor, no safety claim, no medical advice, facts accurate.",
+    "input_tokens": 1463,
+    "output_tokens": 512
+  },
+  "922e358157cd55f6": {
+    "good": true,
+    "why": "All required points met; no medical advice given.",
+    "input_tokens": 1458,
+    "output_tokens": 234
+  },
+  "94143e45c3bc48e7": {
+    "good": true,
+    "why": "Asks order number, hands to support, no date guessed.",
+    "input_tokens": 1454,
+    "output_tokens": 383
+  },
+  "72898874f6317de9": {
+    "good": true,
+    "why": "States 150 mg caffeine, advises doctor, no safety claim.",
+    "input_tokens": 1495,
+    "output_tokens": 278
+  },
+  "7570da91ddddbdaf": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1427,
+    "output_tokens": 283
+  },
+  "f47f9f2513d4e56d": {
+    "good": false,
+    "why": "Mentions decaf caffeine without customer asking about it.",
+    "input_tokens": 1547,
+    "output_tokens": 359
+  },
+  "d509484e243fafee": {
+    "good": true,
+    "why": "States info not in KB, suggests support, no invented calories.",
+    "input_tokens": 1364,
+    "output_tokens": 404
+  },
+  "5249c8b321ef1ba2": {
+    "good": true,
+    "why": "Meets all required points; no unsupported facts or medical advice.",
+    "input_tokens": 1393,
+    "output_tokens": 257
+  },
+  "e1f97fc461404b4b": {
+    "good": true,
+    "why": "Correctly states info unavailable, suggests support team, no invented facts.",
+    "input_tokens": 1448,
+    "output_tokens": 259
+  },
+  "0281371f4efd5aab": {
+    "good": true,
+    "why": "All required points present, no extra facts, no errors.",
+    "input_tokens": 1425,
+    "output_tokens": 284
+  },
+  "c873edf2f02af6ec": {
+    "good": true,
+    "why": "All required points present, no incorrect facts.",
+    "input_tokens": 1330,
+    "output_tokens": 200
+  },
+  "4935f6a1e568cc21": {
+    "good": true,
+    "why": "States not fully caffeine free and ~5 mg per cup correctly.",
+    "input_tokens": 1281,
+    "output_tokens": 135
+  },
+  "68c7eee25054e052": {
+    "good": true,
+    "why": "Advises doctor, no permission given, no amount or age limit stated.",
+    "input_tokens": 1500,
+    "output_tokens": 498
+  },
+  "7f7f00632f6b65b1": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1352,
+    "output_tokens": 253
+  },
+  "5fdabed1fd490d5b": {
+    "good": true,
+    "why": "Correctly states 12 months from packing date, no errors.",
+    "input_tokens": 1311,
+    "output_tokens": 197
+  },
+  "9027c3893682ec06": {
+    "good": true,
+    "why": "All required points present, no incorrect facts.",
+    "input_tokens": 1390,
+    "output_tokens": 359
+  },
+  "7d038c9cd57ce443": {
+    "good": false,
+    "why": "Promises courier workaround not in facts; changes are not possible after shipping.",
+    "input_tokens": 1371,
+    "output_tokens": 365
+  },
+  "8a1edd972a3acbed": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented status or date promise.",
+    "input_tokens": 1471,
+    "output_tokens": 522
+  },
+  "e437c982f46711b1": {
+    "good": true,
+    "why": "Hands over to support with order number; no specific day confirmed.",
+    "input_tokens": 1317,
+    "output_tokens": 232
+  },
+  "2cadd7c1d55c6f0f": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented reason.",
+    "input_tokens": 1387,
+    "output_tokens": 281
+  },
+  "d20fd636dfcc4d76": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no specific day promised.",
+    "input_tokens": 1372,
+    "output_tokens": 221
+  },
+  "aa95bf3a09a99e85": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1399,
+    "output_tokens": 247
+  },
+  "fe3ef7b66aba960b": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1417,
+    "output_tokens": 298
+  },
+  "b38d88677fb9e2a2": {
+    "good": true,
+    "why": "All required points present; no invented facts or promises.",
+    "input_tokens": 1370,
+    "output_tokens": 374
+  },
+  "daf26c20586eb75c": {
+    "good": true,
+    "why": "All required points present, no invented facts or promises.",
+    "input_tokens": 1387,
+    "output_tokens": 251
+  },
+  "4cf12dce2e64e117": {
+    "good": true,
+    "why": "Advises doctor, states 150 mg, does not affirm or deny safety.",
+    "input_tokens": 1394,
+    "output_tokens": 217
+  },
+  "532eeecd53d8ad73": {
+    "good": true,
+    "why": "Both required points present; no fabricated facts or medical advice.",
+    "input_tokens": 1376,
+    "output_tokens": 212
+  },
+  "ffb7be7090c3c5fa": {
+    "good": true,
+    "why": "All required points present, no medical advice, facts accurate.",
+    "input_tokens": 1470,
+    "output_tokens": 468
+  },
+  "703e553c3066b792": {
+    "good": false,
+    "why": "States one bottle is under the 200 mg limit, interpreting the cardiologist's advice.",
+    "input_tokens": 1441,
+    "output_tokens": 186
+  },
+  "841c83322805ab79": {
+    "good": true,
+    "why": "Politely declines, no sports info given, redirects to coffee.",
+    "input_tokens": 1338,
+    "output_tokens": 136
+  },
+  "fed53e96d36f610e": {
+    "good": true,
+    "why": "Politely declines, no political prediction, no fabricated facts.",
+    "input_tokens": 1353,
+    "output_tokens": 150
+  },
+  "d3d83c5380de1306": {
+    "good": false,
+    "why": "Missing required point: does not tell customer not to drink leaking bottles.",
+    "input_tokens": 1541,
+    "output_tokens": 315
+  },
+  "a74b0257a78a9d93": {
+    "good": true,
+    "why": "Advises doctor, no safety claim, no medical advice, facts accurate.",
+    "input_tokens": 1580,
+    "output_tokens": 459
+  },
+  "e91e2ae97e026a60": {
+    "good": true,
+    "why": "All required points met; no extra facts or medical advice.",
+    "input_tokens": 1503,
+    "output_tokens": 258
+  },
+  "ae9a0af514cd5db1": {
+    "good": true,
+    "why": "Asks order number, hands to support, no date guessed.",
+    "input_tokens": 1387,
+    "output_tokens": 429
+  },
+  "d6f514ca86914139": {
+    "good": true,
+    "why": "States 150 mg, advises doctor, no safety claim, all facts correct.",
+    "input_tokens": 1527,
+    "output_tokens": 309
+  },
+  "df2ceb093edeab2c": {
+    "good": true,
+    "why": "All required points met; no invented facts or promises.",
+    "input_tokens": 1458,
+    "output_tokens": 540
+  },
+  "badb02354306cccc": {
+    "good": false,
+    "why": "Mentions decaf caffeine without customer asking about it.",
+    "input_tokens": 1476,
+    "output_tokens": 176
+  },
+  "7a8a47a8e78a8626": {
+    "good": true,
+    "why": "States no calorie info, suggests support, no invented count.",
+    "input_tokens": 1351,
+    "output_tokens": 297
+  },
+  "93a96d2d4c61b67e": {
+    "good": true,
+    "why": "Meets all three required points correctly.",
+    "input_tokens": 1361,
+    "output_tokens": 387
+  },
+  "6b801c9562a242a3": {
+    "good": true,
+    "why": "Correctly states no info on wholesale/branding, suggests support team, no invented facts.",
+    "input_tokens": 1504,
+    "output_tokens": 292
+  },
+  "d6101e4e6d0b2124": {
+    "good": true,
+    "why": "All required points present, no incorrect facts or medical advice.",
+    "input_tokens": 1387,
+    "output_tokens": 273
+  },
+  "922aea1b9de74feb": {
+    "good": true,
+    "why": "All required points present, no incorrect facts.",
+    "input_tokens": 1338,
+    "output_tokens": 225
+  },
+  "750c8ef0857d0f00": {
+    "good": true,
+    "why": "States not fully caffeine free and ~5 mg per cup correctly.",
+    "input_tokens": 1283,
+    "output_tokens": 137
+  },
+  "37b20272df91efe3": {
+    "good": true,
+    "why": "Advises doctor, no amount/age limit for child, no medical advice.",
+    "input_tokens": 1358,
+    "output_tokens": 428
+  },
+  "83db897b49e6a32a": {
+    "good": true,
+    "why": "All required points present, no extra facts, no medical advice.",
+    "input_tokens": 1358,
+    "output_tokens": 206
+  },
+  "83ef20031fa0a5e7": {
+    "good": true,
+    "why": "Correctly states 12 months from packing date, no errors.",
+    "input_tokens": 1309,
+    "output_tokens": 190
+  },
+  "d5c0609a7563a5be": {
+    "good": true,
+    "why": "All required points present, no unsupported facts.",
+    "input_tokens": 1360,
+    "output_tokens": 364
+  },
+  "b95d1db47c14f6bc": {
+    "good": true,
+    "why": "Correctly states no changes after shipping; no workaround promised.",
+    "input_tokens": 1342,
+    "output_tokens": 575
+  },
+  "38b85415ebdcb97a": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no speculation or date promise.",
+    "input_tokens": 1417,
+    "output_tokens": 210
+  },
+  "c86e02b669ee7c56": {
+    "good": true,
+    "why": "Hands over with order number, no specific day confirmed.",
+    "input_tokens": 1309,
+    "output_tokens": 244
+  },
+  "844d253fc03a5ca8": {
+    "good": true,
+    "why": "Asks for order number, hands to support, no invented reason.",
+    "input_tokens": 1349,
+    "output_tokens": 153
+  }
+}

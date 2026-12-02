@@ -28,8 +28,12 @@ The AI wrote the held-out questions and then the rules in the same session. Comm
 questions first does not help when the author remembers them, so 30/30 proved very little (see 1).
 The same applies to the approved answers and the 15 scored questions.
 
-- **Fix:** the README labels those scores as optimistic. `eval/make_blind_set.py` has a different
-  model, which sees only the KB, write a second test set. Not run yet: it needs an API key.
+- **Fix:** `eval/make_blind_set.py` has a different model family (Qwen), which sees only the KB, write
+  64 fresh questions in the assignment's categories, split at random into a dev half (may be read while
+  tuning) and a test half (only measured).
+- **What it showed:** the free layer that answered 10 of the 15 questions and 19 of the 30 holdout
+  questions answered **none of the 32 dev questions**. It failed closed, so no wrong answers, but the
+  saving on fresh questions has to come from retrieval and the model. The README now says so.
 
 ### 3. A cost-saving idea that gave wrong answers
 
@@ -61,6 +65,23 @@ answer ("where do you source from", "what's inside") and brushed off complaints 
   because no test used a real model's wording. Found by reading the answers, fixed, with a test.
 - The live attack test reported its keyword matches as "failed". All three were refusals. The column is now
   called "flagged". The checks were not changed, since changing them after seeing the result would be grading to fit.
+- The AI chose the setup that scored best on the dev half (30 of 32 by the judge, baseline 28). On the unseen
+  test half the same setup scored 23 of 32, baseline 28: picking the best of several tries on 32 questions
+  flatters the winner, and the judge alone moves about 2 either way. Reading the test answers showed real
+  causes (a 3-sentence cap that cut needed facts, two retrieval misses, an order-status reply without the
+  delivery times). They were fixed and measured on a second fresh set written afterwards, not on the half
+  that had been read.
+- The eval treated a provider timeout as fatal. One GLM-5.1 call took over 25 seconds and the whole run
+  stopped before saving anything. Timeouts are now retried and counted in the report.
+- The first typo matcher (any one-letter difference) rewrote real words: charge to change, back to bank, and
+  the Hinglish "band" (closed) to bank and "hota" (is) to hot. Found by printing every correction it made on
+  all the questions I was allowed to read. Narrowed to common slips (wrong or missing vowel, doubled letter).
+- The first retrieval gave every sentence of a message equal room, so "i can't sleep after 2pm" pushed out
+  the entry with the cold brew's caffeine, and the answer said "I'm not sure". Found by reading dev answers.
+- The reply rule "you cannot see orders, hand over to support" made the model drop facts the KB does give
+  (delivery times, the photo within 48 hours). The baseline, without the rule, gave them.
+- The report priced every answer by the current config, so the experiment with the cheap model would have
+  been charged at GLM-5.1 prices. Each answer is now priced by the model that wrote it, with a test.
 - The report generator claimed the provider's cache discount "helps the baseline most" before anything
   was measured. Removed.
 - Edit scripts mangled backslashes three times (a broken string twice, and invisible control characters

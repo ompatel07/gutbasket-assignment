@@ -17,39 +17,84 @@
     "url": "https://ai-gateway.vercel.sh/typesafe/v1/systemone",
     "key_env": "AI_GATEWAY_API_KEY",
     "id": "typesafe-ai/jev-1.14.0",
-    "usd_per_million": {"input": 0.042, "cached_input": 0.042, "output": 0},
+    "usd_per_million": {
+      "input": 0.042,
+      "cached_input": 0.042,
+      "output": 0
+    },
     "min_confidence": 0.9,
     "max_doubt": 0.3,
     "timeout_s": 2.5
   },
-  "big": {
-    "role": "chat: medical, complaints, several questions at once",
+  "baseline": {
+    "role": "the starter code's 'big model'. Thinking off, like every other version (it adds ~300 hidden output tokens)",
     "provider": "scalemax",
     "id": "glm-5.1",
-    "usd_per_million": {"input": 1.925, "cached_input": 1.925, "output": 3.828},
-    "params": {}
+    "usd_per_million": {
+      "input": 1.925,
+      "cached_input": 1.925,
+      "output": 3.828
+    },
+    "params": {
+      "reasoning_effort": "none"
+    }
+  },
+  "big": {
+    "role": "chat: medical, complaints, several questions at once. The cheap model too: on fresh questions GLM-5.1 here cost 6x more and was not better (README)",
+    "provider": "scalemax",
+    "id": "glm-5.3-flash",
+    "usd_per_million": {
+      "input": 0.1875,
+      "cached_input": 0.1875,
+      "output": 0.625
+    },
+    "params": {
+      "reasoning_effort": "low"
+    }
   },
   "small": {
-    "role": "chat: everything else. Same model as big until a cheaper one is chosen, so routing saves nothing yet",
+    "role": "chat: everything else",
     "provider": "scalemax",
-    "id": "glm-5.1",
-    "usd_per_million": {"input": 1.925, "cached_input": 1.925, "output": 3.828},
-    "params": {}
+    "id": "glm-5.3-flash",
+    "usd_per_million": {
+      "input": 0.1875,
+      "cached_input": 0.1875,
+      "output": 0.625
+    },
+    "params": {
+      "reasoning_effort": "low"
+    }
   },
   "judge": {
-    "role": "backend: marks answers during evaluation, never talks to customers",
-    "provider": "groq",
-    "id": "qwen/qwen3.8-27b",
-    "usd_per_million": {"input": 0.80, "cached_input": 0.80, "output": 4.00},
-    "params": {"reasoning_effort": "none"}
+    "role": "backend: marks answers during evaluation, never talks to customers. Another model family than the chat models",
+    "provider": "scalemax",
+    "id": "qwen-3.8-27b",
+    "usd_per_million": {
+      "input": 0.2,
+      "cached_input": 0.2,
+      "output": 0.6
+    },
+    "params": {
+      "reasoning_effort": "low"
+    },
+    "max_output_tokens": 3000,
+    "timeout_s": 90
   },
   "writer": {
-    "role": "backend: writes the blind test set, never talks to customers",
-    "provider": "groq",
-    "id": "qwen/qwen3.8-27b",
-    "usd_per_million": {"input": 0.80, "cached_input": 0.80, "output": 4.00},
-    "params": {"reasoning_effort": "none"},
-    "max_output_tokens": 4000
+    "role": "backend: writes the blind test set, never talks to customers. Another model family than the chat models",
+    "provider": "scalemax",
+    "id": "qwen-3.8-27b",
+    "usd_per_million": {
+      "input": 0.2,
+      "cached_input": 0.2,
+      "output": 0.6
+    },
+    "params": {
+      "reasoning_effort": "low",
+      "temperature": 0.9
+    },
+    "max_output_tokens": 12000,
+    "timeout_s": 240
   },
   "prices_source": "api.scalemax.pro/token/v1/models and ai-gateway.vercel.sh/v1/models (both public), read 2026-12-01. ScaleMax lists no cached-input discount",
   "usd_inr": 92.31,

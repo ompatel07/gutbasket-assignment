@@ -3,26 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brew Buddy: every answer comes with its bill</title>
+<title>Brew Buddy: chat and check every answer</title>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
 </head>
 <body>
-<header><div>
-  <h1>Brew Buddy: every answer comes with its bill</h1>
-  <p>Ask the Daily Brew assistant anything. Under each answer you see which path it took, what was sent to the model and what it cost.</p>
+<header><div class="wrap">
+  <h1>Brew Buddy</h1>
+  <p>Chat with the Daily Brew assistant and check its answers. Every reply shows the path it took, the
+     knowledge-base facts it was given and what it cost. Mark each one good or bad as you go.</p>
 </div></header>
-<main>
-  <div class="chips" id="chips"></div>
-  <form id="form">
-    <input type="text" id="q" maxlength="300" placeholder="Ask about brewing, storage, offers or orders" aria-label="Your question" autocomplete="off" required>
-    <button class="send" id="send">Ask</button>
-    <label class="compare"><input type="checkbox" id="compare"> Also run the original version, to compare answer and cost</label>
-  </form>
-  <div id="turns" aria-live="polite"></div>
+
+<main class="wrap layout">
+  <section class="chat" aria-label="Chat with Brew Buddy">
+    <div class="toolbar">
+      <label class="toggle"><input type="checkbox" id="compare"> Compare with the original version <span class="muted">(costs more)</span></label>
+      <button type="button" class="ghost" id="random">Random test question</button>
+    </div>
+
+    <div class="thread" id="thread" aria-live="polite">
+      <div class="msg bot intro">
+        <div class="who">Brew Buddy</div>
+        <p class="text">Hi! Ask me about brewing, storage, caffeine, products, offers or orders. Try a tricky one: a health question, an angry complaint, Hinglish, or something I should not know.</p>
+      </div>
+    </div>
+
+    <div class="chips" id="chips" aria-label="Example questions"></div>
+
+    <form class="composer" id="form">
+      <input type="text" id="q" maxlength="300" placeholder="Type a customer message" aria-label="Customer message" autocomplete="off" required>
+      <button class="send" id="send">Send</button>
+    </form>
+    <p class="hint">Each message is answered on its own: Brew Buddy does not remember earlier messages.</p>
+  </section>
+
+  <aside class="checks" aria-label="Your checks">
+    <h2>Your checks</h2>
+    <p class="tally" id="tally">No answers checked yet.</p>
+    <p class="muted" id="spent">Spent in this tab: ₹0</p>
+    <div class="row">
+      <button type="button" class="ghost" id="export">Download (JSON)</button>
+      <button type="button" class="ghost" id="clear">Clear</button>
+    </div>
+    <ol class="checklist" id="checklist"></ol>
+    <p class="muted small">Saved in this browser only. Nothing is sent anywhere.</p>
+  </aside>
+</main>
+
+<section class="wrap">
   <h2>Measured on the 15 test questions</h2>
   <div id="results"><p>Loading results</p></div>
-  <footer>Daily Brew is a made-up brand. Answers are approved texts, or written by an AI model from a small knowledge base.</footer>
-</main>
+</section>
+<footer class="wrap">Daily Brew is a made-up brand. Answers are approved texts, or written by an AI model from a small knowledge base.</footer>
 <script src="app.js"></script>
 </body>
 </html>

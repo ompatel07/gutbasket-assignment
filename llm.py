@@ -61,7 +61,20 @@ for _stream in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252, whi
 
 
 def chat(system, user, tier="big"):
-    """Call the model configured as `tier`. Returns (text, input_tokens, output_tokens)."""
+    """Call the model configured as `tier`. Returns (text, input_tokens, output_tokens).
+
+    If that model is down and its role names a "fallback" role, the fallback answers instead. Which
+    one really answered is in last_call["tier"] and last_call["model"], so it is priced correctly."""
+    try:
+        return call_model(system, user, tier)
+    except ProviderDown:
+        fallback = MODELS[tier].get("fallback")
+        if not fallback:
+            raise
+        return call_model(system, user, fallback)
+
+
+def call_model(system, user, tier):
     model = MODELS[tier]
     provider = MODELS["providers"][model["provider"]]
     key = os.environ.get(provider["key_env"])

@@ -242,7 +242,7 @@ def test_a_provider_hiccup_is_retried_and_not_timed(monkeypatch, bad):
     monkeypatch.setenv(llm.MODELS["providers"][llm.MODELS["big"]["provider"]]["key_env"], "test")
     monkeypatch.setattr(llm.requests, "post", lambda *a, **k: replies.pop(0))
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
-    assert llm.with_retry(llm.chat, "system", "user")[0] == "ok" and replies == []
+    assert llm.with_retry(llm.chat, "system", "user", tier="baseline")[0] == "ok" and replies == []
 
 
 @pytest.mark.parametrize("word, known, typo", [("leek", "leak", True), ("refnd", "refund", True), ("shipp", "ship", True),
@@ -280,4 +280,24 @@ def test_a_timeout_is_retried_and_counted(monkeypatch):
     monkeypatch.setattr(llm.requests, "post", post)
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
     before = llm.provider_errors
-    assert llm.with_retry(llm.chat, "system", "user")[0] == "ok" and llm.provider_errors == before + 1
+    assert llm.with_retry(llm.chat, "system", "user", tier="baseline")[0] == "ok" and llm.provider_errors == before + 1
+
+
+def test_a_down_model_falls_back_and_the_answer_is_priced_by_who_answered(monkeypatch):
+    used = []
+
+    def call_model(system, user, tier):
+        used.append(tier)
+        if tier == "small":
+            raise llm.ProviderDown(1)
+        llm.last_call.update(tier=tier, model=llm.MODELS[tier]["id"])
+        return "fallback answer", 100, 10
+
+    monkeypatch.setattr(llm, "call_model", call_model)
+    monkeypatch.setitem(llm.MODELS["small"], "fallback", "baseline")
+    result = brew_buddy.answer("how strong is the dark one really", cache=AnswerCache("t"))
+    assert used == ["small", "baseline"] and result["tier"] == "baseline" and result["answer"] == "fallback answer"
+
+
+def test_the_judge_never_falls_back_to_the_models_it_judges():
+    assert "fallback" not in llm.MODELS["judge"]

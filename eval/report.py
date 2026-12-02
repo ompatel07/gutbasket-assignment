@@ -1,15 +1,18 @@
 """Turns raw results into the README table. No number in the README table is typed by hand.
 
     python -m eval.report      # rewrites the block between the RESULTS markers in README.md
-                               # and writes public/results.json for the demo page
+                               # and writes public/results.json and public/samples.json for the chat page
 """
 import json
 import re
 from statistics import mean, median
 
+import yaml
+
 import llm
 from eval.judge import answer_key
 from eval.offline import check_approved, check_cache, check_free, check_routing
+from eval.run import load_questions as run_questions
 
 RESULTS = llm.ROOT / "results"
 LABELS = {
@@ -198,8 +201,20 @@ def blind_markdown():
     return "\n".join(out)
 
 
+def samples():
+    """Questions for the chat page's "random test question" button: the 15 questions and the dev halves
+    of the fresh sets, each with what a good answer contains, so a person can check the reply."""
+    out = [{"q": q, "good": good, "set": "the 15 questions"} for q, good in run_questions()]
+    for name in ("blind", "blind2"):
+        path = llm.ROOT / "eval" / f"{name}.yaml"
+        if path.exists():
+            rows = yaml.safe_load(path.read_text(encoding="utf-8"))
+            out += [{"q": r["q"], "good": r["good"], "set": f"fresh {name} (dev half)"} for r in rows if r["split"] == "dev"]
+    return out
+
+
 def main():
-    summaries = [s for s in (summarise(n) for n in LABELS) if s]
+    summaries =[s for s in (summarise(n) for n in LABELS) if s]
     markdown = (build_markdown(summaries) if summaries else "_Not measured yet._") + blind_markdown()
     readme = llm.ROOT / "README.md"
     if readme.exists():
@@ -210,6 +225,7 @@ def main():
     public = llm.ROOT / "public"
     if public.exists():
         (public / "results.json").write_text(json.dumps(summaries, indent=2, ensure_ascii=False), encoding="utf-8")
+        (public / "samples.json").write_text(json.dumps(samples(), indent=1, ensure_ascii=False), encoding="utf-8")
     print(markdown)
 
 

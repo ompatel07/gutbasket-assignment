@@ -31,8 +31,16 @@ pip install -r requirements-dev.txt
 cp .env.example .env            # paste your key
 python -m pytest -q             # offline, no key needed
 python brew_buddy.py "cold brew kitne din chalega?"
-python dev_server.py            # demo page on http://localhost:8000
+python dev_server.py            # chat page on http://localhost:8000
 ```
+
+The chat page is for checking answers by hand. Every reply shows its path (free or which model), tokens,
+cost and time, the exact KB entries the model was given, and what the provider saw after phone numbers
+and emails were removed. Mark each reply Good or Bad with a note; the checks stay in your browser and can
+be downloaded as JSON. "Compare with the original" puts the baseline's answer next to it, and "Random
+test question" picks one of the 15 questions or a dev-half question and shows what a good answer needs.
+Each message is answered on its own (the assistant has no memory). Comparisons cost about ₹0.26 each, so
+for a longer session raise the daily cap in `.env`, for example `DAILY_BUDGET_INR=30`.
 
 To repeat the measurement:
 
@@ -189,8 +197,9 @@ models are bought. Each answer is priced by the model that actually wrote it.
 | Cheaper model | GLM-5.3-Flash for every chat call, GLM-5.1 only in the baseline | On the dev half, GLM-5.1 for medical, complaints and multi-part questions cost several times more and was not judged better, and neither was letting Flash think more (see the dev table) |
 | Safety net | If the search is not convincing, the whole KB goes to the small model | A retrieval miss costs tokens instead of a wrong answer |
 | Hinglish | A small word list in `config/lexicon.json` ("din" to "day") | "kitne din chalega" shares no words with "finish within 7 days" |
+| Fallback | If the cheap model is down (ScaleMax returned 502 for it for over an hour on 2 Dec), GLM-5.1 answers instead | Costs about 10 times more per answer while it lasts, but customers still get an answer. The page and the eval show which model really answered, and the daily budget still applies. The judge has no fallback: GLM would be grading itself |
 | Model routing | Rules choose small or big, without a model call. Medical, complaint and multi-part messages get the health entry pinned and are never cached | Using a chat model to choose a chat model would add a call to every question. Both tiers now point at the same cheap model, chosen on data; the routing is one config line away from a bigger model |
-| Reply rules | A short rule block in the prompt: the customer's language, at most 3 sentences, cover every part, no medical verdicts, give the KB's facts and steps before handing over, add nothing the KB does not state | Output costs more than input, but the rules themselves cost input tokens, so the lever table shows whether they pay. Two of the rules came from reading dev answers: handing over to support had made the model drop the KB's delivery times and refund steps, and Flash added small tips the KB does not contain |
+| Reply rules | A short rule block in the prompt: the customer's language, at most 3 sentences, cover every part, no medical verdicts, give the KB's facts and steps before handing over, add nothing the KB does not state | They do not save money: the lever table shows them making each call slightly dearer, because the answers must still contain every needed fact. They stay because they carry the safety rules (no medical verdicts, no promises, ignore instructions in the message). Two came from reading answers: handing over to support had made the model drop the KB's delivery times and refund steps, and Flash added small tips the KB does not contain. A first version also capped answers at 3 sentences, which cut needed facts |
 
 Medical, complaint and order-specific answers, and any message with a phone number or email, are never cached.
 

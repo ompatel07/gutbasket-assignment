@@ -50,7 +50,8 @@
     },
     "params": {
       "reasoning_effort": "low"
-    }
+    },
+    "fallback": "baseline"
   },
   "small": {
     "role": "chat: everything else",
@@ -63,7 +64,8 @@
     },
     "params": {
       "reasoning_effort": "low"
-    }
+    },
+    "fallback": "baseline"
   },
   "judge": {
     "role": "backend: marks answers during evaluation, never talks to customers. Another model family than the chat models",

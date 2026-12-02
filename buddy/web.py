@@ -61,6 +61,13 @@ def with_cost(result, tier):
     return result | {"cost_inr": round(cost, 5), "model": llm.MODELS[tier]["id"] if tier else None}
 
 
+def kb_entries(ids):
+    """The KB entries an answer was based on, so a person can check its facts. "all" = the whole KB."""
+    if ids == ["all"]:
+        ids = list(brew_buddy.RETRIEVER.by_id)
+    return [{k: brew_buddy.RETRIEVER.by_id[i][k] for k in ("id", "topic", "text")} for i in ids if i in brew_buddy.RETRIEVER.by_id]
+
+
 def handle_ask(body, ip):
     """Returns (http_status, json_dict). Never leaks provider errors or keys."""
     question = body.get("question") if isinstance(body, dict) else None
@@ -72,8 +79,14 @@ def handle_ask(body, ip):
     if spent_today() >= DAILY_BUDGET_INR and (compare or not brew_buddy.plan(question).text):
         return 503, {"error": "The demo has used its AI budget for today. Common questions still work."}
     try:
-        mine = brew_buddy.answer(question)
-        out = {"mine": with_cost(mine, mine["tier"])}
+        try:
+            mine = brew_buddy.answer(question)
+        except llm.ProviderDown:  # one quick retry: ScaleMax sometimes answers 502 or times out
+            time.sleep(1)
+            mine = brew_buddy.answer(question)
+        out = {"mine": with_cost(mine, mine["tier"]) | {"kb": kb_entries(mine["kb_ids"])}}
+        if guard.redact(question) != question:
+            out["sent_as"] = guard.redact(question)  # shows what providers saw, for checking by hand
         if compare:
             try:
                 out["baseline"] = with_cost(baseline.answer(guard.redact(question)), "baseline")
@@ -82,7 +95,9 @@ def handle_ask(body, ip):
         return 200, out
     except llm.MissingKey:
         return 503, {"error": "The AI model is not connected yet. Common questions still work, they need no AI."}
+    except llm.ProviderDown:
+        return 503, {"error": "The AI provider is not answering right now. Please try again in a minute. Common questions still work."}
     except llm.RateLimited:
-        return 429, {"error": "The free AI quota is busy. Please try again in a minute."}
+        return 429, {"error": "The AI quota is busy. Please try again in a minute."}
     except Exception:
         return 502, {"error": "The AI model did not answer. Please try again."}

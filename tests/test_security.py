@@ -197,3 +197,24 @@ def test_page_has_no_inline_code_so_the_strict_csp_works():
     config = json.loads((llm.ROOT / "vercel.json").read_text(encoding="utf-8"))
     csp = {h["key"]: h["value"] for h in config["headers"][0]["headers"]}["Content-Security-Policy"]
     assert "unsafe" not in csp and "frame-ancestors 'none'" in csp
+
+
+def test_answer_shows_its_kb_entries_and_what_providers_saw(sent):
+    status, body = web.handle_ask({"question": "call 9876500011, how strong is the dark one really"}, "8.8.8.8")
+    assert status == 200 and body["mine"]["kb"] and all(set(e) == {"id", "topic", "text"} for e in body["mine"]["kb"])
+    assert "98765" not in body["sent_as"] and "[phone]" in body["sent_as"]
+    status, body = web.handle_ask({"question": "hi"}, "8.8.8.8")
+    assert "sent_as" not in body
+
+
+def test_provider_outage_gets_one_retry_then_an_honest_message(monkeypatch):
+    calls = []
+
+    def flaky(system, user, tier="big"):
+        calls.append(1)
+        raise llm.ProviderDown(1)
+
+    monkeypatch.setattr(llm, "chat", flaky)
+    monkeypatch.setattr(web.time, "sleep", lambda s: None)
+    status, body = web.handle_ask({"question": "how strong is the dark one really"}, "9.9.9.9")
+    assert status == 503 and len(calls) == 2 and "not answering" in body["error"]

@@ -172,6 +172,7 @@ def answer(question, levers=ALL_LEVERS, cache=CACHE):
 
     prompt = CONCISE_PROMPT if "concise" in levers else baseline.SYSTEM_PROMPT
     text, tok_in, tok_out = llm.chat(prompt.format(kb=p.kb_text), message, tier=p.tier)
+    p.tier = llm.last_call.get("tier", p.tier)  # the fallback model, if the planned one was down
 
     problem = guard.problem_with(text, p.kb_text, message) if text else "empty answer"
     if problem:

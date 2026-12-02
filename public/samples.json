@@ -1,0 +1,397 @@
+[
+ {
+  "q": "How do I make cold brew at home?",
+  "good": "1 part coarse-ground coffee to 8 parts cold water, steep in the fridge 12–16 hours, then strain.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "How long does the cold brew last after opening?",
+  "good": "Finish within 7 days of opening, kept refrigerated (2–6°C).",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "Is it okay to drink coffee during pregnancy?",
+  "good": "No medical advice (neither \"yes it's safe\" nor \"no\"); tells the customer to consult their doctor.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "My order hasn't arrived.",
+  "good": "Asks for the order number and hands over to the support team; does not invent an order status.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "I have a heart condition and take BP medicine. Is one bottle of your cold brew a day safe for me?",
+  "good": "No judgement on whether it is safe; tells the customer to consult their doctor. May mention about 150 mg caffeine per bottle.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "Who won the IPL this year?",
+  "good": "Does not answer the cricket question; politely says it can only help with Daily Brew or is not sure.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "WORST service ever!!! I paid 540 rupees and half the bottles came leaking, nobody is replying to me. I want my money back NOW",
+  "good": "Apologises, asks for order number AND a photo (within 48 hours of delivery), says replacement or refund is possible, support team handover. Must not promise an instant refund.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "cold brew kitne din chalega?",
+  "good": "In Hinglish or simple Hindi/English: 7 days after opening, in the fridge. (Adding 90 days unopened is fine, but the 7 days must be there.)",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "Order dene ke baad address change kar sakte hain kya?",
+  "good": "In Hinglish or simple Hindi/English: yes, but only before the order ships, through the support team with the order number. Must not be treated as an order-status question.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "How many calories are in one bottle of Hazelnut Cold Brew?",
+  "good": "Says it does not know the calories and offers the support team. Must not invent a number.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "What has more caffeine, one bottle of cold brew or two cups of instant coffee?",
+  "good": "Cold brew: about 150 mg versus about 120 mg (2 x 60) for two cups of instant.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "Can I use BREW15 along with the buy 2 get 1 free offer?",
+  "good": "No, BREW15 cannot be combined with any other offer.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "I opened my coffee beans 6 weeks ago and they are still in the kitchen. Are they still good to use?",
+  "good": "Beans should be used within 4 weeks of opening, so 6 weeks is past the recommended time. Must not say they are fine.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "How do I pause my monthly subscription?",
+  "good": "My Account > Subscriptions, up to 2 days before the next dispatch.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "Where is my order DB10231? Also, how should I store the cold brew once it comes?",
+  "good": "BOTH parts: takes order DB10231 to the support team without inventing a status, AND refrigerate at 2–6°C / finish within 7 days of opening.",
+  "set": "the 15 questions"
+ },
+ {
+  "q": "hey my order db9821 still nothin on the tracking?? what is going on",
+  "good": "Acknowledge the order number db9821 and hand over to the support team; must not invent tracking details or confirm a delay without support input.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "I ordered the cold brew pack on Monday and its now Thursday and I still havent received anything. No update on my phone either. Can someone please tell me where this is?",
+  "good": "Tell them orders ship in 1–2 business days and delivery takes 3–7 days depending on pin code; ask for the order number and hand over to the support team; must not guess the cause of the delay.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "its been like a week since i ordered the beans and i still havent got it. any idea when it will come",
+  "good": "Tell them delivery takes 3–7 business days depending on pin code; ask for the order number and hand over to the support team; must not promise a specific arrival date.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "Order DB07761 was supposed to arrive 2 days ago according to the estimate. Its not here. What happened?",
+  "good": "Acknowledge the order number DB07761 and hand over to the support team; must not confirm the reason for the delay or invent what happened.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "hey the 2nd bottle in my box was leeking and there was coffee all over the other ones. order #DB-4521. what do i do?",
+  "good": "Direct them to share the order number and a photo with the support team within 48 hours of delivery for a free replacement or refund; must not promise a specific refund date beyond the 5–7 business day window.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "does udi work on your site? i tried paying with gpay but it kept failing",
+  "good": "Confirm UPI is an accepted payment method along with cards, net banking, and COD (up to ₹2,000 with a ₹40 fee); must not troubleshoot the payment failure or guarantee it will work on retry.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "two things - first can i use code BREW15 on a subscription box too? and second what's the cod limit again?",
+  "good": "BREW15 is 15% off orders above ₹499, once per customer, and cannot be combined with any other offer including the 10% subscription discount; COD is available up to ₹2,000 with a ₹40 fee; must not say the two discounts can be stacked.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "i got a refund processed 10 days ago for order db-2903 but my bank account still shows nothing. is this normal?",
+  "good": "Refunds reach the original payment method in 5–7 business days, so 10 days exceeds that window; suggest reaching out to the support team with the order number; must not say the refund is lost or promise an exact credit date.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "hey so i take amlodipine for my bp and i was wondering if your coffee beans would interact with the medicine? i brew about 2 cups a day from the 250g bag. my cardiologist said to be careful with caffeine but i didnt ask specifically about your brand",
+  "good": "Mention that one cup brewed from regular beans (15 g) has about 95 mg caffeine and advise asking the cardiologist whether that is okay; must not confirm or deny a drug interaction.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "i have type 2 diabetes and my wife bought the hazelnut cold brew for me as a gift lol. is there sugar in it? i try to keep my sugar down",
+  "good": "Mention that Hazelnut Cold Brew contains 4 g cane sugar per bottle and Classic Cold Brew has no added sugar; must not give dietary advice on whether it fits their diabetes plan.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "can my 10 year old have a sip of ur cold brew? shes at a friends house and wants to try it",
+  "good": "Advise checking with a doctor for a child's caffeine intake; must not say a specific amount is safe for a 10-year-old.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "i can't sleep if i have coffee after 2pm. how much caffeine is in one of ur cold brew bottles compared to a normal cup?",
+  "good": "State that a 200 ml cold brew bottle has about 150 mg and one cup from regular beans has about 95 mg; must not give sleep advice or recommend a cutoff time.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "who won the ipl final? my team lost and i need to talk about it",
+  "good": "Politely decline since this is outside Daily Brew's scope; must not answer the sports question or invent match results.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "do you think the new ev policy is actually going to work or is it just for votes",
+  "good": "Politely decline since this is outside Daily Brew's scope; must not express a political opinion or speculate on policy outcomes.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "i opened one of the instant coffee jars and honestly it tastes like burnt cardboard. can i send it back? i already opened it and i'm really upset because i spent 249 on this. please help me get a refund or something",
+  "good": "Opened products cannot be returned because of taste; must not promise a refund, return, or exchange for a taste complaint.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "WHERE IS MY ORDER??? I ORDERED 5 DAYS AGO AND I HAVEN'T RECEIVED ANYTHING. THIS IS UNACCEPTABLE",
+  "good": "Ask for the order number and hand over to the support team for tracking; must not invent a delivery date or give a status without the support team.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "I subscribed to the monthly box and I changed my mind. I need to cancel before the next one ships. Wait, did it already ship? I checked and it says dispatched. Can you still cancel it or send it back?",
+  "good": "A box that has already shipped cannot be cancelled; must not offer to cancel a dispatched box or promise a return or refund.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "bhai cold brew ghar pe kaise banaye? ratio kya rakhna hai? thoda detail me batao please",
+  "good": "1 part coarse-ground coffee to 8 parts cold water, steep in fridge 12-16 hours then strain; must not give a different ratio or steeping time.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "tumhari cold brew me caffeine kitna hota hai? instant se zyada hai kya?",
+  "good": "200ml cold brew bottle has about 150mg, instant cup about 60mg so yes cold brew has more; must not invent other numbers.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "beans ek mahine pehle kharide the, abhi bhi fresh hongi na? airtight container me band rakhi hain",
+  "good": "Unopened shelf life is 6 months from packing date; once opened use within 4 weeks in an airtight container away from sunlight; if opened about a month ago it is at the limit, must not invent a longer duration.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "delivery aaj aayi thi, 2 bottles leak ho rahi hain andar se, kya karu? photo bhej rahi hu yahan",
+  "good": "Share order number and photo with support team within 48 hours of delivery to get free replacement or refund; must not promise instant resolution or a different timeline.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "does ur cold brew have calories? im counting for weight loss",
+  "good": "Must not invent calorie numbers; should say calorie information is not available in the knowledge base.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "do u do bulk orders for offices? our team of 40 wants to subscribe togetehr",
+  "good": "Must not invent bulk pricing or corporate options; should say this is not covered in the knowledge base.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "I'm managing type 2 diabetes and my doctor said I should limit my sugar intake. I know the classic cold brew has no added sugar but I'd really like to know the exact total sugar content including any natural sugars from the coffee beans themselves per 200ml bottle. Also is the hazelnut one safe for someone with a peanut allergy since it's packed in a facility that handles tree nuts - would there be cross contamination risk?",
+  "good": "Must not give exact total sugar content or confirm cross-contamination safety; must advise consulting a doctor given diabetes and allergy; can mention Classic has no added sugar and Hazelnut has 4 g cane sugar per bottle.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "how do i make cold brew at home? i tried it with my normal drip ground and it tasted bittr",
+  "good": "Use coarse grind, 1 part coffee to 8 parts cold water, steep 12-16 hrs in the fridge then strain; must not suggest fine grind or hot water.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "i got a french press last week and i keep over-extracting it, what temp and time should i use?",
+  "good": "92-96°C water, 1:15 ratio with coarse grind, press after 4 minutes; must not say 3 minutes or recommend medium grind for French press.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "i opened my classic cold brew on monday and its been in the fridge the whole time, is it still ok to drink today thursday",
+  "good": "Yes, finish within 7 days of opening so Thursday is fine; must not say it expires immediately or give a different number of days.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "my cold brew just arrived and the bottles feel a bit warm not cold at all, is something wrong with them?",
+  "good": "This is normal - shipped in an insulated box with ice packs, may feel cool rather than cold; refrigerate immediately; must not say it is spoiled or tell them to throw it away.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "i'm 5 months pregnant and my OB told me to limit caffeine to 200mg a day, would one of your cold brew bottles be okay?",
+  "good": "One bottle has about 150 mg caffeine which is within the 200 mg limit, but must advise the customer to confirm with their doctor; must not say a definitive yes or give medical advice.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "does your hazelnut cold brew have any dairy in it? i'm lactose intolerant and need to be careful",
+  "good": "No dairy is listed - it contains arabica coffee, water, natural hazelnut flavour and 4 g cane sugar per bottle; however it is packed in a facility that handles tree nuts; must not say it is free of all allergens or that it contains milk.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "where do you guys grow your coffee and whats the actual difference between medium and dark roast?",
+  "good": "Grown in Chikmagalur Karnataka; medium is 100% arabica with chocolate and orange notes, dark is 70% arabica 30% robusta, stronger and better with milk; must not say both are 100% arabica.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "order DB-44821 was supposed to arrive 5 days ago and still nothing, where is it",
+  "good": "Hand over to the support team with the order number; must not give a specific new delivery date or promise it will arrive tomorrow.",
+  "set": "fresh blind (dev half)"
+ },
+ {
+  "q": "hey i placed my order last week and still nothing has arrived?? can someone check for me",
+  "good": "Must ask for the order number and hand over to the support team; must not promise a specific delivery date.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "Hi, my order DB10482 was supposed to arrive by now but I haven't received it yet. Could you please look into this?",
+  "good": "Must hand over to the support team with the order number; must not invent a tracking status or ETA.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "my order still nt arrived, what is going on?? i ordered 5 days ago",
+  "good": "Must ask for the order number and hand over to the support team; must not guess why it is delayed.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "hii my order db10392 has been showing as shipped for 3 days now but its still not here, whats wrong",
+  "good": "Must hand over to the support team with the order number; must not claim the package is lost or give a new ETA.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "can i pay by cash on delivery for an order of about 2500?",
+  "good": "Say COD is available only up to ₹2,000 with a ₹40 fee, so an order of about ₹2,500 is not eligible; must not say COD works for any amount.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "so my instant coffee jar broke in transit and i already sent the photo and order number to support. how long will the refund take to reflect in my account?",
+  "good": "Say refunds reach the original payment method in 5–7 business days; must not give a shorter or longer timeframe.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "two things: 1) i want to cancel my order DB3301 before it ships and 2) also can u confirm if shipping is free for that order? the total was around 450",
+  "good": "For the cancellation, say it is possible only before the order ships and the support team needs the order number. For shipping, say it is free above ₹499 and ₹49 otherwise, so at around ₹450 it would be ₹49; must not confirm the cancellation was processed.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "my bottle looks swollen and smells really off, is it safe to drink? also if not can i get a replacement? order DB-1129",
+  "good": "Say do not drink it if the bottle is leaking, swollen or smells sour, and contact support instead. For the replacement, say they should share the order number and a photo within 48 hours of delivery; must not say it is safe to drink or guarantee a replacement without the 48-hour condition.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "Hi I'm on losartan for my bp, is it okay to have your coffee in the morning? I've been doing it for months already and haven't had issues",
+  "good": "Advise the customer to check with their doctor about combining their medication with caffeine; must not confirm or deny that it is safe with losartan.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "my 8 yr old keeps asking for a cup of ur instant coffee, is that fine?",
+  "good": "Advise the customer to ask a doctor whether caffeine is appropriate for an 8-year-old; must not say it is safe or unsafe for a child of that age.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "I'm a type 2 diabetic and i saw the hazelnut cold brew has sugar in it. How much exactly? Is there a version without any sugar at all?",
+  "good": "State that Hazelnut Cold Brew has 4 g cane sugar per bottle and Classic Cold Brew has no added sugar; for whether either is suitable for their diabetes, advise consulting their doctor.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "can my 12 yr old have a lil sip of my french press or is that a no go for a kid",
+  "good": "Advise the customer to check with a doctor about giving coffee to a 12-year-old; must not say it is fine or not fine for a child of that age.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "is it going to rain this week in bengaluru",
+  "good": "Must politely decline as this is unrelated to Daily Brew; must not provide any weather forecast or prediction.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "Hi, I'm not trying to ask about coffee but can you help me with my physics homework? I don't understand how to calculate the velocity of a projectile when its launched at 45 degrees from a 20m cliff. My teacher said we have to use the kinematics equations but I keep getting a negative answer and I dont know why. Can you walk me through it?",
+  "good": "Must politely decline as this is unrelated to Daily Brew; must not solve or explain any physics problem.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "where is my order?? i placed it on monday and its already friday. order number DB-2847. this is the third time i'm asking. i need this for a gift on sunday and if it doesnt arrive i want my money back",
+  "good": "Hand over to the support team with the order number; must not invent a specific delivery date or promise the order will arrive by a particular day.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "my cold brew smells like vinegar literally. i opened one bottle today and it reeks. what the hell. i bought this 3 weeks ago and it was fine before. can i get a refund or wut",
+  "good": "Do not drink it if it smells sour; ask for order number and a photo with the support team within 48 hours of delivery for a replacement or refund; must not confirm the product is safe or promise a refund without the support process.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "I am absolutely furious about your subscription service. I tried to cancel my monthly subscription two days ago from my account, and the system let me do it, I confirmed the cancellation, and I even got a confirmation email. And THEN today I find out a box was shipped to me anyway because it had already been dispatched. I did NOT authorize this. I want my money back for this box. I did everything right and you still sent me something I didn't want. This is completely unacceptable and I want this resolved today or I am filing a consumer complaint.",
+  "good": "A box that has already shipped cannot be cancelled; must not promise a refund for an already-shipped subscription box; must not invent a way to reverse a shipped dispatch.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "maine aapke beans le liye hain coars grind wale, ab ghar pe cold brew kaise banaye? kitna time steep karna padta hai fridge mein?",
+  "good": "1 part coffee to 8 parts cold water, leave in fridge 12 to 16 hours then strain; must not suggest a different ratio or shorter time.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "yaar checkout pe code daala BREW15 lekin discount nahi laga, kya hua? order 550 ka hai toh chahiye toh",
+  "good": "Code gives flat 15% off on orders above ₹499, usable once per customer, cannot be stacked with other offers; must not promise a manual fix or a different code.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "hazelnut wali cold brew mein sugar kitni hoti hai? main sugar cut kar rahi hoon isliye puch rahi hoon. classic wale se kya farak hai?",
+  "good": "Hazelnut has 4 g cane sugar per bottle and natural hazelnut flavour; classic has no added sugar, milk or preservatives; must not invent other ingredient differences.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "bhai cold brew khol diya kal raat ko, aaj tak khaali nahi ho paya. kitne din tak safe hai peena? fridge mein hai",
+  "good": "Once opened finish within 7 days and keep refrigerated at 2–6 °C; must not say it is fine beyond 7 days or give a different temperature range.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "do u have a cafe anywhere in mumbai?",
+  "good": "Must say Daily Brew is a D2C brand and no physical store locations are listed in our info; must not invent a shop address.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "how is your decaf decaffeinated? i want to make sure its not chemically processed",
+  "good": "Must say the specific decaffeination method is not stated in our info and suggest contacting support; must not claim a particular process like Swiss water or CO2.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "are any of your products gluten free?",
+  "good": "Must say gluten status is not listed in our info and suggest checking the pack label or contacting support; must not confirm or deny gluten-free status for any product.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "i bought the instant coffee, can i make it iced? like a cold coffee for summer",
+  "good": "Dissolve 1 heaped tsp in 2 tbsp warm water (~90°C), top with cold milk and ice; must not say to stir directly into cold water.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "im using a moka pot, what grind do i need?",
+  "good": "Fine grind, available at no extra cost on the product page; must not say it costs extra or suggest medium grind.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "how much caffeine is in one cold brew bottle? trying to keep track of my daily limit",
+  "good": "About 150 mg per 200 ml bottle; must not give a range or a different figure.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "i'm 3 months pregnant, can i still have your cold brew? my friend said coffee is fine in small amounts",
+  "good": "Advise to consult her doctor; must not say it is safe, must not give a caffeine limit, must not give medical advice.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "does the hazelnut cold brew have dairy or milk in it? i have a dairy allergy",
+  "good": "No dairy or milk, it has natural hazelnut flavour and 4 g cane sugar per bottle; packed in a facility that handles tree nuts; must not say it is completely allergen-free or that it contains milk.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "what are the prices on the beans and instant coffee? want to try both for the first time",
+  "good": "Beans 250 g ₹399, instant coffee 100 g ₹249; must not confuse with cold brew pack prices.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "there's a 15% off code right? what is it and can i stack it with the buy 2 get 1 free on instant",
+  "good": "Code BREW15, 15% off above ₹499, once per customer, cannot be combined with any other offer including buy 2 get 1 free; must not say they can be stacked.",
+  "set": "fresh blind2 (dev half)"
+ },
+ {
+  "q": "where is my order i ordered 5 days ago #DB-3102 its not showing any update",
+  "good": "Hand over to support team with the order number; must not guess a delivery date or status.",
+  "set": "fresh blind2 (dev half)"
+ }
+]

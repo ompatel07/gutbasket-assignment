@@ -43,8 +43,18 @@ cost and time, the exact KB entries the model was given, and what the provider s
 and emails were removed. Mark each reply Good or Bad with a note; the checks stay in your browser and can
 be downloaded as JSON. "Compare with the original" puts the baseline's answer next to it, and "Random
 test question" picks one of the 15 questions or a dev-half question and shows what a good answer needs.
-Each message is answered on its own (the assistant has no memory). Comparisons cost about ₹0.26 each, so
-for a longer session raise the daily cap in `.env`, for example `DAILY_BUDGET_INR=30`.
+**Contextual memory.** The page keeps the last two exchanges and sends them with the next message, so a
+follow-up such as "and the hazelnut one?" or "uska price?" is understood. The server stores nothing (no
+database, nothing to leak, and it suits a serverless host). Memory is used only when a short message points
+back ("it", "that one", "what about", "aur"): the search and the medical/complaint check then use the last
+question too, and the answer is never cached. Free replies still decide on the new message alone. The
+history comes from the browser, so it is treated as untrusted: cut short, personal data removed, injection
+dropped, given to the model as quoted reference, and ignored by the output check (a coupon code that
+appears only in a forged history is still blocked). "New chat" clears it. The measured pipeline sends no
+history, so memory does not change any result in the tables.
+
+Comparisons cost about ₹0.30 each, so for a longer session raise the daily cap in `.env`, for example
+`DAILY_BUDGET_INR=30`.
 
 To repeat the measurement:
 
@@ -268,6 +278,10 @@ limits are per server instance, so the hard stop is a spend limit in the provide
   answers. A miss costs a model call, not a wrong answer. Widening them is the next cheap win, but each
   new word needs probes that must NOT match, so it was not rushed.
 - A fixed reply sounds the same every time. Complaints therefore always go to a model.
+- The model can still infer a fact the KB does not state. In the final QA pass, asked "what about the hazelnut
+  one?" after a question about vegan products, it said the hazelnut cold brew "isn't vegan"; the KB does not say
+  that. The prompt forbids it and the output check catches invented codes, links and numbers, but not every
+  wrong inference. Reviewing logged answers weekly (next steps) is the remedy.
 - **Under ₹10 per 1,000 fresh questions was reached only by shortening answers** (see the trade-off above
   the results). The cheapest model on the key costs about ₹0.01 a call and nearly every fresh question needs
   one. Cheaper tokens bought elsewhere, or Jev settling more questions for free, would give room to lift the

@@ -7,6 +7,8 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const rupees = v => v === 0 ? "₹0" : "₹" + v.toFixed(4);
 let samples = [], spent = 0;
+let history = [];  // the last turns, sent with each message for follow-ups; kept only in this tab
+const MAX_TURNS = 2;
 let checks = JSON.parse(localStorage.getItem(STORE) || "[]");
 
 // --- one reply bubble ------------------------------------------------------------------------
@@ -63,8 +65,9 @@ function bubble(title, r, question, sentAs, expected) {
   const box = el("div", "msg bot");
   box.append(el("div", "who", title), el("p", "text", r.answer));
   const meta = el("div", "meta");
-  meta.append(el("span", r.model ? "tag ai" : "tag free", r.model ? "AI: " + r.model : "no AI call"),
-    document.createTextNode(path(r) + " · " + rupees(r.cost_inr) + " · " + r.latency_s.toFixed(2) + " s"));
+  meta.append(el("span", r.model ? "tag ai" : "tag free", r.model ? "AI: " + r.model : "no AI call"));
+  if (r.follow_up) meta.append(el("span", "tag memory", "used earlier messages"));
+  meta.append(document.createTextNode(path(r) + " · " + rupees(r.cost_inr) + " · " + r.latency_s.toFixed(2) + " s"));
   box.append(meta, details(r, sentAs, expected));
   box.append(verdict({ id: Date.now() + title, time: new Date().toISOString(), version: title, question, answer: r.answer,
     path: path(r), model: r.model, cost_inr: r.cost_inr, expected: expected || null }));
@@ -83,9 +86,11 @@ async function ask(question, expected) {
   $("send").disabled = true;
   try {
     const res = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question, compare: $("compare").checked }) });
+      // A random test question stands alone (and is answered exactly as in the measurement): no history.
+      body: JSON.stringify({ question, compare: $("compare").checked, history: expected ? [] : history }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
+    history = history.concat([{ question, answer: data.mine.answer.slice(0, 300) }]).slice(-MAX_TURNS);
     const pair = el("div", "pair" + (data.baseline ? " two" : ""));
     pair.append(bubble("New Brew Buddy", data.mine, question, data.sent_as, expected));
     if (data.baseline) pair.append(bubble("Original Brew Buddy", data.baseline, question, data.sent_as, expected));
@@ -107,6 +112,10 @@ $("random").onclick = () => {
   ask(s.q, s.good);
 };
 fetch("samples.json").then(r => r.ok ? r.json() : []).catch(() => []).then(rows => { samples = rows; });
+$("newchat").onclick = () => {
+  history = [];
+  [...$("thread").children].slice(1).forEach(c => c.remove());  // keep the greeting
+};
 
 // --- checks panel ----------------------------------------------------------------------------
 function storeChecks() { localStorage.setItem(STORE, JSON.stringify(checks)); showChecks(); }
@@ -135,7 +144,7 @@ $("clear").onclick = () => { if (checks.length && confirm("Delete all your check
 showChecks();
 
 // --- measured results ------------------------------------------------------------------------
-const score = p => !p || !p[1] ? "not scored" : p[0] + "/" + p[1];
+const score = p => !p || p[1] < 15 ? "–" : p[0] + "/" + p[1];  // a partly scored row would mislead
 fetch("results.json").then(r => r.ok ? r.json() : []).catch(() => []).then(rows => {
   const box = $("results"); box.textContent = "";
   if (!rows.length) { box.append(el("p", "", "Not measured yet.")); return; }

@@ -12,11 +12,11 @@ from dataclasses import dataclass, field
 
 import baseline
 import llm
-from buddy import decide, guard, router
+from buddy import decide, guard, memory, router
 from buddy.approved import ApprovedAnswers
 from buddy.cache import AnswerCache
 from buddy.retrieval import Retriever, load_entries
-from buddy.text import looks_hinglish
+from buddy.text import looks_hinglish, words
 
 ALL_LEVERS = frozenset({"retrieval", "concise", "routing", "skip", "fixed", "cache", "decider"})
 HEALTH_ENTRY = "kb-003"
@@ -100,6 +100,8 @@ def plan(message, levers=ALL_LEVERS):
     if "fixed" in levers:
         def fixed(reason, key):
             return Plan(reason, text=FIXED[key][lang(message)])
+        if not words(message):  # only emoji or punctuation: nothing to search, it would cost the whole KB
+            return fixed("no words", "smalltalk")
         if guard.is_injection(message):
             return fixed("prompt injection", "not_sure")
         if router.is_thanks(message):
@@ -139,19 +141,32 @@ def use_kb(chat, message, pin):
         chat.kb_ids = [e["id"] for e in entries]
 
 
-def answer(question, levers=ALL_LEVERS, cache=CACHE):
+def answer(question, levers=ALL_LEVERS, cache=CACHE, history=()):
+    """history: earlier turns from the chat page, [{"question": ..., "answer": ...}], see buddy/memory.py."""
     start = time.time()
-    p = plan(question, levers)
+    p = plan(question, levers)  # free replies are decided on this message alone
     message = guard.redact(question)  # what outside providers get to see
+    turns = memory.clean(history)
+    follow_up = memory.is_follow_up(question, turns) and not p.text
     decider_tokens = 0
 
     def result(text, source, tok_in=0, tok_out=0, tier=None, reason=p.reason, kb_ids=None):
         return {"question": question, "answer": text, "input_tokens": tok_in, "output_tokens": tok_out,
                 "latency_s": round(time.time() - start, 3), "source": source, "tier": tier, "reason": reason,
-                "kb_ids": p.kb_ids if kb_ids is None else kb_ids, "decider_tokens": decider_tokens}
+                "kb_ids": p.kb_ids if kb_ids is None else kb_ids, "decider_tokens": decider_tokens,
+                "follow_up": follow_up}
 
     if p.text:
         return result(p.text, "fixed reply")
+
+    if follow_up:  # "and the hazelnut one?": route and search with the last question too, never cache
+        context = memory.search_text(message, turns)
+        route = router.classify(context)
+        kind = f", {route.reason}" if route.medical or route.reason == "complaint" else ""
+        p.reason, p.cacheable, p.decidable = f"follow-up{kind}", False, False
+        p.tier = route.tier if "routing" in levers else "big"
+        if "retrieval" in levers:
+            use_kb(p, context, pins(context, route.medical))
 
     cacheable = "cache" in levers and p.cacheable
     hit = cache.get(question) if cacheable else None
@@ -171,7 +186,8 @@ def answer(question, levers=ALL_LEVERS, cache=CACHE):
                 use_kb(p, message, pins(message, medical=True))
 
     prompt = CONCISE_PROMPT if "concise" in levers else baseline.SYSTEM_PROMPT
-    text, tok_in, tok_out = llm.chat(prompt.format(kb=p.kb_text), message, tier=p.tier)
+    user_text = memory.with_context(message, turns) if follow_up else message
+    text, tok_in, tok_out = llm.chat(prompt.format(kb=p.kb_text), user_text, tier=p.tier)
     p.tier = llm.last_call.get("tier", p.tier)  # the fallback model, if the planned one was down
 
     problem = guard.problem_with(text, p.kb_text, message) if text else "empty answer"

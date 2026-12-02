@@ -9,7 +9,8 @@ its own folder and must not touch Part B files.
 - `baseline.py`: the assignment's starter code. Do not rewrite it. Changes are marked `CHANGED`.
 - `brew_buddy.py`: our version, same `answer(question) -> dict` contract, built on `baseline.py`.
 - `buddy/`: `router.py` (no-LLM routing), `approved.py` (fixed answers), `retrieval.py` (BM25 from scratch), `cache.py`,
-  `decide.py` (Jev), `guard.py` (PII, injection, output checks), `text.py`, `web.py` (demo API logic and limits).
+  `decide.py` (Jev), `guard.py` (PII, injection, output checks), `memory.py` (follow-ups, history from the browser),
+  `text.py`, `web.py` (demo API logic and limits).
 - `llm.py`: the ONLY file that calls a chat model (`buddy/decide.py` calls Jev). Models, providers and prices: `config/models.json` (`models.groq.json` is a free alternative).
 - `config/lexicon.json`: stopwords, synonyms, Hinglish vocabulary. `config/answers.yaml`: approved answers.
 - `kb/`: knowledge base. `eval/`: questions, expected answers, runners. `results/`: raw outputs.

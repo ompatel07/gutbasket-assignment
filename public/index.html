@@ -18,7 +18,10 @@
   <section class="chat" aria-label="Chat with Brew Buddy">
     <div class="toolbar">
       <label class="toggle"><input type="checkbox" id="compare"> Compare with the original version <span class="muted">(costs more)</span></label>
-      <button type="button" class="ghost" id="random">Random test question</button>
+      <span class="row">
+        <button type="button" class="ghost" id="random">Random test question</button>
+        <button type="button" class="ghost" id="newchat">New chat</button>
+      </span>
     </div>
 
     <div class="thread" id="thread" aria-live="polite">
@@ -34,7 +37,7 @@
       <input type="text" id="q" maxlength="300" placeholder="Type a customer message" aria-label="Customer message" autocomplete="off" required>
       <button class="send" id="send">Send</button>
     </form>
-    <p class="hint">Each message is answered on its own: Brew Buddy does not remember earlier messages.</p>
+    <p class="hint">Brew Buddy remembers the last two messages for follow-ups such as "and the hazelnut one?". The memory stays in this tab; "New chat" clears it.</p>
   </section>
 
   <aside class="checks" aria-label="Your checks">

@@ -79,11 +79,12 @@ def handle_ask(body, ip):
     if spent_today() >= DAILY_BUDGET_INR and (compare or not brew_buddy.plan(question).text):
         return 503, {"error": "The demo has used its AI budget for today. Common questions still work."}
     try:
+        history = body.get("history")  # earlier turns kept by the browser; buddy/memory.py cleans them
         try:
-            mine = brew_buddy.answer(question)
+            mine = brew_buddy.answer(question, history=history)
         except llm.ProviderDown:  # one quick retry: ScaleMax sometimes answers 502 or times out
             time.sleep(1)
-            mine = brew_buddy.answer(question)
+            mine = brew_buddy.answer(question, history=history)
         out = {"mine": with_cost(mine, mine["tier"]) | {"kb": kb_entries(mine["kb_ids"])}}
         if guard.redact(question) != question:
             out["sent_as"] = guard.redact(question)  # shows what providers saw, for checking by hand

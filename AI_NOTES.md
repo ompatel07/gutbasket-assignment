@@ -71,6 +71,9 @@ answer ("where do you source from", "what's inside") and brushed off complaints 
   causes (a 3-sentence cap that cut needed facts, two retrieval misses, an order-status reply without the
   delivery times). They were fixed and measured on a second fresh set written afterwards, not on the half
   that had been read.
+- The tests passed one file at a time but two failed when the new memory tests ran first: a test had left a
+  fake answer in the app's shared answer cache. The suite now clears the cache, visitor counts and spend before
+  every test, and it passes in any order.
 - With the new key the replay detector flagged 13 of 15 answers as provider replays. Their latencies (4–6 s,
   replays take about 1 s) showed they were fresh: this key leaves out the field the detector relied on. A
   replay now also has to come back in under 1.5 s.

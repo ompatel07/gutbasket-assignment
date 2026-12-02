@@ -21,14 +21,17 @@ system is built and why.
 
 ```mermaid
 flowchart TD
-    M[Customer message] --> V{Valid? rate limit,<br/>daily budget}
+    M[Customer message<br/>+ last 2 turns from the page] --> V{Valid? rate limit,<br/>daily budget}
     V -- no --> E[Polite error, no cost]
     V -- yes --> R[Router: medical? order status?<br/>complaint? several questions?]
     R --> F{Free layer sure?<br/>every word known}
     F -- yes --> FR[Fixed reply: approved answer,<br/>order hand-over, medical, greeting,<br/>off-topic, injection refusal]
     F -- no --> C{Seen before?<br/>answer cache}
     C -- yes --> CR[Cached answer]
-    C -- no --> J{Jev decision model<br/>sure of one approved answer?<br/>optional}
+    C -- no --> FU{Short follow-up?<br/>'and the hazelnut one?'}
+    FU -- yes --> K2[Route and search with the<br/>last question too; no cache]
+    K2 --> P
+    FU -- no --> J{Jev decision model<br/>sure of one approved answer?<br/>optional}
     J -- yes --> FR
     J -- no / off --> K[BM25: 2-3 best KB entries<br/>+ pinned health or returns entry]
     K --> P[Redact phone and email]
@@ -39,7 +42,7 @@ flowchart TD
 ```
 
 Each answer comes back as one dict, the same contract as the starter code plus the path it took:
-`question, answer, input_tokens, output_tokens, latency_s, source, tier, reason, kb_ids, decider_tokens`.
+`question, answer, input_tokens, output_tokens, latency_s, source, tier, reason, kb_ids, decider_tokens, follow_up`.
 
 ## Modules
 
@@ -53,6 +56,7 @@ Each answer comes back as one dict, the same contract as the starter code plus t
 | `buddy/cache.py` | Exact-meaning answer cache: TTL, LRU, keyed by KB version | none |
 | `buddy/decide.py` | Jev (TypeSafe AI) picks an approved answer; pauses itself after a refusal | Vercel AI Gateway |
 | `buddy/guard.py` | Redacts personal data, refuses obvious injection, checks every model answer | none |
+| `buddy/memory.py` | Follow-up memory: cleans the browser's history, spots follow-ups, quotes context | `buddy/guard.py` |
 | `buddy/web.py` | The demo API: input checks, per-visitor limit, daily ₹ budget, honest errors | `brew_buddy.py`, `baseline.py` |
 | `llm.py` | The only file that calls a chat model: retries, fallback chain, replay handling, cost formula | providers in `config/models.json` |
 | `api/ask.py`, `public/` | Vercel function and the chat page for checking answers by hand | `buddy/web.py` |
@@ -99,7 +103,14 @@ entry and its answers switch off until a person re-approves them (`python -m bud
 **8. Jev is optional and cannot slow anyone down.** It is called only for simple, non-personal
 messages, only after the free layers fail, with a short timeout. A refused key pauses it for ten minutes.
 
-**9. Honest measurement is code.** Fresh questions come from another model family that saw only the KB,
+**9. Memory lives in the browser, not in a database.** The chat page sends the last two exchanges with
+each message (`buddy/memory.py`). The server stays stateless, which suits serverless hosting and means
+there is no conversation store to secure. Memory is used only for short messages that point back ("and
+the hazelnut one?"): routing, the medical check and the KB search then include the last question, and the
+answer is never cached. The history is untrusted input: trimmed, redacted, injection dropped, quoted to the
+model as reference, and never trusted by the output check.
+
+**10. Honest measurement is code.** Fresh questions come from another model family that saw only the KB,
 split into a dev half (tuning) and a test half (measured once). Each table is marked by one judge, never
 a mix, and the judge is never the answering model's family. Runs are interleaved, rate-limit waits are
 outside the timer, provider replays are defeated and counted, and the README table is written by a

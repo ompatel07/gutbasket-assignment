@@ -75,3 +75,4 @@ th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--l
 th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 150px; }
 th { font-weight: 600; color: var(--soft); } tr:last-child td { border-bottom: 0; } tr.mine td { background: var(--go-bg); font-weight: 600; }
 footer { padding: 28px 16px 48px; color: var(--soft); font-size: .875rem; }
+.tag.memory { background: #e8e4f6; color: #4a3a8a; }

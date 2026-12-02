@@ -10,7 +10,8 @@ from statistics import mean, median
 import yaml
 
 import llm
-from eval.judge import answer_key
+from eval.judge import ROLES as JUDGE_ROLES
+from eval.judge import answer_key, load_verdicts
 from eval.offline import check_approved, check_cache, check_free, check_routing
 from eval.run import load_questions as run_questions
 
@@ -37,6 +38,28 @@ def load_store(filename):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def all_answer_keys():
+    return {answer_key(r["question"], r["answer"]) for p in RESULTS.rglob("*.run*.json")
+            for r in json.loads(p.read_text(encoding="utf-8"))}
+
+
+def chosen_judge(rows=None):
+    """(verdicts, model id) of ONE judge for a table, so baseline and mine are never marked by different
+    judges: the first judge (Qwen, then the backup) that marked every answer in it, else the one that marked
+    the most. Without rows: every answer in results/."""
+    keys = all_answer_keys() if rows is None else {answer_key(r["question"], r["answer"]) for r in rows}
+    stores = [(load_verdicts(role), llm.MODELS[role]["id"]) for role in JUDGE_ROLES if role in llm.MODELS]
+    complete = [s for s in stores if keys <= set(s[0])]
+    return complete[0] if complete else max(stores, key=lambda s: len(keys & set(s[0])))
+
+
+def judges_agree():
+    """(agreed, both) on the answers marked by the judge and the backup judge."""
+    a, b = (load_verdicts(role) for role in JUDGE_ROLES)
+    both = set(a) & set(b)
+    return sum(a[k]["good"] == b[k]["good"] for k in both), len(both)
+
+
 def count_good(rows, store):
     """(good, scored) for one run."""
     verdicts = [store.get(answer_key(r["question"], r["answer"])) for r in rows]
@@ -49,7 +72,7 @@ def known_prices():
     prices = {}
     paths = sorted((llm.ROOT / "config").glob("models*.json")) + sorted((llm.ROOT / "config" / "experiments").glob("*.json"))
     for config in [llm.MODELS] + [json.loads(p.read_text(encoding="utf-8")) for p in paths]:
-        for role in ("baseline", "big", "small", "judge", "writer"):
+        for role in [r for r in ("baseline", "big", "small", "judge", "judge_backup", "writer") if r in config]:
             prices.setdefault(config[role]["id"], config[role]["usd_per_million"])
     return prices
 
@@ -68,13 +91,18 @@ def row_cost(row, use_cache_discount):
     return decider + usd * llm.MODELS["usd_inr"]
 
 
-def summarise(name):
+def judge_15():
+    """The one judge for every row of the 15-question tables."""
+    return chosen_judge([r for name in LABELS for run in load(name) for r in run])
+
+
+def summarise(name, judge=None):
     runs = load(name)
     if not runs:
         return None
     rows = [r for run in runs for r in run]
     llm_rows = [r for r in rows if r["tier"]]
-    judge, hand = load_store("judge_verdicts.json"), load_store("hand_scores.json")
+    judge, hand = judge if judge is not None else judge_15()[0], load_store("hand_scores.json")
     return {
         "version": name, "label": LABELS[name], "runs": len(runs),
         "avg_input_tokens": round(mean(r["input_tokens"] for r in rows), 1),
@@ -103,7 +131,7 @@ def judge_text(s):
 
 
 def agreement():
-    judge, hand = load_store("judge_verdicts.json"), load_store("hand_scores.json")
+    judge, hand = judge_15()[0], load_store("hand_scores.json")
     both = [k for k in hand if k in judge]
     return sum(hand[k]["good"] == judge[k]["good"] for k in both), len(both)
 
@@ -135,6 +163,7 @@ def build_markdown(summaries):
                     f"Chat model calls per 15 questions: {b['llm_calls_per_15']} vs {m['llm_calls_per_15']}. "
                     f"Each version ran {b['runs']} times; {b['truncated'] + m['truncated']} answers were cut off and "
                     f"{b['replayed'] + m['replayed']} were replays by the provider."]
+        out.append(f"LLM judge for every 15-question score: {judge_15()[1]}.")
         agreed, both = agreement()
         if both:
             out.append(f"Human and judge agreed on {agreed} of {both} answers.")
@@ -178,8 +207,8 @@ def blind_line(label, rows, judge):
 
 def blind_markdown():
     """Tables for the fresh questions in eval/blind.yaml: the unseen test half, then the dev experiments."""
-    judge, out = load_store("judge_verdicts.json"), []
-    header = ["| Version | Models | Avg in | Avg out | ₹ per 1,000 | Avg latency (s) | Answered free | Good, LLM judge | Provider errors retried |",
+    out = []
+    header =["| Version | Models | Avg in | Avg out | ₹ per 1,000 | Avg latency (s) | Answered free | Good, LLM judge | Provider errors retried |",
               "|---|---|---|---|---|---|---|---|---|"]
     sets = [("blind2", "**Fresh questions, set 2: the result.** The test half of a second set (`eval/blind2.yaml`) that a Qwen "
                        "model wrote from the KB alone, after all changes were made, and that was not read before this run. One run each:"),
@@ -189,7 +218,8 @@ def blind_markdown():
         paths = {v: RESULTS / f"{name}_test" / f"{v}.run1.json" for v in ("baseline", "baseline_small", "mine")}
         if paths["baseline"].exists() and paths["mine"].exists():
             rows = {v: json.loads(p.read_text(encoding="utf-8")) for v, p in paths.items() if p.exists()}
-            out += ["", title, ""] + header + [blind_line(LABELS[v], rows[v], judge) for v in rows]
+            judge, judge_id = chosen_judge([r for v in rows for r in rows[v]])
+            out += ["", f"{title.rstrip(':')} LLM judge: {judge_id}.", ""] + header + [blind_line(LABELS[v], rows[v], judge) for v in rows]
     dev = sorted((RESULTS / "blind_dev").glob("*.run1.json"))
     if dev:
         out += ["", "Choosing the setup on the other half (dev), which could be read while tuning. `mixed` = GLM-5.1 for "
@@ -197,7 +227,9 @@ def blind_markdown():
                     "GLM-5.3-Flash for everything, `flash-think` = Flash with its default thinking for those questions. "
                     "v1 first try (GLM-5.1 thinking on), v2 + the hand-over rule, v3 + typo-tolerant search with up to 5 "
                     "entries, v4 + \"add nothing the KB does not state\". `baseline-mixed` is the baseline with thinking on:", ""] + header
-        out += [blind_line(p.name.removesuffix(".run1.json"), json.loads(p.read_text(encoding="utf-8")), judge) for p in dev]
+        dev_rows = {p: json.loads(p.read_text(encoding="utf-8")) for p in dev}
+        judge = chosen_judge([r for rows in dev_rows.values() for r in rows])[0]
+        out += [blind_line(p.name.removesuffix(".run1.json"), rows, judge) for p, rows in dev_rows.items()]
     return "\n".join(out)
 
 
@@ -214,7 +246,8 @@ def samples():
 
 
 def main():
-    summaries =[s for s in (summarise(n) for n in LABELS) if s]
+    judge = judge_15()[0]
+    summaries = [s for s in (summarise(n, judge) for n in LABELS) if s]
     markdown = (build_markdown(summaries) if summaries else "_Not measured yet._") + blind_markdown()
     readme = llm.ROOT / "README.md"
     if readme.exists():

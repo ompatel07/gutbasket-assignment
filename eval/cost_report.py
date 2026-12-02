@@ -11,7 +11,9 @@ from statistics import mean
 
 import llm
 from buddy import retrieval
-from eval.report import LABELS, PRICES, RESULTS, count_good, load_store, row_cost
+from eval.judge import ROLES as JUDGE_ROLES
+from eval.judge import load_verdicts
+from eval.report import LABELS, PRICES, RESULTS, chosen_judge, count_good, judge_15, judges_agree, row_cost
 
 OUT = llm.ROOT / "docs" / "COST_REPORT.md"
 USD_INR = llm.MODELS["usd_inr"]
@@ -80,6 +82,12 @@ def rupees_per_1000(tokens_in, tokens_out, price):
     return 1000 * (tokens_in * price["input"] + tokens_out * price["output"]) / 1e6 * USD_INR
 
 
+def fresh_judge():
+    """The one judge for every row of the fresh set 2 tables."""
+    folder = RESULTS / "blind2_test"
+    return chosen_judge([r for p in sorted(folder.glob("*.json")) for r in read(p)])
+
+
 def judged(rows, judge):
     good, scored = count_good(rows, judge)
     return f"{good}/{len(rows)}" if scored == len(rows) else f"{good}/{scored} judged so far"
@@ -95,13 +103,14 @@ def usage_line(label, s, score):
             f"{100 * s['input_share']:.0f}%", f"**₹{s['per_1000']:.2f}**", score]
 
 
-def section_summary(judge):
+def section_summary():
     out = ["## 1. The result in one table", ""]
     lines = []
     for title, folder in (("15 assignment questions", RESULTS), ("Fresh set 2, unseen test half", RESULTS / "blind2_test")):
         b, m = runs("baseline", folder), runs("mine", folder)
         if b and m:
             sb, sm = stats(b), stats(m)
+            judge = judge_15()[0] if folder == RESULTS else fresh_judge()[0]
             first = lambda rows: [r for r in rows if r.get("run", 1) == 1]  # judge scores from run 1, like the README
             lines.append([title, f"₹{sb['per_1000']:.2f}", f"₹{sm['per_1000']:.2f}", f"{100 * (1 - sm['per_1000'] / sb['per_1000']):.0f}%",
                           f"{sb['calls_per_q']:.2f} → {sm['calls_per_q']:.2f}", f"{judged(first(b), judge)} → {judged(first(m), judge)}"])
@@ -137,7 +146,8 @@ def section_formula():
             f"{ratio_in:.0f}× and output {ratio_out:.0f}× cheaper than {llm.MODELS['baseline']['id']})."]
 
 
-def section_usage(judge):
+def section_usage():
+    judge = judge_15()[0]
     out = ["## 3. Token use per call", "",
            "Measured on the 15 questions. Baseline and mine ran 3 times, the other rows once. "
            "\"Input share\" is the part of the bill paid for input tokens.", ""]
@@ -152,6 +162,7 @@ def section_usage(judge):
     fresh = [(LABELS[n], runs(n, RESULTS / "blind2_test")) for n in ("baseline", "baseline_small", "mine")]
     if all(rows for _, rows in fresh):
         out += ["", "The same on fresh set 2 (32 unseen questions, one run each):", ""]
+        judge = fresh_judge()[0]
         out += table(header, [usage_line(label, stats(rows), judged(rows, judge)) for label, rows in fresh])
     base = stats(runs("baseline"))
     if base["calls"]:
@@ -216,7 +227,7 @@ def section_fresh():
            f"Per call it sends {sm['in_per_call']:.0f} input tokens instead of {sb['in_per_call']:.0f}, each "
            f"{ratio_in:.0f}× cheaper.", ""]
     if s:
-        ss, judge = stats(s), load_store("judge_verdicts.json")
+        ss, judge = stats(s), fresh_judge()[0]
         (good_s, scored_s), (good_m, scored_m) = count_good(s, judge), count_good(m, judge)
         out += [f"The one-line alternative (the baseline prompt on the cheap model) costs ₹{ss['per_1000']:.2f} per 1,000 "
                 f"questions here, against ₹{sm['per_1000']:.2f} for mine: retrieval and the rest cut the cheap model's bill "
@@ -294,7 +305,6 @@ def unrecorded_estimate():
 
 
 def section_spend():
-    judge = load_store("judge_verdicts.json")
     groups = [
         ("15 questions, 2 Dec (all versions, all runs)", [r for n in LABELS for r in runs(n)]),
         ("15 questions, 1 Dec (GLM-5.1 only, from git history)", first_run_rows()),
@@ -309,12 +319,14 @@ def section_spend():
             s = stats(rows)
             lines.append([label, s["calls"], f"{s['in_tokens']:,}", f"{s['out_tokens']:,}", f"₹{s['total']:.2f}"])
             total += s["total"]
-    if judge:
-        jp = PRICES[llm.MODELS["judge"]["id"]]
-        j_in, j_out = sum(v["input_tokens"] for v in judge.values()), sum(v["output_tokens"] for v in judge.values())
-        j_cost = (j_in * jp["input"] + j_out * jp["output"]) / 1e6 * USD_INR
-        lines.append([f"LLM judge ({llm.MODELS['judge']['id']}, thinks before each verdict)", len(judge), f"{j_in:,}", f"{j_out:,}", f"₹{j_cost:.2f}"])
-        total += j_cost
+    for role in JUDGE_ROLES:  # every judge that marked answers was paid for, whichever one the scores use
+        verdicts = load_verdicts(role) if role in llm.MODELS else {}
+        if verdicts:
+            jp = llm.MODELS[role]["usd_per_million"]
+            j_in, j_out = sum(v["input_tokens"] for v in verdicts.values()), sum(v["output_tokens"] for v in verdicts.values())
+            j_cost = (j_in * jp["input"] + j_out * jp["output"]) / 1e6 * USD_INR
+            lines.append([f"LLM judge: {llm.MODELS[role]['id']}", len(verdicts), f"{j_in:,}", f"{j_out:,}", f"₹{j_cost:.2f}"])
+            total += j_cost
     out = ["## 7. What the project cost", "", "Recorded calls, priced at the list price of the model that answered:", ""]
     out += table(["What", "Model calls", "Input tokens", "Output tokens", "Cost"], lines)
     estimate, how = unrecorded_estimate()
@@ -353,11 +365,13 @@ def section_security():
 
 
 def build():
-    judge = load_store("judge_verdicts.json")
+    agreed, both = judges_agree()
+    second = f" On the {both} answers both judges marked, they agreed on {agreed}." if both else ""
     parts = [["# Cost report: how Brew Buddy got cheaper", "",
               f"Generated on {date.today().isoformat()} by `python -m eval.cost_report` from `results/`. No number on this "
-              "page is typed by hand."]]
-    parts += [section_summary(judge), section_formula(), section_usage(judge), section_waterfall(), section_fresh(),
+              f"page is typed by hand. Each table's \"good answers\" come from one LLM judge: {judge_15()[1]} for the 15 questions, "
+              f"{fresh_judge()[1]} for fresh set 2.{second}"]]
+    parts += [section_summary(), section_formula(), section_usage(), section_waterfall(), section_fresh(),
               section_market(), section_spend(), section_explain(), section_security()]
     return "\n".join("\n".join(p) + "\n" for p in parts if p)
 

@@ -301,3 +301,17 @@ def test_a_down_model_falls_back_and_the_answer_is_priced_by_who_answered(monkey
 
 def test_the_judge_never_falls_back_to_the_models_it_judges():
     assert "fallback" not in llm.MODELS["judge"]
+
+
+def test_a_table_is_marked_by_one_judge_only(monkeypatch):
+    from eval import report
+    rows = [{"question": f"q{i}", "answer": "a"} for i in range(3)]
+    keys = [report.answer_key(r["question"], r["answer"]) for r in rows]
+    verdicts = {"judge": {keys[0]: {"good": True}, keys[1]: {"good": True}},             # Qwen missed one answer
+                "judge_backup": {k: {"good": False} for k in keys}}                      # the backup marked all
+    monkeypatch.setattr(report, "load_verdicts", lambda role: verdicts[role])
+    monkeypatch.setitem(llm.MODELS, "judge_backup", {"id": "backup-model"})
+    store, judge_id = report.chosen_judge(rows)
+    assert judge_id == "backup-model" and report.count_good(rows, store) == (0, 3)
+    verdicts["judge"][keys[2]] = {"good": True}                                         # Qwen catches up: Qwen again
+    assert report.chosen_judge(rows)[1] == llm.MODELS["judge"]["id"]

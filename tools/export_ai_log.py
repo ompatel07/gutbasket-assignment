@@ -35,9 +35,18 @@ def env_values():
     return [v for v in values if len(v) >= 16]
 
 
+def private_words():
+    """Extra words to remove, one per line in .redact (git-ignored, so the words never reach the repo)."""
+    path = ROOT / ".redact"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return [w.strip() for w in lines if len(w.strip()) >= 4 and not w.startswith("#")]
+
+
 def clean(text):
     for value in env_values():
         text = text.replace(value, "[redacted key]")
+    for word in private_words():
+        text = re.sub(re.escape(word), "[redacted]", text, flags=re.I)
     for pattern, replacement in REDACTIONS:
         text = pattern.sub(replacement, text)
     return text.strip()

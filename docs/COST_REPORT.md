@@ -1,13 +1,13 @@
 # Cost report: how Brew Buddy got cheaper
 
-Generated on 2026-12-02 by `python -m eval.cost_report` from `results/`. No number on this page is typed by hand.
+Generated on 2026-12-02 by `python -m eval.cost_report` from `results/`. No number on this page is typed by hand. Each table's "good answers" come from one LLM judge: kimi-k3 for the 15 questions, kimi-k3 for fresh set 2. On the 153 answers both judges marked, they agreed on 150.
 
 ## 1. The result in one table
 
 | Questions | Baseline ₹ per 1,000 | Mine ₹ per 1,000 | Cheaper by | Model calls per question | Good answers (LLM judge) |
 |---|---|---|---|---|---|
-| 15 assignment questions | ₹268.22 | ₹4.60 | 98% | 1.00 → 0.33 | 14/15 → 9/9 judged so far |
-| Fresh set 2, unseen test half | ₹326.72 | ₹14.24 | 96% | 1.00 → 0.97 | 26/32 → 3/3 judged so far |
+| 15 assignment questions | ₹268.22 | ₹4.60 | 98% | 1.00 → 0.33 | 14/15 → 15/15 |
+| Fresh set 2, unseen test half | ₹326.72 | ₹14.24 | 96% | 1.00 → 0.97 | 28/32 → 28/32 |
 
 The fresh set is the honest number: those questions were written by another model after the last change and were not read before the run. The 15 questions flatter my version, because its free answers were written after seeing them. Judge scores move by about 2 on 32 questions from the judge alone.
 
@@ -34,19 +34,19 @@ Measured on the 15 questions. Baseline and mine ran 3 times, the other rows once
 |---|---|---|---|---|---|---|---|
 | Baseline with the provider's default thinking on | 1.00 | 1336 | 244 | ₹0.3236 | 73% | **₹323.58** | 15/15 |
 | Baseline (whole KB, big model) | 1.00 | 1333 | 89 | ₹0.2682 | 88% | **₹268.22** | 14/15 |
-| Baseline prompt, small model only | 1.00 | 1336 | 86 | ₹0.0281 | 82% | **₹28.07** | 14/15 |
-| + retrieval | 1.00 | 383 | 73 | ₹0.0108 | 61% | **₹10.82** | 3/3 judged so far |
-| + short-answer rules | 1.00 | 514 | 67 | ₹0.0127 | 70% | **₹12.75** | 0/0 judged so far |
-| + fixed order-status reply | 0.93 | 516 | 64 | ₹0.0126 | 71% | **₹11.78** | 0/0 judged so far |
-| Mine (+ approved answers, all free layers, cache) | 0.33 | 506 | 87 | ₹0.0138 | 63% | **₹4.60** | 9/9 judged so far |
+| Baseline prompt, small model only | 1.00 | 1336 | 86 | ₹0.0281 | 82% | **₹28.07** | 13/15 |
+| + retrieval | 1.00 | 383 | 73 | ₹0.0108 | 61% | **₹10.82** | 15/15 |
+| + short-answer rules | 1.00 | 514 | 67 | ₹0.0127 | 70% | **₹12.75** | 15/15 |
+| + fixed order-status reply | 0.93 | 516 | 64 | ₹0.0126 | 71% | **₹11.78** | 15/15 |
+| Mine (+ approved answers, all free layers, cache) | 0.33 | 506 | 87 | ₹0.0138 | 63% | **₹4.60** | 15/15 |
 
 The same on fresh set 2 (32 unseen questions, one run each):
 
 | Version | Model calls per question | Input tokens per call | Output tokens per call | Cost per call | Input share | ₹ per 1,000 questions | Judge |
 |---|---|---|---|---|---|---|---|
-| Baseline (whole KB, big model) | 1.00 | 1512 | 164 | ₹0.3267 | 82% | **₹326.72** | 26/32 |
+| Baseline (whole KB, big model) | 1.00 | 1512 | 164 | ₹0.3267 | 82% | **₹326.72** | 28/32 |
 | Baseline prompt, small model only | 1.00 | 1351 | 117 | ₹0.0301 | 78% | **₹30.12** | 29/32 |
-| Mine (+ approved answers, all free layers, cache) | 0.97 | 529 | 96 | ₹0.0147 | 62% | **₹14.24** | 3/3 judged so far |
+| Mine (+ approved answers, all free layers, cache) | 0.97 | 529 | 96 | ₹0.0147 | 62% | **₹14.24** | 28/32 |
 
 Where the baseline's 1333 input tokens per call go: about 83 are added by ScaleMax itself (a one-word message is billed as 83), so roughly 94% is the starter prompt, the whole knowledge base and the question. The knowledge base is sent again on every call: that is the main waste the baseline has.
 
@@ -73,6 +73,8 @@ From ₹268.22 to ₹4.60 per 1,000 questions. The cheaper model does most of it
 On fresh set 2 my version made 31 model calls for 32 questions: the free answers almost never fire on new wording, so nearly the whole saving comes from cheaper tokens and fewer tokens per call. Per call it sends 529 input tokens instead of 1512, each 10× cheaper.
 
 The one-line alternative (the baseline prompt on the cheap model) costs ₹30.12 per 1,000 questions here, against ₹14.24 for mine: retrieval and the rest cut the cheap model's bill by 53%.
+
+The judge scored it higher than mine (29/32 against 28/32, and the judge alone moves about 2). Besides the lower cost, what my version adds is control: no medical verdicts, no invented codes or links, and personal data removed before any call.
 
 ## 6. Market check: the same tokens at other public prices
 
@@ -113,9 +115,10 @@ Recorded calls, priced at the list price of the model that answered:
 | Fresh set 1, dev half: choosing the setup | 320 | 180,861 | 43,945 | ₹24.29 |
 | Fresh set 1, test half | 93 | 101,746 | 10,094 | ₹10.51 |
 | Fresh set 2, test half | 95 | 108,027 | 11,962 | ₹11.87 |
-| LLM judge (qwen-3.8-27b, thinks before each verdict) | 696 | 950,198 | 187,823 | ₹27.95 |
+| LLM judge: qwen-3.8-27b | 696 | 950,198 | 187,823 | ₹27.95 |
+| LLM judge: kimi-k3 | 231 | 299,806 | 39,555 | ₹7.73 |
 
-**Recorded total: ₹114.14.** Some calls were not saved call by call. Estimated from their number, with the token counts stated: two live attack tests, 32 calls priced as baseline calls (₹8.6); writing the two fresh sets, 16 calls of 1,600 input and 6,000 output tokens (₹5.8); about 60 connection tests, mostly one-line messages, at 800 input and 150 output tokens on GLM-5.1 (₹11.7); one fresh-set run that stopped before saving, at most a full run (₹11.9). Together about ₹38, so roughly **₹152 in all**, against the assignment's limit of ₹200.
+**Recorded total: ₹121.86.** Some calls were not saved call by call. Estimated from their number, with the token counts stated: two live attack tests, 32 calls priced as baseline calls (₹8.6); writing the two fresh sets, 16 calls of 1,600 input and 6,000 output tokens (₹5.8); about 60 connection tests, mostly one-line messages, at 800 input and 150 output tokens on GLM-5.1 (₹11.7); one fresh-set run that stopped before saving, at most a full run (₹11.9). Together about ₹38, so roughly **₹160 in all**, against the assignment's limit of ₹200.
 
 The provider's own usage counter is not used here: the key is shared with other usage, so its totals cannot be split into this project's part.
 

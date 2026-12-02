@@ -82,6 +82,19 @@
     "max_output_tokens": 3000,
     "timeout_s": 90
   },
+  "judge_backup": {
+    "role": "backend: marks answers only when the judge (Qwen) is down. Not GLM, so the answering model never marks itself. Chosen on 2 Dec: agreed with Qwen on 34 of 40 answers, cheaper than Qwen",
+    "provider": "scalemax",
+    "id": "kimi-k3",
+    "usd_per_million": {
+      "input": 0.2,
+      "cached_input": 0.2,
+      "output": 0.6
+    },
+    "params": {},
+    "max_output_tokens": 3000,
+    "timeout_s": 90
+  },
   "writer": {
     "role": "backend: writes the blind test set, never talks to customers. Another model family than the chat models",
     "provider": "scalemax",

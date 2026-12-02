@@ -75,9 +75,10 @@ Measured on 2 Dec 2026, in one session, on two sets of questions:
 | Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, by hand | Good answers, LLM judge |
 |---|---|---|---|---|---|---|
 | **Baseline (whole KB, big model)** | 1333.2 | 88.6 | 268.22 | 4.31 | not scored yet | 14/15, 15/15, 15/15 |
-| **Mine (+ approved answers, all free layers, cache)** | 168.5 | 29.1 | 4.6 | 1.08 | not scored yet | 9/9 scored so far |
+| **Mine (+ approved answers, all free layers, cache)** | 168.5 | 29.1 | 4.6 | 1.08 | not scored yet | 15/15 |
 
 **Cost saving: 98%** at list price (this provider lists no prompt-cache discount). Models: glm-5.1, glm-5.3-flash. Latency on LLM calls only (fixed replies excluded): 4.31 s vs 3.25 s. Chat model calls per 15 questions: 15.0 vs 5.0. Each version ran 3 times; 0 answers were cut off and 1 were replays by the provider.
+LLM judge for every 15-question score: kimi-k3.
 
 What each lever is worth (each row adds to the one above; the default-thinking and small-model rows are separate alternatives to the baseline):
 
@@ -85,11 +86,11 @@ What each lever is worth (each row adds to the one above; the default-thinking a
 |---|---|---|---|---|---|---|
 | Baseline (whole KB, big model) | 1333.2 | 88.6 | 268.22 | 268.22 | 4.31 | 14/15, 15/15, 15/15 |
 | Baseline with the provider's default thinking on | 1335.9 | 243.9 | 323.58 | 323.58 | 6.26 | 15/15 |
-| Baseline prompt, small model only | 1335.9 | 85.7 | 28.07 | 28.07 | 4.22 | 14/15 |
-| + retrieval | 383.3 | 72.6 | 10.82 | 10.82 | 2.83 | 3/3 scored so far |
-| + short-answer rules | 514.3 | 66.7 | 12.75 | 12.75 | 2.97 | not scored yet |
-| + fixed order-status reply | 481.1 | 59.8 | 11.78 | 11.78 | 2.65 | not scored yet |
-| Mine (+ approved answers, all free layers, cache) | 168.5 | 29.1 | 4.6 | 4.6 | 1.08 | 9/9 scored so far |
+| Baseline prompt, small model only | 1335.9 | 85.7 | 28.07 | 28.07 | 4.22 | 13/15 |
+| + retrieval | 383.3 | 72.6 | 10.82 | 10.82 | 2.83 | 15/15 |
+| + short-answer rules | 514.3 | 66.7 | 12.75 | 12.75 | 2.97 | 15/15 |
+| + fixed order-status reply | 481.1 | 59.8 | 11.78 | 11.78 | 2.65 | 15/15 |
+| Mine (+ approved answers, all free layers, cache) | 168.5 | 29.1 | 4.6 | 4.6 | 1.08 | 15/15 |
 
 Parts that run without an LLM:
 
@@ -102,15 +103,15 @@ Parts that run without an LLM:
 Approved answers: 24/24 intended messages matched, 0 wrong fixed replies on 33 look-alikes.
 
 Answer cache: 5/5 near-identical pairs matched, 0 false matches on 7 look-alike pairs.
-**Fresh questions, set 2: the result.** The test half of a second set (`eval/blind2.yaml`) that a Qwen model wrote from the KB alone, after all changes were made, and that was not read before this run. One run each:
+**Fresh questions, set 2: the result.** The test half of a second set (`eval/blind2.yaml`) that a Qwen model wrote from the KB alone, after all changes were made, and that was not read before this run. One run each LLM judge: kimi-k3.
 
 | Version | Models | Avg in | Avg out | ₹ per 1,000 | Avg latency (s) | Answered free | Good, LLM judge | Provider errors retried |
 |---|---|---|---|---|---|---|---|---|
-| Baseline (whole KB, big model) | glm-5.1 | 1512.4 | 164.0 | 326.72 | 4.20 | 0/32 | 26/32 | 0 |
+| Baseline (whole KB, big model) | glm-5.1 | 1512.4 | 164.0 | 326.72 | 4.20 | 0/32 | 28/32 | 0 |
 | Baseline prompt, small model only | glm-5.3-flash | 1351.0 | 116.7 | 30.12 | 3.53 | 0/32 | 29/32 | 0 |
-| Mine (+ approved answers, all free layers, cache) | glm-5.3-flash | 512.4 | 93.1 | 14.24 | 3.08 | 1/32 | 3/32 (3 judged) | 0 |
+| Mine (+ approved answers, all free layers, cache) | glm-5.3-flash | 512.4 | 93.1 | 14.24 | 3.08 | 1/32 | 28/32 | 0 |
 
-Fresh questions, set 1 (`eval/blind.yaml`), test half. Measured once; reading these answers led to three more fixes (missing facts, returns policy, order-status times), so 'Mine' here is the version before them:
+Fresh questions, set 1 (`eval/blind.yaml`), test half. Measured once; reading these answers led to three more fixes (missing facts, returns policy, order-status times), so 'Mine' here is the version before them LLM judge: qwen-3.8-27b.
 
 | Version | Models | Avg in | Avg out | ₹ per 1,000 | Avg latency (s) | Answered free | Good, LLM judge | Provider errors retried |
 |---|---|---|---|---|---|---|---|---|
@@ -179,6 +180,11 @@ models are bought. Each answer is priced by the model that actually wrote it.
   baseline's prompt.
 - Hand scoring is blind: answers are shuffled and the version is hidden. The LLM judge is a different
   model family (Qwen) from the answering models (GLM) and does not know the version either.
+- **One judge per table.** Qwen was down for part of 2 Dec, so a backup judge, Kimi-K3, marks every answer of
+  a table that Qwen did not finish. A table never mixes two judges, and each table names its judge. Kimi-K3
+  was chosen from the three non-GLM models the key could use, on 40 answers Qwen had already marked: Kimi-K3
+  agreed on 34 at ₹0.037 a verdict, DeepSeek-V4.1-Flash on 36 at ₹0.059, MiniMax-M3 on 32 at ₹0.049.
+  Kimi-K3 is cheaper than Qwen itself, and two answers out of 40 is within noise.
 - The judge is strict and the fresh questions' expected answers were written by the same Qwen model,
   so some are over-demanding (one requires the unopened shelf life for a question about opened beans).
   The baseline loses points on those too. Judge scores are for comparing versions, not absolute truth.

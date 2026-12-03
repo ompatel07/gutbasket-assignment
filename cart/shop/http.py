@@ -70,9 +70,7 @@ class App:
 
     def handle(self, method, url, body=b"", ip="local"):
         """(status, payload) for one request. Never raises: unexpected errors become a 500 without details."""
-        parts = urlsplit(url)
-        query = {k: v[0] for k, v in parse_qs(parts.query).items()}
-        route = query.pop("route", None) or parts.path.removeprefix("/api/").strip("/")
+        route, query = split_url(url)
         bucket = "orders" if route == "orders" and method == "POST" else "default"
         if self.limiter and not self.limiter.allow(ip, bucket):
             return 429, error("rate_limited", "Too many requests. Please wait a moment.")
@@ -160,6 +158,22 @@ class App:
 
 
 CONFLICTS = {"out_of_stock", "price_changed", "coupon_used_up", "idempotency_key_reused"}
+CATALOG_ROUTES = {"categories", "products", "bundles", "offers", "scenarios"}  # the same for every visitor
+
+
+def split_url(url):
+    """(route, query) from /api/products?q=x, or from Vercel's rewrite /api/index?route=products&q=x."""
+    parts = urlsplit(url)
+    query = {k: v[0] for k, v in parse_qs(parts.query).items()}
+    return query.pop("route", None) or parts.path.removeprefix("/api/").strip("/"), query
+
+
+def cache_control(method, url, status):
+    """Catalog reads may be kept by a CDN for 30 s (on Vercel the CDN then answers instead of the
+    function); the browser always asks again. Carts, orders and errors are never stored."""
+    if method == "GET" and status == 200 and split_url(url)[0] in CATALOG_ROUTES:
+        return "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+    return "no-store"
 
 
 def parse_body(body):
@@ -230,14 +244,14 @@ def make_handler(app, extra_headers=()):
             started = time.perf_counter()
             ip = (self.headers.get("x-forwarded-for") or self.client_address[0]).split(",")[0].strip()
             status, payload = app.handle(method, self.path, body, ip)
-            self._send(status, payload, time.perf_counter() - started)
+            self._send(status, payload, time.perf_counter() - started, cache_control(method, self.path, status))
 
-        def _send(self, status, payload, seconds):
+        def _send(self, status, payload, seconds, cache="no-store"):
             data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
             self.send_response(status)
             self.send_header("content-type", "application/json; charset=utf-8")
             self.send_header("content-length", str(len(data)))
-            self.send_header("cache-control", "no-store")
+            self.send_header("cache-control", cache)
             self.send_header("server-timing", f"app;dur={seconds * 1000:.1f}")
             for key, value in extra_headers:
                 self.send_header(key, value)
@@ -248,3 +262,39 @@ def make_handler(app, extra_headers=()):
             pass
 
     return Handler
+
+
+def wsgi(app):
+    """The same API as a WSGI application: the standard way to run Python behind a web server, and what
+    Vercel's Python runtime calls (a top-level `app` in api/index.py). Standard library only."""
+
+    def application(environ, start_response):
+        started = time.perf_counter()
+        method = environ.get("REQUEST_METHOD", "GET")
+        url = environ.get("PATH_INFO", "/") + ("?" + environ["QUERY_STRING"] if environ.get("QUERY_STRING") else "")
+        ip = (environ.get("HTTP_X_FORWARDED_FOR") or environ.get("REMOTE_ADDR") or "unknown").split(",")[0].strip()
+        status, payload = 405, error("method_not_allowed", "Use GET or POST.")
+        if method == "GET":
+            status, payload = app.handle("GET", url, b"", ip)
+        elif method == "POST":
+            length = int_or(environ.get("CONTENT_LENGTH"), 0)
+            kind = (environ.get("CONTENT_TYPE") or "").split(";")[0].strip().lower()
+            if length > MAX_BODY:
+                status, payload = 413, error("too_large", "Request too large.")
+            elif kind != "application/json":
+                status, payload = 415, error("json_only", "Send JSON.")
+            else:
+                status, payload = app.handle("POST", url, environ["wsgi.input"].read(length) if length > 0 else b"", ip)
+        data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        start_response(f"{status} {REASONS.get(status, 'OK')}", [
+            ("content-type", "application/json; charset=utf-8"), ("content-length", str(len(data))),
+            ("cache-control", cache_control(method, url, status)),
+            ("server-timing", f"app;dur={(time.perf_counter() - started) * 1000:.1f}")])
+        return [data]
+
+    return application
+
+
+REASONS = {200: "OK", 201: "Created", 400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict",
+           413: "Payload Too Large", 415: "Unsupported Media Type", 422: "Unprocessable Entity", 429: "Too Many Requests",
+           500: "Internal Server Error"}

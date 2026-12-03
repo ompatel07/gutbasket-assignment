@@ -191,12 +191,7 @@ class Catalog:
         """The shop's own range, optionally in one category or matching some words."""
         conn = self.db.conn()
         if text:
-            words = fts_words(text)
-            if not words:
-                return []
-            skus = [r[0] for r in conn.execute(
-                "SELECT p.sku FROM product_search s JOIN products p ON p.rowid = s.rowid WHERE product_search MATCH ? "
-                "AND p.active = 1 AND p.featured = 1 ORDER BY p.sku", (words,))]
+            skus = self.by_words(text, featured=1)
         elif category:
             skus = [r[0] for r in conn.execute("SELECT sku FROM products WHERE active = 1 AND featured = 1 AND category = ? "
                                                "ORDER BY sku", (category,))]
@@ -223,24 +218,25 @@ class Catalog:
                 "SELECT sku FROM products WHERE active = 1 AND featured = 0 AND sku >= ? AND sku < ? AND sku > ? "
                 "ORDER BY sku LIMIT ?", (prefix, prefix + "￿", after, limit))]
         else:
-            words = fts_words(text)
-            if not words:
-                return []
-            skus = [r[0] for r in conn.execute(
-                "SELECT p.sku FROM product_search s JOIN products p ON p.rowid = s.rowid "
-                "WHERE product_search MATCH ? AND p.active = 1 AND p.featured = 0 AND p.sku > ? ORDER BY p.sku LIMIT ?",
-                (words, after, limit))]
+            skus = self.by_words(text, featured=0, after=after, limit=limit)
         found = self.items(skus)
         return [found[sku] for sku in skus if sku in found]
 
-    def search_featured_sku(self, text):
-        """The shop's own items whose SKU starts with `text` (CB-, IN-1...)."""
-        prefix = text.strip().upper()
-        skus = [r[0] for r in self.db.conn().execute(
-            "SELECT sku FROM products WHERE active = 1 AND featured = 1 AND sku >= ? AND sku < ? ORDER BY sku",
-            (prefix, prefix + "￿"))]
-        found = self.items(skus)
-        return [found[sku] for sku in skus if sku in found]
+    def by_words(self, text, featured, after="", limit=MAX_PAGE):
+        """SKUs whose name or SKU has every word of `text`, in SKU order: through the FTS5 index (words
+        as prefixes), or with LIKE on a SQLite without FTS5 (words anywhere)."""
+        words = re.findall(r"[A-Za-z0-9]+", text)[:6]
+        if not words:
+            return []
+        if self.db.fts:
+            sql = ("SELECT p.sku FROM product_search s JOIN products p ON p.rowid = s.rowid WHERE product_search MATCH ? "
+                   "AND p.active = 1 AND p.featured = ? AND p.sku > ? ORDER BY p.sku LIMIT ?")
+            args = [fts_words(text), featured, after, limit]
+        else:
+            sql = ("SELECT p.sku FROM products p WHERE " + " AND ".join("(p.name LIKE ? OR p.sku LIKE ?)" for _ in words)
+                   + " AND p.active = 1 AND p.featured = ? AND p.sku > ? ORDER BY p.sku LIMIT ?")
+            args = [pattern for w in words for pattern in (f"%{w}%", f"%{w}%")] + [featured, after, limit]
+        return [r[0] for r in self.db.conn().execute(sql, args)]
 
     def bundles(self, limit=PAGE_SIZE, text=""):
         """Packages: made by hand first, then rule-made, then the generated value packs."""

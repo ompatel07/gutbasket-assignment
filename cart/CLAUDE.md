@@ -9,7 +9,8 @@ orders at once. Independent of Part B (the chatbot in the repo root): never edit
   offers (exact search, checked against brute force). `shop/orders.py`: checkout transaction.
 - `shop/packages.py`: rule-made packages, the price formula, repricing and the package checks.
 - `shop/catalog.py`: lookups, cache, search. `shop/db.py` + `shop/schema.sql`: SQLite, WAL, writer queue.
-- `shop/http.py`: API and HTTP handler, shared by `dev_server.py` and `api/index.py` (Vercel).
+- `shop/http.py`: the API (`App.handle`), the `http.server` handler for `dev_server.py`, and the WSGI
+  app for `api/index.py` (Vercel).
 - `shop/seed.py`: the demo shop (KB items plus labelled samples), offers, coupons, generated SKUs.
 - `shop/scenarios.py`: hand-worked test carts, used by the tests and the shop's "How to test" page.
 - `shop/shopify.py`: Admin GraphQL export, checked against the copied input types. `SHOPIFY.md`.
@@ -38,6 +39,8 @@ orders at once. Independent of Part B (the chatbot in the repo root): never edit
 - Standard library only. Ask before adding a dependency.
 - No inline scripts or styles in `public/` (strict CSP); text goes in with textContent, never HTML.
 - Do not write edit scripts that contain backslashes. Use the edit tool.
+- `api/index.py` exposes one top-level name Vercel looks for: `app`, a WSGI application. Never put
+  anything else in a variable called `app`, `application` or `handler` there (it broke the live demo).
 - Every expected number in `shop/scenarios.py` is worked out by hand, with the sum in `why`. Never
   copy a number from the engine's output into a scenario to make it pass.
 - A unit gets at most one automatic offer. Any change to `shop/deals.py` must keep the brute-force

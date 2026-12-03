@@ -20,14 +20,17 @@ from pathlib import Path
 
 SCHEMA = Path(__file__).with_name("schema.sql")
 BUSY_TIMEOUT_MS = 10_000
+FTS = ("CREATE VIRTUAL TABLE IF NOT EXISTS product_search USING fts5 "
+       "(sku, name, content='products', content_rowid='rowid')")
 
 
 class Database:
-    def __init__(self, path):
+    def __init__(self, path, fts=FTS):
         self.path = str(path)
         self._local = threading.local()
         self._writer = threading.Lock()  # one writer per process at a time, first come first served
         self.conn().executescript(SCHEMA.read_text(encoding="utf-8"))
+        self.fts = full_text(self.conn(), fts)
 
     def conn(self):
         conn = getattr(self._local, "conn", None)
@@ -56,6 +59,16 @@ class Database:
 
     def is_empty(self):
         return self.conn().execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0
+
+
+def full_text(conn, sql):
+    """True if the FTS5 search table exists or could be made. Most SQLite builds have FTS5; on one that
+    does not, search uses LIKE instead (slower on a big catalog) rather than the shop failing to start."""
+    try:
+        conn.execute(sql)
+        return True
+    except sqlite3.OperationalError:
+        return False
 
 
 def begin(conn):

@@ -1,0 +1,1 @@
+# The cart uses the Python standard library only. This file is here so Vercel sees a Python project.

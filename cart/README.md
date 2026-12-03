@@ -13,7 +13,7 @@ Python 3.10+, standard library only (no installs).
 
 ```bash
 python cart/dev_server.py              # the shop on http://localhost:8001 (25 own items + 20,000 generated SKUs)
-python -m pytest -q cart/tests         # 161 tests, about 6 seconds, including real concurrency and brute force
+python -m pytest -q cart/tests         # 167 tests, about 9 seconds, including real concurrency and brute force
 python cart/loadtest.py                # 1 lakh SKUs and 10,000 orders at once (about 2 minutes)
 python cart/dev_server.py --size 100000   # the shop on a catalog of 1 lakh SKUs
 ```
@@ -214,16 +214,21 @@ no-lag cart patterns for a custom theme: **[SHOPIFY.md](SHOPIFY.md)**.
 | Server-side pricing in paise, price-change detection, best-mix offers | A payment provider and an order state machine (placed, paid, packed, shipped, cancelled) |
 | Input limits, rate limits, errors without internals, strict content security policy | Rate limits and the product cache in Redis, shared by all servers |
 | Several server processes on one database, measured | Several workers per machine behind a load balancer, autoscaling |
-| 161 tests (pricing, offer search against brute force, packages, hand-worked carts, random carts, concurrency, API, HTTP, Shopify export) and a load test with database checks | The load test in CI against a staging copy, alerts on p95 latency and on any oversell |
+| 167 tests (pricing, offer search against brute force, packages, hand-worked carts, random carts, concurrency, API, HTTP, the Vercel entry point, Shopify export) and a load test with database checks | The load test in CI against a staging copy, alerts on p95 latency and on any oversell |
 | Packages generated and checked; offers with dates | An admin tool for products, offers and coupons that reruns the package generator on every price change |
 
 ## On Vercel
 
 Deploy this folder as its own Vercel project: **Root Directory `cart`**, framework **Other**, no
 build command. `api/index.py` serves every `/api/*` path (`vercel.json` rewrites them) and `public/`
-is the shop. The demo seeds `CATALOG_SIZE` SKUs (default 20,000) into `/tmp` on a cold start, so each
-running copy has its own stock and orders and they reset on redeploy: fine for showing the shop, not a
-real one. A real deployment sets `DATABASE_URL` to Postgres so every copy shares one database.
+is the shop. Vercel's Python runtime calls the file's top-level `app` as a WSGI application, so that is
+all the file exposes (`shop.http.wsgi`, standard library only); `tests/test_vercel.py` loads it the same
+way. Catalog reads may be kept by Vercel's CDN for 30 seconds; prices, carts and orders never are.
+
+The demo seeds `CATALOG_SIZE` SKUs (default 20,000) into `/tmp` on a cold start (about half a second),
+so each running copy has its own stock and orders and they reset on redeploy: fine for showing the
+shop, not a real one. An order's receipt link can say "no such order" if another copy answers. A real
+deployment sets `DATABASE_URL` to Postgres so every copy shares one database.
 
 ## Files
 
@@ -240,6 +245,6 @@ real one. A real deployment sets `DATABASE_URL` to Postgres so every copy shares
 | `shop/scenarios.py` | Test carts with hand-worked answers (tests and the "How to test" page) |
 | `shop/shopify.py`, `SHOPIFY.md` | The Shopify export and the Shopify plan |
 | `public/` | The shop: home, categories, search, product pages, packages, cart, checkout, receipt, how to test |
-| `dev_server.py`, `api/index.py` | Local server and Vercel entry, the same code |
+| `dev_server.py`, `api/index.py` | Local server (`http.server`, keep-alive) and Vercel entry (WSGI), both around the same `App.handle` |
 | `loadtest.py` | Big catalog, steady load, capacity, and the database checks |
 | `tests/` | Pricing, offer search, packages, scenarios, random carts, orders under concurrency, API, HTTP, Shopify |

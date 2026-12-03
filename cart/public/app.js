@@ -38,7 +38,21 @@ async function api(name, path, body) {
     : { method: "POST", signal: control.signal, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const timing = res.headers.get("server-timing");
   if (timing) $("timing").textContent = `Last request (${name.split(":")[0]}): ${timing.split("dur=")[1]} ms of work on the server.`;
-  return { status: res.status, data: await res.json(), ms: timing ? parseFloat(timing.split("dur=")[1]) : null };
+  let data;
+  try { data = await res.json(); }
+  catch (e) { if (e.name === "AbortError") throw e; throw new ServerDown(res.status); }   // an error page, not the API
+  return { status: res.status, data, ms: timing ? parseFloat(timing.split("dur=")[1]) : null };
+}
+
+class ServerDown extends Error {
+  constructor(status) { super(`The shop's server did not answer properly (HTTP ${status}).`); this.name = "ServerDown"; }
+}
+
+function serverDown(e) {
+  const v = page("The shop is not answering", e.message + " Please try again in a moment.");
+  const retry = el("button", "buy", "Try again"); retry.type = "button";
+  retry.onclick = () => location.reload();
+  v.append(retry);
 }
 const quiet = e => { if (e.name !== "AbortError") throw e; };
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
@@ -139,6 +153,7 @@ function setQty(sku, qty) {
 function changed() {
   state.checkoutKey = null;           // a different cart is a different checkout
   state.pricing = true;
+  state.version = (state.version || 0) + 1;   // answers for an older cart are ignored
   save(); drawCount(); redraw(); reprice();
 }
 
@@ -150,14 +165,19 @@ function drawCount() {
 
 const reprice = debounce(async () => {
   if (!lines().length) { state.quote = null; state.suggestions = []; state.pricing = false; redraw(); return; }
+  const version = state.version;
   try {
     const { status, data } = await api("price", "/api/price", { lines: lines(), coupon: state.coupon, payment: state.payment,
       customer_id: state.customer || undefined });
+    if (version !== state.version) return;   // the cart changed while this was on its way: a newer price is coming
     if (status === 200) { state.quote = data; state.suggestions = data.suggestions || []; state.error = null; }
     else if (data.error?.code === "unknown_sku") { (data.error.skus || []).forEach(s => delete state.cart[s]); save(); drawCount(); return reprice(); }
     else { state.quote = null; state.error = data.error?.message || "Could not price the cart."; }
     state.pricing = false; redraw();
-  } catch (e) { quiet(e); state.pricing = false; state.error = "Could not reach the shop. Please try again."; redraw(); }
+  } catch (e) {
+    if (e.name === "AbortError" || version !== state.version) return;   // replaced by a newer request
+    state.pricing = false; state.error = "Could not reach the shop. Please try again."; redraw();
+  }
 }, 120);
 
 function redraw() { if (redraw.page) redraw.page(); }   // the cart and checkout pages redraw their live parts
@@ -414,7 +434,7 @@ function drawSummary(box, withCheckout) {
   box.append(pay);
   if (withCheckout) {
     const go = link("#/checkout", "Go to checkout", "buy");
-    if (q.problems.length) { go.classList.add("disabled"); go.setAttribute("aria-disabled", "true"); go.removeAttribute("href"); }
+    if (q.problems.length || state.pricing) { go.classList.add("disabled"); go.setAttribute("aria-disabled", "true"); go.removeAttribute("href"); }
     box.append(go);
   }
 }
@@ -423,8 +443,8 @@ function drawPhoneBar(bar) {
   bar.textContent = "";
   bar.hidden = !state.quote;
   if (!state.quote) return;
-  bar.append(el("span", "", `${plural(units(), "item")} · ${rupees(state.quote.total_paise)}`));
-  if (!state.quote.problems.length) bar.append(link("#/checkout", "Checkout", "buy"));
+  bar.append(el("span", "", `${plural(units(), "item")} · ` + (state.pricing ? "updating…" : rupees(state.quote.total_paise))));
+  if (!state.quote.problems.length && !state.pricing) bar.append(link("#/checkout", "Checkout", "buy"));
 }
 
 // --- checkout and receipt --------------------------------------------------------------------------------
@@ -646,7 +666,11 @@ function route() {
     const m = hash.match(pattern);
     if (m) {
       const args = m.slice(1).map(x => decodeURIComponent(x));
-      Promise.resolve(view(token, ...args)).catch(e => { if (e.name !== "AbortError") page("Something went wrong", "Please reload the page."); });
+      Promise.resolve(view(token, ...args)).catch(e => {
+        if (e.name === "AbortError" || token !== nav) return;
+        if (e.name === "ServerDown" || e instanceof TypeError) serverDown(e instanceof TypeError ? new ServerDown("no answer") : e);
+        else page("Something went wrong", "Please reload the page.");
+      });
       window.scrollTo(0, 0);
       $("view").focus({ preventScroll: true });
       return;
@@ -664,10 +688,13 @@ async function start() {
   drawCount();
   try {
     const [cats, offers] = await Promise.all([api("categories", "/api/categories"), api("offers", "/api/offers")]);
-    state.categories = cats.data.items; state.offers = offers.data;
+    if (cats.status === 200) state.categories = cats.data.items;
+    if (offers.status === 200) state.offers = offers.data;
     const menu = $("menu"), packs = menu.querySelector('a[href="#/packages"]');
     state.categories.forEach(c => menu.insertBefore(link(`#/c/${c.id}`, c.name), packs));
-  } catch (e) { /* the pages still work without the menu */ }
+  } catch (e) {
+    if (e.name === "ServerDown" || e instanceof TypeError) { serverDown(e instanceof TypeError ? new ServerDown("no answer") : e); return; }
+  }
   route();
   if (lines().length) reprice();
 }

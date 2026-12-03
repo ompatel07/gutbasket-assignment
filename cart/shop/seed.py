@@ -182,7 +182,8 @@ def seed(db, size=10_000, rng_seed=7, now=None):
                          "combinable, starts_at, ends_at, max_uses, per_customer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                          coupons)
         conn.executemany("UPDATE coupons SET used_count = ? WHERE code = ?", [(n, code) for code, n in USED_UP.items()])
-        conn.execute("INSERT INTO product_search (product_search) VALUES ('rebuild')")
+        if db.fts:
+            conn.execute("INSERT INTO product_search (product_search) VALUES ('rebuild')")
     keep_offers_running(db, now)
     return len(products)
 

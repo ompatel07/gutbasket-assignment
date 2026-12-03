@@ -86,6 +86,44 @@ handing over to a simple rule that is always valid. The brute-force test still p
   extra time goes on finding which packages contain the cart's items and on the search itself; one
   wasted query (looking for packages among SKUs already found as products) was removed on the way.
 
+## Third round: the shop failed on Vercel
+
+### 8. Every API call failed on Vercel while every local test passed
+
+The live demo showed only "Something went wrong": no menu, no products. `api/index.py` kept the shop
+object in a top-level variable called `app` and exposed a `handler` class. Vercel's Python runtime
+looks for a top-level `app` and calls it as a WSGI or ASGI web application; ours was not one, so every
+request failed. Nothing local caught it, because the tests and the local server only ever used the
+`handler` path (Python's `http.server`), never the way Vercel loads the file. **Fix:** `api/index.py`
+now exposes exactly one thing, `app`, a real WSGI application (`shop.http.wsgi`, standard library
+only). New tests load `api/index.py` by file path as Vercel does, call `app` as WSGI, and serve the API
+through a real WSGI server. A local stand-in for Vercel (the entry file loaded by path, `vercel.json`'s
+rewrite and headers, static files from `public/`) ran the full browser test: 20 of 20 passed.
+Two safety nets were added: if the platform's SQLite has no FTS5, search falls back to LIKE instead of
+the shop failing to start, and if the API answers with an error page the shop now says the server is
+not answering, with a retry button, instead of "Something went wrong".
+
+### 9. Smaller ones
+
+- On the slower stand-in, the browser test caught a race on the cart page: tapping + quickly could
+  show the total for an older cart for a moment, because a price answer arrived between two taps. Each
+  cart change now has a version number, answers for an older version are ignored, and the phone bar
+  shows "updating…" and hides Checkout until the new price arrives. A browser check taps + three times
+  quickly and checks that the total settles on the right price and stays there.
+- Catalog reads (categories, products, packages, offers) now let Vercel's CDN keep them for 30 seconds
+  (`s-maxage=30`, the browser always asks again), so repeat visits often do not wake the function.
+  Prices, carts, orders and errors are never stored.
+- The load test was rerun on the final code: every database check passed (7,395 orders, no oversell,
+  no coupon over-use, no double orders). Its timings came out about three times slower, but the laptop
+  was busy (other programs at about half the CPU), and building the catalog, which this round did not
+  touch, was three times slower too. A side-by-side benchmark on the same machine at the same moment
+  priced carts equally fast with the previous commit (1.12–1.19 ms) and the final code (1.15 ms). So
+  the README keeps the numbers measured on a quiet machine at commit 0875223; rerun
+  `python cart/loadtest.py` on an idle machine to measure them again.
+- While refactoring the search, the AI wrote an edit script containing backslashes, which this repo's
+  CLAUDE.md forbids. The file was checked afterwards: no stray backslashes, one special character kept
+  where intended, and the tests pass.
+
 ## A decision made against the AI's suggestion
 
 _To be written by the candidate._

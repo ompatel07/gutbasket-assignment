@@ -14,8 +14,8 @@ CREATE TABLE IF NOT EXISTS products (
 );
 CREATE INDEX IF NOT EXISTS products_by_category ON products (category, sku);
 
--- Full-text search on SKU and name, kept outside the products table and rebuilt after a bulk load.
-CREATE VIRTUAL TABLE IF NOT EXISTS product_search USING fts5 (sku, name, content='products', content_rowid='rowid');
+-- Full-text search on SKU and name (the FTS5 table product_search) is created by shop/db.py, which
+-- falls back to plain LIKE matching on a SQLite built without FTS5.
 
 -- A package: several SKUs sold together at one price. It has no stock of its own; buying it takes
 -- stock from each of its components.

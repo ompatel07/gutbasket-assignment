@@ -2,6 +2,7 @@
 import http.client
 import json
 import threading
+import time
 import uuid
 from http.server import ThreadingHTTPServer
 
@@ -173,6 +174,34 @@ def test_http_keep_alive_json_and_timing_header(server):
         resp = conn.getresponse()
         assert resp.status == 200 and json.loads(resp.read())["total_paise"] == 54_000
         assert resp.getheader("server-timing", "").startswith("app;dur=")
+
+
+def test_overload_gets_a_quick_busy_answer_not_a_long_wait(app, monkeypatch):
+    """One worker, a request that takes 1 s, and two more arriving meanwhile: one waits its turn, the
+    other gives up after 0.3 s with 503 and a Retry-After, instead of piling onto the server."""
+    real = app.handle
+    monkeypatch.setattr(app, "handle", lambda *a: (time.sleep(1), real(*a))[1])
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(app, workers=1, queue_seconds=0.3))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    results = []
+
+    def get(delay):
+        time.sleep(delay)
+        conn = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=10)
+        started = time.perf_counter()
+        conn.request("GET", "/api/health")
+        resp = conn.getresponse()
+        results.append((resp.status, resp.getheader("retry-after"), time.perf_counter() - started))
+        resp.read()
+
+    threads = [threading.Thread(target=get, args=(d,)) for d in (0, 0.1)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    srv.shutdown()
+    busy = [r for r in results if r[0] == 503]
+    assert sorted(r[0] for r in results) == [200, 503] and busy[0][1] == "1" and busy[0][2] < 0.8
 
 
 def test_http_refuses_non_json_and_huge_bodies(server):

@@ -40,14 +40,14 @@ class Orders:
         """(quote, suggestions) for the cart page. No side effects; cached product details are fine here.
         Suggestions are packages the cart is one or two items away from."""
         cart = normalise(raw_lines)
-        q, _, near = self._quote(cart, clean_coupon(coupon_code), customer_id, payment, fresh=False)
+        q, _, near = self._quote(cart, clean_coupon(coupon_code), clean_customer(customer_id), payment, fresh=False)
         return q, self.suggest(near)
 
     def _quote(self, cart, code, customer_id, payment, fresh):
         skus = [sku for sku, _ in cart]
         items = self.catalog.items(skus, fresh=fresh)
         packages, near = self.catalog.package_offers(skus, fresh=fresh)
-        coupon = self.catalog.coupon(code) if code else None
+        coupon = self.catalog.coupon(code) if code and COUPON.match(code) else None
         uses = self.catalog.customer_uses(code, customer_id) if coupon and customer_id else 0
         q = quote(items, cart, list(self.catalog.offers()) + packages, coupon, uses, self.clock(), payment, code)
         return q, items, near
@@ -69,7 +69,8 @@ class Orders:
     def place(self, customer_id, raw_lines, coupon_code=None, payment="prepaid", idempotency_key="",
               expected_total=None):
         """Returns (order, replayed). Raises CartError with a code the cart page can act on."""
-        if not isinstance(customer_id, str) or not CUSTOMER.match(customer_id):
+        customer_id = clean_customer(customer_id)
+        if not customer_id or not CUSTOMER.match(customer_id):
             raise CartError("bad_customer", "Give a customer id of 3 to 64 letters, digits or @._+-.")
         if not isinstance(idempotency_key, str) or not KEY.match(idempotency_key):
             raise CartError("bad_idempotency_key", "Each checkout needs a unique key of 8 to 100 characters.")
@@ -160,11 +161,25 @@ def save(conn, order_id, key, fingerprint, customer_id, q, now):
 
 # --- small helpers ---------------------------------------------------------------------------------
 def clean_coupon(code):
+    """The code in capitals, at most 30 characters, or None. A malformed code ("BREW-15") is kept so the
+    cart can say it does not exist, while still showing the price; it is never looked up."""
     if code in (None, ""):
         return None
-    if not isinstance(code, str) or not COUPON.match(code.strip()):
-        raise CartError("coupon_unknown", "This coupon code does not exist.")
-    return code.strip().upper()
+    return str(code).strip().upper()[:30] or None
+
+
+def clean_customer(customer_id):
+    """Email addresses are not case sensitive: Asha@Example.com and asha@example.com are one customer,
+    so a once-per-customer coupon cannot be used again by changing capitals or adding spaces."""
+    return customer_id.strip().lower() if isinstance(customer_id, str) else None
+
+
+def masked(customer_id):
+    """as**@example.com or 98******10: enough for the customer to recognise, not enough to read."""
+    name, at, domain = customer_id.partition("@")
+    if at:
+        return name[:2] + "*" * max(1, len(name) - 2) + "@" + domain
+    return customer_id[:2] + "*" * max(1, len(customer_id) - 4) + customer_id[-2:]
 
 
 def request_hash(customer_id, cart, code, payment):

@@ -188,21 +188,25 @@ class Catalog:
         return self._categories[1]
 
     def featured(self, category=None, text=""):
-        """The shop's own range, optionally in one category or matching some words."""
-        conn = self.db.conn()
-        if text:
-            skus = self.by_words(text, featured=1)
-        elif category:
-            skus = [r[0] for r in conn.execute("SELECT sku FROM products WHERE active = 1 AND featured = 1 AND category = ? "
-                                               "ORDER BY sku", (category,))]
-        else:
-            skus = [r[0] for r in conn.execute("SELECT sku FROM products WHERE active = 1 AND featured = 1 ORDER BY sku")]
+        """The shop's own range (a few dozen items, read through their own index), optionally in one
+        category or matching every word of `text` the way the search index does (as word prefixes).
+        Asking the search index instead would mean reading every match in the whole catalog to find
+        these few: a lakh of names contain "cold"."""
+        if text and not words_of(text):
+            return []
+        sql, args = "SELECT sku FROM products WHERE featured = 1 AND active = 1", []
+        if category:
+            sql, args = sql + " AND category = ?", [category]
+        # In the small index's own order (category, sku), then sorted here: asking SQLite for SKU order
+        # made it walk the whole SKU index of 5 lakh rows to avoid sorting these few.
+        skus = sorted(r[0] for r in self.db.conn().execute(sql + " ORDER BY category, sku", args))
         found = self.items(skus)
-        return [found[sku] for sku in skus if sku in found]
+        return [found[sku] for sku in skus if sku in found and (not text or has_words(found[sku], text))]
 
     def search(self, text="", after="", limit=PAGE_SIZE, category=None):
         """Products of the wider catalog (not featured) matching `text` (SKU prefix or words in the name)
-        or in `category`, in SKU order, one page at a time: pass the last SKU of a page as `after`."""
+        or in `category`, one page at a time: pass the last SKU of a page as `after`. Listings and SKU
+        prefixes come in SKU order; word searches in the order the products were added."""
         limit = max(1, min(int(limit), MAX_PAGE))
         text = (text or "").strip()
         conn = self.db.conn()
@@ -218,25 +222,34 @@ class Catalog:
                 "SELECT sku FROM products WHERE active = 1 AND featured = 0 AND sku >= ? AND sku < ? AND sku > ? "
                 "ORDER BY sku LIMIT ?", (prefix, prefix + "￿", after, limit))]
         else:
-            skus = self.by_words(text, featured=0, after=after, limit=limit)
+            skus = self.by_words(text, after, limit)
         found = self.items(skus)
         return [found[sku] for sku in skus if sku in found]
 
-    def by_words(self, text, featured, after="", limit=MAX_PAGE):
-        """SKUs whose name or SKU has every word of `text`, in SKU order: through the FTS5 index (words
-        as prefixes), or with LIKE on a SQLite without FTS5 (words anywhere)."""
-        words = re.findall(r"[A-Za-z0-9]+", text)[:6]
+    def by_words(self, text, after="", limit=MAX_PAGE):
+        """SKUs of the wider catalog whose name or SKU has every word of `text`, in the order they were
+        added (rowid), one page at a time. The FTS5 index hands its matches over in rowid order, so a
+        page reads only about `limit` of them even when a lakh of names match. Sorting by SKU instead
+        made SQLite read and sort every match first: 100 ms and more on 5 lakh SKUs (peak.py).
+        Without FTS5, LIKE walks the table in the same order (words anywhere, not just prefixes)."""
+        words = words_of(text)
         if not words:
             return []
+        conn, start = self.db.conn(), 0
+        if after:
+            row = conn.execute("SELECT rowid FROM products WHERE sku = ?", (after,)).fetchone()
+            if not row:
+                return []  # an unknown cursor: no further pages rather than page 1 again
+            start = row[0]
         if self.db.fts:
             sql = ("SELECT p.sku FROM product_search s JOIN products p ON p.rowid = s.rowid WHERE product_search MATCH ? "
-                   "AND p.active = 1 AND p.featured = ? AND p.sku > ? ORDER BY p.sku LIMIT ?")
-            args = [fts_words(text), featured, after, limit]
+                   "AND s.rowid > ? AND p.active = 1 AND p.featured = 0 ORDER BY s.rowid LIMIT ?")
+            args = [fts_words(text), start, limit]
         else:
-            sql = ("SELECT p.sku FROM products p WHERE " + " AND ".join("(p.name LIKE ? OR p.sku LIKE ?)" for _ in words)
-                   + " AND p.active = 1 AND p.featured = ? AND p.sku > ? ORDER BY p.sku LIMIT ?")
-            args = [pattern for w in words for pattern in (f"%{w}%", f"%{w}%")] + [featured, after, limit]
-        return [r[0] for r in self.db.conn().execute(sql, args)]
+            sql = ("SELECT sku FROM products WHERE rowid > ? AND " + " AND ".join("(name LIKE ? OR sku LIKE ?)" for _ in words)
+                   + " AND active = 1 AND featured = 0 ORDER BY rowid LIMIT ?")
+            args = [start] + [pattern for w in words for pattern in (f"%{w}%", f"%{w}%")] + [limit]
+        return [r[0] for r in conn.execute(sql, args)]
 
     def bundles(self, limit=PAGE_SIZE, text=""):
         """Packages: made by hand first, then rule-made, then the generated value packs."""
@@ -251,6 +264,18 @@ class Catalog:
         return [found[sku] for sku in skus if sku in found]
 
 
+def words_of(text):
+    """The words of a search, as the search index splits them: letters and digits, at most six."""
+    return re.findall(r"[A-Za-z0-9]+", text or "")[:6]
+
+
 def fts_words(text):
     """A safe FTS5 query: each word as a quoted prefix, at most six."""
-    return " ".join(f'"{w}"*' for w in re.findall(r"[A-Za-z0-9]+", text)[:6])
+    return " ".join(f'"{w}"*' for w in words_of(text))
+
+
+def has_words(item, text):
+    """True if every word of `text` starts a word of the item's SKU or name, case ignored: the same rule
+    as the FTS5 query above, for the few items of the shop's own range."""
+    tokens = re.findall(r"[a-z0-9]+", f"{item.sku} {item.name}".lower())
+    return all(any(t.startswith(w.lower()) for t in tokens) for w in words_of(text))

@@ -11,28 +11,28 @@
     "products": 100000,
     "packages": 1014,
     "coupons": 508,
-    "build_seconds": 1.82,
-    "database_mb": 41.7,
+    "build_seconds": 2.05,
+    "database_mb": 41.8,
     "sku_lookup": {
       "count": 10000,
       "p50_ms": 0.03,
       "p95_ms": 0.05,
-      "p99_ms": 0.08,
-      "max_ms": 3.82
+      "p99_ms": 0.09,
+      "max_ms": 5.09
     },
     "search": {
       "count": 2000,
-      "p50_ms": 3.36,
-      "p95_ms": 18.0,
-      "p99_ms": 20.35,
-      "max_ms": 61.61
+      "p50_ms": 0.29,
+      "p95_ms": 4.1,
+      "p99_ms": 5.51,
+      "max_ms": 8.2
     },
     "cart_quote_1_to_20_lines": {
       "count": 5000,
-      "p50_ms": 0.47,
-      "p95_ms": 1.15,
-      "p99_ms": 1.86,
-      "max_ms": 51.24
+      "p50_ms": 0.46,
+      "p95_ms": 1.11,
+      "p99_ms": 1.82,
+      "max_ms": 49.27
     }
   },
   "quote_rate": 300,
@@ -44,24 +44,24 @@
     "per_second": 300,
     "latency": {
       "count": 3000,
-      "p50_ms": 4.05,
-      "p95_ms": 7.33,
-      "p99_ms": 9.38,
-      "max_ms": 17.48
+      "p50_ms": 3.82,
+      "p95_ms": 6.49,
+      "p99_ms": 8.36,
+      "max_ms": 30.61
     },
     "server_time": {
       "count": 3000,
-      "p50_ms": 2.4,
-      "p95_ms": 5.4,
-      "p99_ms": 7.0,
-      "max_ms": 10.7
+      "p50_ms": 2.1,
+      "p95_ms": 4.7,
+      "p99_ms": 6.3,
+      "max_ms": 10.9
     },
     "first_connection": {
       "count": 200,
-      "p50_ms": 10.6,
-      "p95_ms": 98.44,
-      "p99_ms": 173.23,
-      "max_ms": 173.73
+      "p50_ms": 9.8,
+      "p95_ms": 89.59,
+      "p99_ms": 145.06,
+      "max_ms": 146.49
     },
     "outcomes": {
       "200": 3000
@@ -69,28 +69,28 @@
   },
   "steady_checkouts": {
     "requests": 1050,
-    "seconds": 10.49,
+    "seconds": 10.48,
     "per_second": 100,
     "latency": {
       "count": 1050,
-      "p50_ms": 5.55,
-      "p95_ms": 9.88,
-      "p99_ms": 21.58,
-      "max_ms": 26.03
+      "p50_ms": 5.16,
+      "p95_ms": 8.03,
+      "p99_ms": 13.0,
+      "max_ms": 19.25
     },
     "server_time": {
       "count": 1050,
-      "p50_ms": 3.9,
-      "p95_ms": 7.5,
-      "p99_ms": 19.0,
-      "max_ms": 24.6
+      "p50_ms": 3.6,
+      "p95_ms": 6.1,
+      "p99_ms": 7.4,
+      "max_ms": 11.6
     },
     "first_connection": {
       "count": 200,
-      "p50_ms": 8.01,
-      "p95_ms": 24.08,
-      "p99_ms": 28.95,
-      "max_ms": 31.91
+      "p50_ms": 6.95,
+      "p95_ms": 20.01,
+      "p99_ms": 27.27,
+      "max_ms": 28.92
     },
     "outcomes": {
       "200": 45,
@@ -103,28 +103,28 @@
   },
   "cart_quotes_under_load": {
     "requests": 10000,
-    "seconds": 4.1,
-    "per_second": 2438,
+    "seconds": 3.97,
+    "per_second": 2521,
     "latency": {
       "count": 10000,
-      "p50_ms": 35.39,
-      "p95_ms": 106.56,
-      "p99_ms": 157.02,
-      "max_ms": 1012.66
+      "p50_ms": 65.66,
+      "p95_ms": 209.55,
+      "p99_ms": 319.58,
+      "max_ms": 621.5
     },
     "server_time": {
       "count": 10000,
-      "p50_ms": 16.6,
-      "p95_ms": 75.1,
-      "p99_ms": 115.6,
-      "max_ms": 1008.6
+      "p50_ms": 8.0,
+      "p95_ms": 31.4,
+      "p99_ms": 44.8,
+      "max_ms": 121.9
     },
     "first_connection": {
       "count": 200,
-      "p50_ms": 9.45,
-      "p95_ms": 28.22,
-      "p99_ms": 35.67,
-      "max_ms": 38.5
+      "p50_ms": 7.64,
+      "p95_ms": 29.74,
+      "p99_ms": 32.81,
+      "max_ms": 36.71
     },
     "outcomes": {
       "200": 10000
@@ -132,36 +132,36 @@
   },
   "checkouts_under_load": {
     "requests": 10500,
-    "seconds": 12.31,
-    "per_second": 853,
+    "seconds": 11.1,
+    "per_second": 946,
     "latency": {
       "count": 10500,
-      "p50_ms": 282.85,
-      "p95_ms": 455.48,
-      "p99_ms": 568.06,
-      "max_ms": 816.77
+      "p50_ms": 192.63,
+      "p95_ms": 383.51,
+      "p99_ms": 503.97,
+      "max_ms": 930.33
     },
     "server_time": {
       "count": 10500,
-      "p50_ms": 281.9,
-      "p95_ms": 454.5,
-      "p99_ms": 566.0,
-      "max_ms": 815.6
+      "p50_ms": 25.2,
+      "p95_ms": 95.5,
+      "p99_ms": 139.4,
+      "max_ms": 403.3
     },
     "first_connection": {
       "count": 200,
-      "p50_ms": 9.88,
-      "p95_ms": 28.08,
-      "p99_ms": 32.99,
-      "max_ms": 33.69
+      "p50_ms": 9.25,
+      "p95_ms": 23.18,
+      "p99_ms": 27.4,
+      "max_ms": 27.47
     },
     "outcomes": {
-      "200": 364,
-      "201": 6621,
-      "409 coupon_used_up": 849,
-      "409 out_of_stock": 395,
-      "422 cod_limit": 1267,
-      "422 coupon_already_used": 508,
+      "200": 366,
+      "201": 6620,
+      "409 coupon_used_up": 850,
+      "409 out_of_stock": 394,
+      "422 cod_limit": 1264,
+      "422 coupon_already_used": 510,
       "422 coupon_minimum": 21,
       "422 coupon_not_applicable": 475
     }
@@ -174,8 +174,8 @@
     "once_per_customer_coupons_used_twice": 0,
     "orders_whose_total_does_not_add_up": 0,
     "retried_keys_with_more_than_one_order": 0,
-    "orders_in_database": 7398,
-    "distinct_successful_keys": 7398,
+    "orders_in_database": 7397,
+    "distinct_successful_keys": 7397,
     "hot_skus_sold_out": 20
   }
 }

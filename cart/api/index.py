@@ -18,5 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from shop.http import App, wsgi  # noqa: E402
 
-shop = App(os.environ.get("CART_DB", "/tmp/daily-brew-cart.db"), seed_size=int(os.environ.get("CATALOG_SIZE", "20000")))
+shop = App(os.environ.get("CART_DB", "/tmp/daily-brew-cart.db"), seed_size=int(os.environ.get("CATALOG_SIZE", "20000")),
+           server=True)
 app = wsgi(shop)

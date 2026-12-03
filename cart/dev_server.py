@@ -24,12 +24,16 @@ class Server(ThreadingHTTPServer):
     request_queue_size = 512  # many clients connecting at once
 
 
-def handler_for(app, static):
-    api = make_handler(app, HEADERS)
+def handler_for(app, static, trust_proxy=False):
+    api = make_handler(app, HEADERS, trust_proxy)
 
     class Handler(api, SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             SimpleHTTPRequestHandler.__init__(self, *args, directory=str(HERE / "public"), **kwargs)
+
+        def list_directory(self, path):  # no folder listings: only the files the page links to
+            self.send_error(404, "Not found")
+            return None
 
         def do_GET(self):
             if self.path.startswith("/api/"):
@@ -54,11 +58,12 @@ def main():
     parser.add_argument("--port", type=int, default=8001)
     parser.add_argument("--no-limit", action="store_true", help="no rate limit (load tests come from one address)")
     parser.add_argument("--no-static", action="store_true")
+    parser.add_argument("--trust-proxy", action="store_true", help="behind a proxy that sets X-Forwarded-For")
     args = parser.parse_args()
     Path(args.db).parent.mkdir(parents=True, exist_ok=True)
-    app = App(args.db, seed_size=args.size, limit=not args.no_limit)
+    app = App(args.db, seed_size=args.size, limit=not args.no_limit, server=True)
     print(f"Daily Brew cart: http://localhost:{args.port}", flush=True)
-    Server(("127.0.0.1", args.port), handler_for(app, not args.no_static)).serve_forever()
+    Server(("127.0.0.1", args.port), handler_for(app, not args.no_static, args.trust_proxy)).serve_forever()
 
 
 if __name__ == "__main__":

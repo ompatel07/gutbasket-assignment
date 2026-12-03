@@ -24,6 +24,10 @@ orders at once. Independent of Part B (the chatbot in the repo root): never edit
 - Packages: `python -m shop.packages data/demo.db` (from `cart/`): regenerate, reprice, check.
 - Shopify export: `python -m shop.shopify data/demo.db` (from `cart/`).
 - Load test: `python cart/loadtest.py` (writes `results/loadtest.json` and the README results block)
+- Peak test: `python cart/peak.py` (5 lakh SKUs, flash sale, ramp, soak; about 15 minutes; writes
+  `results/peak.json`). Run load and peak tests on an idle machine and run nothing else meanwhile.
+- Server processes must be created with `App(..., server=True)` (background WAL checkpoints); without
+  it, constant reads starve SQLite's checkpoints and checkout capacity collapses (AI_NOTES.md, 12).
 
 ## Rules
 

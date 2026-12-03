@@ -13,7 +13,24 @@ const PICTURES = { "cold-brew": "cold-brew", beans: "beans", instant: "instant",
 const DEMO_CODES = ["BREW15", "FLAT100", "BUNDLE10", "BEANS20", "LAUNCH50", "DIWALI10", "SOON25", "FIRST10"];
 const FREE_SHIPPING_ABOVE = 49_900;
 
-const saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+const saved = loadSaved();
+
+function loadSaved() {
+  // A damaged or hand-edited saved cart must not stop the shop from opening: keep only valid lines.
+  // Prices saved here are only shown until the server's price arrives; the server never trusts them.
+  try {
+    const data = JSON.parse(localStorage.getItem(STORE) || "{}");
+    const cart = {};
+    for (const [sku, l] of Object.entries(data.cart || {})) {
+      if (/^[A-Z0-9-]{1,40}$/.test(sku) && Number.isInteger(l?.qty) && l.qty >= 1 && l.qty <= 99)
+        cart[sku] = { qty: l.qty, name: String(l.name || sku), price: Number.isInteger(l.price) ? l.price : 0,
+                      kind: l.kind === "bundle" ? "bundle" : "product", category: String(l.category || "") };
+    }
+    return { cart, coupon: typeof data.coupon === "string" ? data.coupon.slice(0, 30) : "",
+             payment: data.payment === "cod" ? "cod" : "prepaid", customer: typeof data.customer === "string" ? data.customer.slice(0, 64) : "" };
+  } catch (e) { return {}; }
+}
+const decode = text => { try { return decodeURIComponent(text); } catch (e) { return text; } };
 const state = {
   cart: saved.cart || {},              // sku -> {qty, name, price, kind, category}
   coupon: saved.coupon || "",
@@ -665,7 +682,7 @@ function route() {
   for (const [pattern, view] of ROUTES) {
     const m = hash.match(pattern);
     if (m) {
-      const args = m.slice(1).map(x => decodeURIComponent(x));
+      const args = m.slice(1).map(decode);   // a broken %-escape in a pasted link must not break the page
       Promise.resolve(view(token, ...args)).catch(e => {
         if (e.name === "AbortError" || token !== nav) return;
         if (e.name === "ServerDown" || e instanceof TypeError) serverDown(e instanceof TypeError ? new ServerDown("no answer") : e);

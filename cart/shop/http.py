@@ -16,6 +16,7 @@
 Errors are {"error": {"code", "message", ...}} with a stable code the page can act on.
 """
 import json
+import threading
 import time
 from collections import OrderedDict, deque
 from dataclasses import asdict
@@ -26,12 +27,14 @@ from shop import packages
 from shop.catalog import Catalog
 from shop.db import Database
 from shop.money import rupees
-from shop.orders import Orders
+from shop.orders import Orders, masked
 from shop.pricing import CartError
 from shop.scenarios import SCENARIOS
 from shop.seed import CATEGORIES, keep_offers_running, seed
 
 MAX_BODY = 16_000
+WORKERS = 8           # requests one server process works on at once; the others wait their turn, in order
+QUEUE_SECONDS = 5     # a request that waited this long is answered "busy, try again" (503) straight away
 DRAIN_LIMIT = 1_000_000  # an oversized body up to this size is read and discarded before the 413
 LIMITS = {"orders": 30, "default": 240}  # requests per minute per visitor
 MAX_VISITORS = 10_000
@@ -58,15 +61,19 @@ class RateLimiter:
 
 
 class App:
-    def __init__(self, db_path, seed_size=None, limit=True):
-        """seed_size: fill an empty database with the demo shop and keep its offer dates current."""
+    def __init__(self, db_path, seed_size=None, limit=True, server=False):
+        """seed_size: fill an empty database with the demo shop and keep its offer dates current.
+        server: a long-running server process, which keeps the WAL short in the background (shop/db.py)."""
         self.db = Database(db_path)
+        if server:
+            self.db.checkpoint_in_background()
         if seed_size:
             if not seed(self.db, seed_size):
                 keep_offers_running(self.db)
         self.catalog = Catalog(self.db)
         self.orders = Orders(self.db, self.catalog)
         self.limiter = RateLimiter() if limit else None
+        self._checked = (0, None)  # (expires_at, the last package check)
 
     def handle(self, method, url, body=b"", ip="local"):
         """(status, payload) for one request. Never raises: unexpected errors become a 500 without details."""
@@ -105,16 +112,25 @@ class App:
         if (method, route) == ("GET", "scenarios"):
             return 200, {"items": [{**s, "lines": [{"sku": k, "qty": n} for k, n in s["lines"]]} for s in SCENARIOS]}
         if (method, route) == ("GET", "selfcheck"):
-            return 200, {"packages": packages.check(self.db, self.orders.clock())}
+            return 200, {"packages": self.package_check()}
         if (method, route) == ("POST", "orders"):
             order, replayed = self.orders.place(data.get("customer_id"), data.get("lines"), data.get("coupon"),
                                                 data.get("payment", "prepaid"), data.get("idempotency_key", ""),
                                                 data.get("expected_total_paise"))
-            return (200 if replayed else 201), {"order": order, "replayed": replayed}
+            return (200 if replayed else 201), {"order": public(order), "replayed": replayed}
         if (method, route) == ("GET", "orders"):
             order = self.orders.get(query.get("id", ""))
-            return (200, {"order": order}) if order else (404, error("unknown_order", "No such order."))
+            return (200, {"order": public(order)}) if order else (404, error("unknown_order", "No such order."))
         return 404, error("not_found", "No such endpoint.")
+
+    def package_check(self):
+        """Recomputing every package is the most expensive read in the API, so the answer is kept for
+        30 seconds: asking for it repeatedly cannot tie up the server."""
+        expires, result = self._checked
+        if expires < time.monotonic():
+            result = packages.check(self.db, self.orders.clock())
+            self._checked = (time.monotonic() + 30, result)
+        return result
 
     def browse(self, query):
         """Search or a category: the shop's own range first (on the first page), then the wider catalog."""
@@ -181,7 +197,7 @@ def parse_body(body):
         raise CartError("too_large", "Request too large.")
     try:
         data = json.loads(body or b"{}")
-    except ValueError:
+    except (ValueError, RecursionError):  # RecursionError: thousands of nested brackets
         raise CartError("bad_json", "The request is not valid JSON.") from None
     if not isinstance(data, dict):
         raise CartError("bad_json", "The request must be a JSON object.")
@@ -204,6 +220,20 @@ def item_json(item):
     return data
 
 
+def public(order):
+    """An order as the API shows it: the customer's email or phone is masked, so an order number that
+    leaks (a shared screenshot) does not leak who placed it."""
+    return {**order, "customer_id": masked(order["customer_id"])}
+
+
+def client_ip(forwarded, direct, trust_proxy):
+    """The visitor's address for the rate limit. X-Forwarded-For is only believed behind a proxy that
+    sets it (Vercel overwrites it); otherwise anyone could send a new one with each request."""
+    if trust_proxy and forwarded:
+        return forwarded.split(",")[0].strip()
+    return direct or "unknown"
+
+
 def badge(offer):
     """A short label for a product card."""
     if offer.kind == "bxgy":
@@ -217,8 +247,16 @@ def error(code, message, **details):
     return {"error": {"code": code, "message": message, **details}}
 
 
-def make_handler(app, extra_headers=()):
-    """A BaseHTTPRequestHandler class for http.server and for Vercel's Python runtime."""
+def make_handler(app, extra_headers=(), trust_proxy=False, workers=WORKERS, queue_seconds=QUEUE_SECONDS):
+    """A BaseHTTPRequestHandler class for http.server (the local server and the load test).
+
+    Every connection gets a thread, but only `workers` requests are worked on at once. Without that
+    limit, the peak test's 400 connections meant 100 threads per process competing for Python's GIL:
+    some requests waited over a minute, half-finished reads kept SQLite's WAL from restarting, and the
+    servers had not recovered a minute after the overload ended. With it, extra requests queue in
+    order, and one that has waited `queue_seconds` gets a quick 503 instead of a long silence (a retried
+    checkout is safe: the same idempotency key returns the same order)."""
+    gate = threading.BoundedSemaphore(workers)
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"  # keep-alive, so a busy client does not open a connection per request
@@ -241,10 +279,17 @@ def make_handler(app, extra_headers=()):
             self._serve("POST", self.rfile.read(length))
 
         def _serve(self, method, body):
-            started = time.perf_counter()
-            ip = (self.headers.get("x-forwarded-for") or self.client_address[0]).split(",")[0].strip()
-            status, payload = app.handle(method, self.path, body, ip)
-            self._send(status, payload, time.perf_counter() - started, cache_control(method, self.path, status))
+            if not gate.acquire(timeout=queue_seconds):
+                return self._send(503, error("busy", "The shop is very busy right now. Please try again in a moment."), 0)
+            try:
+                started = time.perf_counter()  # Server-Timing is the work itself, not the wait for a turn
+                ip = client_ip(self.headers.get("x-forwarded-for"), self.client_address[0], trust_proxy)
+                status, payload = app.handle(method, self.path, body, ip)
+                seconds = time.perf_counter() - started
+            finally:
+                app.db.release()  # the connection goes back for the next request, whichever thread serves it
+                gate.release()
+            self._send(status, payload, seconds, cache_control(method, self.path, status))
 
         def _send(self, status, payload, seconds, cache="no-store"):
             data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -252,11 +297,19 @@ def make_handler(app, extra_headers=()):
             self.send_header("content-type", "application/json; charset=utf-8")
             self.send_header("content-length", str(len(data)))
             self.send_header("cache-control", cache)
+            if status == 503:
+                self.send_header("retry-after", "1")
             self.send_header("server-timing", f"app;dur={seconds * 1000:.1f}")
             for key, value in extra_headers:
                 self.send_header(key, value)
             self.end_headers()
             self.wfile.write(data)
+
+        def handle(self):
+            try:
+                super().handle()
+            except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+                pass  # the visitor closed a kept-open connection: normal, nothing to answer or log
 
         def log_message(self, *args):  # one line per request would slow a load test; errors still surface
             pass
@@ -264,27 +317,31 @@ def make_handler(app, extra_headers=()):
     return Handler
 
 
-def wsgi(app):
+def wsgi(app, trust_proxy=True):
     """The same API as a WSGI application: the standard way to run Python behind a web server, and what
-    Vercel's Python runtime calls (a top-level `app` in api/index.py). Standard library only."""
+    Vercel's Python runtime calls (a top-level `app` in api/index.py). Standard library only.
+    trust_proxy: believe X-Forwarded-For, true on Vercel, which sets it to the real visitor's address."""
 
     def application(environ, start_response):
         started = time.perf_counter()
         method = environ.get("REQUEST_METHOD", "GET")
         url = environ.get("PATH_INFO", "/") + ("?" + environ["QUERY_STRING"] if environ.get("QUERY_STRING") else "")
-        ip = (environ.get("HTTP_X_FORWARDED_FOR") or environ.get("REMOTE_ADDR") or "unknown").split(",")[0].strip()
+        ip = client_ip(environ.get("HTTP_X_FORWARDED_FOR"), environ.get("REMOTE_ADDR"), trust_proxy)
         status, payload = 405, error("method_not_allowed", "Use GET or POST.")
-        if method == "GET":
-            status, payload = app.handle("GET", url, b"", ip)
-        elif method == "POST":
-            length = int_or(environ.get("CONTENT_LENGTH"), 0)
-            kind = (environ.get("CONTENT_TYPE") or "").split(";")[0].strip().lower()
-            if length > MAX_BODY:
-                status, payload = 413, error("too_large", "Request too large.")
-            elif kind != "application/json":
-                status, payload = 415, error("json_only", "Send JSON.")
-            else:
-                status, payload = app.handle("POST", url, environ["wsgi.input"].read(length) if length > 0 else b"", ip)
+        try:
+            if method == "GET":
+                status, payload = app.handle("GET", url, b"", ip)
+            elif method == "POST":
+                length = int_or(environ.get("CONTENT_LENGTH"), 0)
+                kind = (environ.get("CONTENT_TYPE") or "").split(";")[0].strip().lower()
+                if length > MAX_BODY:
+                    status, payload = 413, error("too_large", "Request too large.")
+                elif kind != "application/json":
+                    status, payload = 415, error("json_only", "Send JSON.")
+                else:
+                    status, payload = app.handle("POST", url, environ["wsgi.input"].read(length) if length > 0 else b"", ip)
+        finally:
+            app.db.release()
         data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         start_response(f"{status} {REASONS.get(status, 'OK')}", [
             ("content-type", "application/json; charset=utf-8"), ("content-length", str(len(data))),

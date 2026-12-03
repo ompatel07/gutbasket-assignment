@@ -13,6 +13,10 @@ CREATE TABLE IF NOT EXISTS products (
     featured    INTEGER NOT NULL DEFAULT 0    -- 1: the shop's own range, shown first; 0: the wider catalog
 );
 CREATE INDEX IF NOT EXISTS products_by_category ON products (category, sku);
+-- The shop's own range, without a full scan. Partial (only featured rows), so SQLite cannot pick it for
+-- the wider catalog: a plain (featured, category, sku) index made listings read and sort all 5 lakh rows.
+DROP INDEX IF EXISTS products_featured;
+CREATE INDEX IF NOT EXISTS products_own_range ON products (category, sku) WHERE featured = 1;
 
 -- Full-text search on SKU and name (the FTS5 table product_search) is created by shop/db.py, which
 -- falls back to plain LIKE matching on a SQLite built without FTS5.

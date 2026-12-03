@@ -6,7 +6,9 @@ const STORE = "brew-buddy-checks";
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const rupees = v => v === 0 ? "₹0" : "₹" + v.toFixed(4);
-let samples = [], spent = 0;
+let samples = [];
+// Spend per version, so the original's comparison cost never inflates the new bot's numbers.
+const spend = { "New Brew Buddy": { inr: 0, messages: 0 }, "Original Brew Buddy": { inr: 0, messages: 0 } };
 let history = [];  // the last turns, sent with each message for follow-ups; kept only in this tab
 const MAX_TURNS = 2;
 let checks = JSON.parse(localStorage.getItem(STORE) || "[]");
@@ -71,9 +73,21 @@ function bubble(title, r, question, sentAs, expected) {
   box.append(meta, details(r, sentAs, expected));
   box.append(verdict({ id: Date.now() + title, time: new Date().toISOString(), version: title, question, answer: r.answer,
     path: path(r), model: r.model, cost_inr: r.cost_inr, expected: expected || null }));
-  spent += r.cost_inr || 0;
-  $("spent").textContent = "Spent in this tab: " + rupees(spent);
+  spend[title].inr += r.cost_inr || 0;
+  spend[title].messages += 1;
+  showSpend();
   return box;
+}
+
+function showSpend() {
+  const mine = spend["New Brew Buddy"], orig = spend["Original Brew Buddy"];
+  const avg = mine.messages ? mine.inr / mine.messages : 0;
+  $("spent").textContent = mine.messages
+    ? `New Brew Buddy: ${rupees(mine.inr)} for ${mine.messages} message${mine.messages > 1 ? "s" : ""}, ` +
+      `average ${rupees(avg)} a message (₹${(1000 * avg).toFixed(2)} per 1,000)`
+    : "New Brew Buddy: nothing spent yet";
+  $("spent-orig").textContent = orig.messages
+    ? `Original, for comparison only: ${rupees(orig.inr)} for ${orig.messages} (average ${rupees(orig.inr / orig.messages)})` : "";
 }
 
 // --- chat ------------------------------------------------------------------------------------

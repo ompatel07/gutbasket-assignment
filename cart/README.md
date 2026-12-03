@@ -1,50 +1,94 @@
-# Daily Brew cart: packages, coupon codes and many orders at once
+# Daily Brew cart: a demo shop with packages, offers, coupon codes and many orders at once
 
 The task from the interview: handle many orders with coupon codes and package buying across SKUs,
-without the cart lagging or the backend slowing down. This folder is a complete cart and checkout:
-a JSON API, a cart page, and a load test that proves both speed and correctness. It shares nothing
-with Part B (the chatbot) except the brand's real prices and offers from the knowledge base.
+without the cart lagging or the backend slowing down. This folder is a complete demo shop and
+checkout: product pages, a cart page, checkout and receipts; packages made by hand and by rules;
+automatic offers with start and end dates; coupon codes; a JSON API; and a load test that proves
+speed and correctness. It shares nothing with Part B (the chatbot) except the brand's real prices
+and offers from the knowledge base. For the client's Shopify store, see **[SHOPIFY.md](SHOPIFY.md)**.
 
 ## Run it in under 5 minutes
 
 Python 3.10+, standard library only (no installs).
 
 ```bash
-python cart/dev_server.py              # cart page on http://localhost:8001 (20,000 SKUs)
-python -m pytest -q cart/tests         # 81 tests, about 3 seconds, including real concurrency
+python cart/dev_server.py              # the shop on http://localhost:8001 (25 own items + 20,000 generated SKUs)
+python -m pytest -q cart/tests         # 161 tests, about 6 seconds, including real concurrency and brute force
 python cart/loadtest.py                # 1 lakh SKUs and 10,000 orders at once (about 2 minutes)
-python cart/dev_server.py --size 100000   # the page on a catalog of 1 lakh SKUs
+python cart/dev_server.py --size 100000   # the shop on a catalog of 1 lakh SKUs
 ```
 
-Coupons to try on the page: **BREW15** (15% off above ₹499, once per customer, not with other offers),
-**FLAT100** (₹100 off above ₹999), **BUNDLE10** (10% off packages, up to ₹300), **BEANS20** (20% off
-beans), **LAUNCH50** (₹50 off, limited uses), **DIWALI10** (expired: shows the error). Three 100 g
-instant jars trigger **buy 2 get 1 free** automatically.
+If the shop was run before an update, delete `cart/data/*.db` first: tables are created, never altered.
+
+## How to test it
+
+Open **http://localhost:8001/#/guide** (the "How to test" link in the menu). It has:
+
+- **Run all checks:** prices 28 test carts through the live API and compares each total with the
+  answer worked out by hand (`shop/scenarios.py`, each with its sum), recomputes every package, and
+  sends a double-clicked checkout to show it makes one order. 30 of 30 pass.
+- **Test carts with the answers:** load any of them into the cart with one click and see the same
+  numbers on the cart page.
+- **What to search** and **which coupon codes to try**, with what each should do.
+
+The short version:
+
+| Try this | You should see |
+|---|---|
+| 3 × Instant Coffee 100 g | One jar free: ₹498 for goods, plus ₹49 shipping (₹498 is not above ₹499) = **₹547** |
+| Classic + Hazelnut cold brew, added separately | The Cold Brew Duo price by itself: **₹1,050** (save ₹90), and the cart suggested the Classic when only the Hazelnut was in it |
+| 5 × Hazelnut cold brew | Any 3 for ₹1,499 **and** a Party Pack of 2: **₹2,578**. The cart picks the best mix, not the biggest offer |
+| French Press + Medium Roast beans | The rule-made French Press Brew Kit: **₹1,369** |
+| 2 × Hazelnut with **BREW15** | BREW15 beats the Party Pack, so the coupon is used: **₹1,020** |
+| 3 × Hazelnut with **BREW15** | Any 3 for ₹1,499 beats BREW15, so the offer stays and the cart explains: **₹1,499** |
+| 2 × Dark Roast + 3 jars with **BEANS20** | BEANS20 on the beans, buy 2 get 1 on the jars: **₹1,136.40** |
+| **DIWALI10**, **SOON25**, **FIRST10**, **NOSUCH** | Expired, not started, used up, unknown: each explained |
+| Coffee Scale | Out of stock: cannot be added |
 
 ## What it handles
 
 | Thing | Rules |
 |---|---|
-| SKUs | Products by SKU (`CB-CLS-6`, `IN-000123`); price and MRP; stock; active or retired |
-| Packages | Several SKUs sold together at one price (`PK-STARTER` = beans + instant + a Classic 6-pack). No stock of their own: buying one takes stock from each component, so a package and a single item can never both sell the last unit |
-| Automatic offers | Buy X get Y free across a set of SKUs; the cheapest units of each set are free; packages are excluded (their price is already a deal) |
-| Coupon codes | Percent (with a cap) or flat; order must be above a minimum; applies to everything, a category, listed SKUs or packages only; start and end dates; total uses; uses per customer; combinable with offers or not (BREW15 is not: it skips items already on offer) |
-| Money | Whole paise everywhere; percentages round half up; a coupon spread over lines adds up to the exact paise |
+| SKUs | Products by SKU (`CB-CLS-6`, `IN-000123`): price and MRP, stock, description, active or retired. The shop's own range (25 items: the knowledge base's items plus labelled samples) is listed first; 20,000 to 1 lakh generated SKUs prove speed |
+| Packages | Several SKUs at one price. No stock of their own: buying one takes stock from each component, so a package and a single item can never both sell the last unit |
+| Packages made by rules | `shop/packages.py`: a Party Pack for every cold brew flavour, a Brew Kit for every brewer, a Tasting Box, and so on. One price formula: items' total less the rule's discount, rounded down to a price ending in 9, and always below the items with today's or announced offers. Stable SKUs, repriced when prices change, switched off when an item is retired, and checked |
+| Auto-bundling | Items bought separately that make up a package get the package price by themselves; the cart suggests the one or two items that would complete a package |
+| Automatic offers | Buy X get Y (the cheapest units free), any N for a fixed price, a percentage off a category or SKUs. Each has start and end dates: running, announced (shown, not applied) and ended |
+| Best mix | Each unit gets at most one automatic offer, and the cart picks the mix that saves the most: an exact search, checked against trying every assignment on 2,000 random carts |
+| Coupon codes | Percent (with a cap) or flat; order above a minimum; everything, a category, listed SKUs or packages; start and end dates; total uses; uses per customer; combines with offers or not. One that does not combine is tried three ways and the cheapest valid total is charged; if the offers alone are cheaper, the coupon is not used (and not used up) and the cart says why |
+| Money | Whole paise everywhere; percentages round half up; a saving spread over lines adds up to the exact paise |
 | Shipping and payment | Free above ₹499, else ₹49; cash on delivery up to ₹2,000 for ₹40 (from the Daily Brew knowledge base) |
 | Limits | Up to 50 different items, 99 of each, 16 KB requests, per-visitor rate limits (checkout stricter) |
+
+## How a price is decided
+
+The same function prices the live cart and the checkout (`shop/pricing.py`, no database or clock):
+
+1. **Clean the cart:** known SKUs, whole quantities, duplicates merged, limits.
+2. **Automatic offers** (`shop/deals.py`): take the most expensive unit still undecided and try every
+   way to use it (in each offer it fits, with every set of partner units, or in none), remembering the
+   best answer for every cart state already seen. Interchangeable items are searched as one group.
+   Past a fixed amount of work (about 20 ms) a simple rule takes over; ordinary carts never get there.
+3. **The coupon,** on the units it may discount. One that does not combine with offers is tried
+   (a) after the offers, on the units left; (b) with offers only where they beat it; (c) instead of
+   any offer. The lowest total wins, shipping included.
+4. **Shipping and the cash-on-delivery fee.**
+
+Checkout runs the same steps again on fresh data and refuses if the total differs from what the page
+showed (`price_changed`), so a customer is never charged a number they did not see.
 
 ## Results
 
 <!-- LOADTEST:START -->
 Measured 2026-12-03 on 8 CPU threads, Python 3.13.7, SQLite 3.50.4. Generated by `python cart/loadtest.py`; raw numbers in `results/loadtest.json`.
 
-**Big catalog:** 100,000 SKUs, 1,003 packages and 506 coupons, built in 1.15 s (41.6 MB on disk).
+**Big catalog:** 100,000 SKUs, 1,014 packages and 508 coupons, built in 1.82 s (41.7 MB on disk).
 
 | Operation (in process) | Count | Typical (p50) | p95 | p99 |
 |---|---|---|---|---|
-| Look up a SKU (no cache) | 10,000 | 0.03 ms | 0.06 ms | 0.09 ms |
-| Search by name or SKU prefix | 2,000 | 3.57 ms | 18.79 ms | 21.19 ms |
-| Price a cart of 1-20 items with packages and coupons | 5,000 | 0.23 ms | 0.48 ms | 0.75 ms |
+| Look up a SKU (no cache) | 10,000 | 0.03 ms | 0.05 ms | 0.08 ms |
+| Search by name or SKU prefix | 2,000 | 3.36 ms | 18.0 ms | 20.35 ms |
+| Price a cart of 1-20 items with packages and coupons | 5,000 | 0.47 ms | 1.15 ms | 1.86 ms |
 
 **Many orders at once,** over HTTP: 4 server processes share one database file (like app servers behind a load balancer) and 200 clients send from 4 processes. Connections are opened, and every server warmed with one untimed quote per client, before the clock starts.
 
@@ -52,27 +96,27 @@ Measured 2026-12-03 on 8 CPU threads, Python 3.13.7, SQLite 3.50.4. Generated by
 
 | Steady load | Requests | Response time p50 | p95 | p99 |
 |---|---|---|---|---|
-| Live cart quotes | 3,000 | 3.24 ms | 4.98 ms | 6.98 ms |
-| Checkouts | 1,050 | 4.59 ms | 8.63 ms | 19.62 ms |
+| Live cart quotes | 3,000 | 4.05 ms | 7.33 ms | 9.38 ms |
+| Checkouts | 1,050 | 5.55 ms | 9.88 ms | 21.58 ms |
 
 *Capacity: all 200 clients send without pause* (the waits here are mostly queueing: with every client always waiting, each one waits about clients ÷ throughput):
 
 | Capacity | Requests | Per second | Response time p50 | p95 | p99 | Server work p50 | p95 |
 |---|---|---|---|---|---|---|---|
-| Live cart quotes | 10,000 | 4,295 | 21.16 ms | 81.29 ms | 116.63 ms | 1.7 ms | 9.4 ms |
-| Checkouts (stock, coupons, retries) | 10,500 | 810 | 202.65 ms | 492.37 ms | 1218.83 ms | 201.8 ms | 491.7 ms |
+| Live cart quotes | 10,000 | 2,438 | 35.39 ms | 106.56 ms | 157.02 ms | 16.6 ms | 75.1 ms |
+| Checkouts (stock, coupons, retries) | 10,500 | 853 | 282.85 ms | 455.48 ms | 568.06 ms | 281.9 ms | 454.5 ms |
 
 Response time is what a client waits, including queueing while every client sends at once; server work is the time the request spent in the cart code. A real shopper sends a request every few seconds, not continuously, so 200 non-stop clients stand for thousands of shoppers.
 
-At full saturation the slowest checkouts (p99 1218.83 ms) also wait for the database: SQLite lets one process write at a time, so with every client writing without pause some wait several turns. At the steady busy pace above that never builds up. On Postgres, orders for different SKUs write in parallel.
+At full saturation the slowest checkouts (p99 568.06 ms) also wait for the database: SQLite lets one process write at a time, so with every client writing without pause some wait several turns. At the steady busy pace above that never builds up. On Postgres, orders for different SKUs write in parallel.
 
-Checkout outcomes: 346 × 200, 6,583 × 201, 866 × 409 coupon_used_up, 415 × 409 out_of_stock, 1,277 × 422 cod_limit, 513 × 422 coupon_already_used, 22 × 422 coupon_minimum, 478 × 422 coupon_not_applicable. The refusals are the point: 20 hot SKUs had 50 units each, LAUNCH50 had 200 uses, BREW15 is once per customer, and 5% of checkouts were sent twice.
+Checkout outcomes: 364 × 200, 6,621 × 201, 849 × 409 coupon_used_up, 395 × 409 out_of_stock, 1,267 × 422 cod_limit, 508 × 422 coupon_already_used, 21 × 422 coupon_minimum, 475 × 422 coupon_not_applicable. The refusals are the point: 20 hot SKUs had 50 units each, LAUNCH50 had 200 uses, BREW15 is once per customer, and 5% of checkouts were sent twice.
 
 **Correctness after the run, checked in the database:**
 
 - Stock below zero: **0**. SKUs where units sold ≠ stock taken: **0**.
 - Coupons used beyond their limit: **0**. Once-per-customer coupons used twice: **0**. Coupon counts that differ from redemptions: **0**.
-- Checkout keys that produced more than one order: **0** (7,360 orders for 7,360 successful keys).
+- Checkout keys that produced more than one order: **0** (7,398 orders for 7,398 successful keys).
 - Orders whose total does not add up: **0**. Hot SKUs sold out exactly: 20 of 20.
 <!-- LOADTEST:END -->
 
@@ -100,31 +144,46 @@ These are the rules that stop overselling and coupon abuse; each one has a test 
 | Where | What | Why it matters |
 |---|---|---|
 | Catalog | SKU lookups by primary key, the whole cart in one query (`WHERE sku IN (...)`), never one query per line | A 20-item cart costs one round trip |
-| Catalog | Product details cached for 30 s in a bounded LRU; checkout always reads fresh | Live cart updates do not touch the disk; stock and prices at checkout are exact |
+| Catalog | Product details and "which packages contain this item" cached for 30 s in a bounded LRU; checkout always reads fresh | Live cart updates rarely touch the disk; stock and prices at checkout are exact |
+| Offers | The best-mix search groups interchangeable items and stops after a fixed amount of work | Ten flavours of a jar cost 0.3 ms to plan, and no cart can make a quote slow |
 | Search | Full-text index (FTS5) on name and SKU; SKU prefixes as a range on the primary key | Fast at 1 lakh SKUs, no table scans |
 | Listing | Keyset pagination (`WHERE sku > last ORDER BY sku LIMIT 24`) | Page 1,000 is as fast as page 1; `OFFSET` would read every row before it |
 | Checkout | Short transactions: everything slow (pricing, validation) happens before the lock | The lock is held for the writes only |
 | Checkout | One writer per process queues in order, and the database lock is retried every fraction of a millisecond | SQLite's own wait backs off to 100 ms sleeps, which made the slowest orders wait seconds (see notes) |
-| Servers | Several server processes on one database, like app servers behind a load balancer | One Python process tops out early; four served about ten times as many cart quotes |
-| Page | Searches and price checks wait for a pause in typing (150–200 ms) and cancel the older request | Typing never queues up requests, and a slow answer never overwrites a newer one |
+| Servers | Several server processes on one database, like app servers behind a load balancer | One Python process tops out early |
+| Page | The cart changes on screen at once and the server's price follows; searches and price checks wait for a pause and cancel the older request | Typing and tapping never queue up requests, and a slow answer never overwrites a newer one |
 | Page | The cart lives in the browser; the API is stateless | Any server can answer any request; nothing to sync |
 
 ## API
 
 | Request | Purpose |
 |---|---|
-| `GET /api/products?q=&after=&limit=` | Search by name or SKU prefix, or list; `after` = last SKU of the previous page |
-| `GET /api/products?sku=PK-STARTER` | One product or package, with components |
-| `GET /api/bundles` | Packages |
-| `POST /api/price` `{lines, coupon, customer_id, payment}` | Live cart quote: lines, offers, coupon, shipping, fees, problems. No side effects |
+| `GET /api/categories` | The menu, with item counts |
+| `GET /api/products?q=&category=&after=&limit=` | Search or browse: the shop's own range first (`featured`), matching packages, then the wider catalog one page at a time; `after` = last SKU of the previous page |
+| `GET /api/products?sku=CB-HZL-6` | One product with the packages it is in and the offers on it, or one package with its contents |
+| `GET /api/bundles?q=&limit=` | Packages |
+| `GET /api/offers` | Offers running now and coming up, with dates |
+| `POST /api/price` `{lines, coupon, customer_id, payment}` | Live quote: lines, offers applied, coupon, shipping, fees, problems (block checkout), notices (do not), package suggestions. No side effects |
 | `POST /api/orders` `{lines, coupon, customer_id, payment, idempotency_key, expected_total_paise}` | Place the order. 201 created, 200 already placed (retry) |
-| `GET /api/orders?id=ORD-...` | One order with its lines |
+| `GET /api/orders?id=ORD-...` | One order with its lines and the offers on each |
+| `GET /api/scenarios`, `GET /api/selfcheck` | The test carts with their hand-worked answers; every package recomputed and checked |
 
 Errors are `{"error": {"code", "message", ...}}` with stable codes: `out_of_stock` (with `available`),
 `price_changed` (with the new quote), `coupon_used_up`, `coupon_already_used`, `coupon_minimum`,
-`coupon_expired`, `cod_limit`, `qty_limit`, `unknown_sku`, `idempotency_key_reused`, `rate_limited`.
-Status: 400 bad input, 409 conflicts, 422 rule not met, 429 too many requests. Unexpected errors return
-500 with no details. Every response has a `Server-Timing` header with the time spent in the code.
+`coupon_expired`, `coupon_not_started`, `coupon_not_applicable`, `cod_limit`, `qty_limit`,
+`unknown_sku`, `idempotency_key_reused`, `rate_limited`. Status: 400 bad input, 409 conflicts, 422 rule
+not met, 429 too many requests. Unexpected errors return 500 with no details. Every response has a
+`Server-Timing` header with the time spent in the code.
+
+## On Shopify
+
+The client's site runs on Shopify. There the cart and checkout are Shopify's, so this engine is not
+put in front of them. The rules move into the store: `python -m shop.shopify` writes the Admin API
+mutations for the packages, offers and coupons, checked against the Admin API input types, with notes
+where Shopify behaves differently. Mix and match, coupon caps and the best-mix search need a Shopify
+Function; `shop/deals.py` is its logic and its tests are the test cases. The same rules then work in a
+Liquid theme and in Hydrogen. Details, the plan and bundle checks to make on the client's store, and the
+no-lag cart patterns for a custom theme: **[SHOPIFY.md](SHOPIFY.md)**.
 
 ## Design decisions
 
@@ -137,8 +196,13 @@ Status: 400 bad input, 409 conflicts, 422 rule not met, 429 too many requests. U
 - **Integers for money,** because `0.1 + 0.2 != 0.3` in floating point and a shop cannot lose paise.
 - **Packages hold no stock.** Storing package stock separately would let a package and its components
   oversell each other; deriving it from components cannot.
+- **One offer per unit, best mix for the customer.** Stacking offers on the same unit makes prices hard
+  to predict and easy to abuse; picking the biggest offer first is not always best (5 Hazelnut packs
+  show it). An exact search with a brute-force test gives a price the shop can explain.
+- **Packages come from rules and one formula,** so a new flavour gets its Party Pack without anyone
+  typing a price, and every package can be checked automatically.
 - **A coupon problem does not hide the price.** The live quote lists problems and still prices the
-  cart; checkout refuses until the problem is gone. The customer always knows why.
+  cart; checkout refuses until the problem is gone. A coupon that would not help is not used up.
 - **No framework.** The standard library keeps every line explainable; the API is a pure function
   (`App.handle`), so it can be put behind any production server.
 
@@ -147,31 +211,35 @@ Status: 400 bad input, 409 conflicts, 422 rule not met, 429 too many requests. U
 | Done here | Production would add |
 |---|---|
 | Transactions, conditional writes, database checks, idempotency keys | One shared Postgres for every server (see above), with a connection pooler |
-| Server-side pricing in paise, price-change detection | A payment provider and an order state machine (placed, paid, packed, shipped, cancelled) |
+| Server-side pricing in paise, price-change detection, best-mix offers | A payment provider and an order state machine (placed, paid, packed, shipped, cancelled) |
 | Input limits, rate limits, errors without internals, strict content security policy | Rate limits and the product cache in Redis, shared by all servers |
 | Several server processes on one database, measured | Several workers per machine behind a load balancer, autoscaling |
-| 81 tests (pricing, concurrency, API, HTTP) and a load test with database checks | The load test in CI against a staging copy, alerts on p95 latency and on any oversell |
-| Deterministic seed data from the real catalog | An admin tool for products, packages and coupons; stock reservations with expiry while a payment is open |
+| 161 tests (pricing, offer search against brute force, packages, hand-worked carts, random carts, concurrency, API, HTTP, Shopify export) and a load test with database checks | The load test in CI against a staging copy, alerts on p95 latency and on any oversell |
+| Packages generated and checked; offers with dates | An admin tool for products, offers and coupons that reruns the package generator on every price change |
 
 ## On Vercel
 
 Deploy this folder as its own Vercel project: **Root Directory `cart`**, framework **Other**, no
 build command. `api/index.py` serves every `/api/*` path (`vercel.json` rewrites them) and `public/`
-is the page. The demo seeds `CATALOG_SIZE` SKUs (default 20,000) into `/tmp` on a cold start, so each
-running copy has its own stock and orders and they reset on redeploy: fine for showing the cart, not a
-real shop. A real deployment sets `DATABASE_URL` to Postgres so every copy shares one database.
+is the shop. The demo seeds `CATALOG_SIZE` SKUs (default 20,000) into `/tmp` on a cold start, so each
+running copy has its own stock and orders and they reset on redeploy: fine for showing the shop, not a
+real one. A real deployment sets `DATABASE_URL` to Postgres so every copy shares one database.
 
 ## Files
 
 | File | What |
 |---|---|
-| `shop/pricing.py` | The pricing engine: pure functions, no database |
-| `shop/orders.py` | Checkout: the transaction, idempotency, coupon redemption |
-| `shop/catalog.py` | Lookups, cache, search, pagination |
+| `shop/pricing.py` | The pricing engine: cart, offers applied, coupon tried three ways, shipping. Pure functions |
+| `shop/deals.py` | The best mix of automatic offers: exact search, simple rule past a work limit |
+| `shop/packages.py` | Package rules, the price formula, regenerating and repricing, the checks |
+| `shop/orders.py` | Checkout: the transaction, idempotency, coupon redemption, package suggestions |
+| `shop/catalog.py` | Lookups, cache, search, pagination, which packages contain an item |
 | `shop/db.py`, `shop/schema.sql` | Connections, WAL, the writer queue, tables and checks |
 | `shop/http.py` | The API, validation, rate limits, the HTTP handler |
-| `shop/seed.py` | The real catalog plus generated SKUs, packages and coupons |
-| `public/` | The cart page |
+| `shop/seed.py` | The demo shop: the knowledge base's items, labelled samples, offers, coupons, generated SKUs |
+| `shop/scenarios.py` | Test carts with hand-worked answers (tests and the "How to test" page) |
+| `shop/shopify.py`, `SHOPIFY.md` | The Shopify export and the Shopify plan |
+| `public/` | The shop: home, categories, search, product pages, packages, cart, checkout, receipt, how to test |
 | `dev_server.py`, `api/index.py` | Local server and Vercel entry, the same code |
 | `loadtest.py` | Big catalog, steady load, capacity, and the database checks |
-| `tests/` | Pricing, orders under concurrency, API and HTTP |
+| `tests/` | Pricing, offer search, packages, scenarios, random carts, orders under concurrency, API, HTTP, Shopify |

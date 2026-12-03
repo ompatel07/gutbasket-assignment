@@ -2,8 +2,7 @@
 import pytest
 
 from shop.money import percent_of, rupees, share
-from shop.pricing import (COD_FEE, SHIPPING, CartError, Coupon, Item, Offer, apply_offer, normalise, quote,
-                          units_needed)
+from shop.pricing import COD_FEE, SHIPPING, CartError, Coupon, Item, Offer, normalise, quote, units_needed
 
 ITEMS = {
     "CB-CLS-6": Item("CB-CLS-6", "Classic 6", "product", "cold-brew", 54_000, 60_000, 100),
@@ -13,7 +12,7 @@ ITEMS = {
     "PK-STARTER": Item("PK-STARTER", "Starter", "bundle", "bundle", 99_900, 1_18_800, 10,
                        (("BN-MED-250", 1), ("IN-100", 1), ("CB-CLS-6", 1))),
 }
-B2G1 = Offer("B2G1", "Buy 2 get 1 free", 2, 1, frozenset({"IN-100", "IN-CHEAP"}))
+B2G1 = Offer("B2G1", "Buy 2 get 1 free", "bxgy", frozenset({"IN-100", "IN-CHEAP"}), buy=2, get=1)
 NOW = "2026-12-03T10:00:00Z"
 
 
@@ -80,10 +79,8 @@ def test_buy_2_get_1_counts_complete_sets_only():
 
 
 def test_packages_never_get_the_multi_buy_offer():
-    offer = Offer("X", "x", 1, 1, frozenset({"PK-STARTER"}))
-    lines = price([("PK-STARTER", 2)], offers=()).lines
-    apply_offer(lines, offer)
-    assert lines[0].offer == 0
+    offer = Offer("X", "x", "bxgy", frozenset({"PK-STARTER"}), buy=1, get=1)
+    assert price([("PK-STARTER", 2)], offers=(offer,)).offer_discount == 0
 
 
 # --- coupons -----------------------------------------------------------------------------------------
@@ -103,9 +100,59 @@ def test_non_combinable_coupon_skips_items_on_offer_and_packages():
     assert by_sku["IN-100"].coupon == 0 and by_sku["PK-STARTER"].coupon == 0 and by_sku["BN-MED-250"].coupon == 5_985
 
 
-def test_cart_with_only_offer_items_says_the_coupon_does_not_apply():
-    q = price([("IN-100", 3)], coupon())
-    assert q.problems[0]["code"] == "coupon_not_applicable"
+def test_offers_that_beat_the_coupon_stay_and_the_coupon_is_not_used():
+    q = price([("IN-100", 3)], coupon())  # one free jar (₹249) beats 15% of ₹747 (₹112.05)
+    assert q.offer_discount == 24_900 and q.coupon_discount == 0 and q.coupon_code is None
+    assert not q.problems and q.notices[0]["code"] == "coupon_not_better"
+
+
+def test_coupon_that_does_not_fit_the_cart_is_a_problem():
+    q = price([("CB-CLS-6", 1)], coupon(applies_kind="category", applies_value="beans"))
+    assert q.problems[0]["code"] == "coupon_not_applicable" and q.total == 54_000
+
+
+def test_non_combinable_coupon_takes_the_units_left_outside_an_offer():
+    q = price([("IN-100", 4)], coupon())  # three jars in buy-2-get-1, the fourth gets 15%
+    assert q.offer_discount == 24_900 and q.coupon_discount == percent_of(24_900, 1500)
+
+
+def test_coupon_wins_where_it_beats_a_percentage_offer():
+    tenth = Offer("TENTH", "10% off beans", "percent", category="beans", basis_points=1000)
+    q = price([("BN-MED-250", 2), ("IN-100", 3)], coupon(value=2000, applies_kind="category", applies_value="beans"),
+              offers=(B2G1, tenth))
+    assert q.offer_discount == 24_900 and q.coupon_discount == percent_of(79_800, 2000)  # 20% beats 10% on the beans
+
+
+def test_coupon_is_not_used_when_it_would_bring_back_shipping():
+    items = {**ITEMS, "BIG": Item("BIG", "Big", "product", "gear", 50_000, 50_000, 10)}
+    q = quote(items, [("BIG", 1)], (), coupon(kind="flat", value=1_000), 0, NOW, "prepaid", "TEST")
+    assert q.coupon_code is None and q.total == 50_000  # ₹490 + ₹49 shipping would cost more than ₹500
+
+
+def test_offer_dates_are_respected():
+    soon = Offer("SOON", "soon", "percent", category="beans", basis_points=1000, starts_at="2027-01-01T00:00:00Z")
+    over = Offer("OVER", "over", "percent", category="beans", basis_points=1000, ends_at="2026-01-01T00:00:00Z")
+    now = Offer("NOW", "now", "percent", category="beans", basis_points=1000, starts_at="2026-12-01T00:00:00Z",
+                ends_at="2026-12-31T23:59:59Z")
+    assert price([("BN-MED-250", 1)], offers=(soon, over)).offer_discount == 0
+    assert price([("BN-MED-250", 1)], offers=(now,)).offer_discount == 3_990
+
+
+def test_mix_and_match_and_percentage_are_per_unit_rounded():
+    mix = Offer("MIX", "any 2 for ₹900", "mix", frozenset({"CB-CLS-6", "BN-MED-250"}), size=2, price=90_000)
+    q = price([("CB-CLS-6", 1), ("BN-MED-250", 1)], offers=(mix,))
+    assert q.offer_discount == 54_000 + 39_900 - 90_000 and sum(l.offer for l in q.lines) == q.offer_discount
+
+
+def test_items_bought_separately_get_the_package_price():
+    starter = Offer("PK-STARTER", "Package price: Starter", "package", frozenset({"BN-MED-250", "IN-100", "CB-CLS-6"}),
+                    price=99_900, parts=(("BN-MED-250", 1), ("CB-CLS-6", 1), ("IN-100", 1)))
+    q = price([("BN-MED-250", 1), ("CB-CLS-6", 2), ("IN-100", 1)], offers=(starter,))
+    assert q.offer_discount == 1_18_800 - 99_900 and q.deals[0]["id"] == "PK-STARTER"
+    assert {l.sku: l.packed for l in q.lines} == {"BN-MED-250": 1, "CB-CLS-6": 1, "IN-100": 1}
+    bundle_coupon = coupon(applies_kind="bundles", combinable=True, value=1000)
+    q = price([("BN-MED-250", 1), ("CB-CLS-6", 1), ("IN-100", 1)], bundle_coupon, offers=(starter,))
+    assert q.coupon_discount == 9_990  # a package coupon counts items that formed a package
 
 
 def test_combinable_coupon_applies_after_the_offer():

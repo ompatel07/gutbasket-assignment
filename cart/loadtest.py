@@ -206,7 +206,7 @@ def checkout_jobs(rng, count, skus, bundles, hot):
 
 
 # --- the checks ---------------------------------------------------------------------------------------
-def check(conn, initial_stock, results, hot):
+def check(conn, initial_stock, initial_uses, results, hot):
     sold = {}
     for sku, qty in conn.execute("SELECT sku, SUM(qty) FROM order_lines WHERE kind = 'product' GROUP BY sku"):
         sold[sku] = sold.get(sku, 0) + qty
@@ -231,7 +231,7 @@ def check(conn, initial_stock, results, hot):
         "negative_stock": conn.execute("SELECT COUNT(*) FROM products WHERE stock < 0").fetchone()[0],
         "skus_where_sold_units_do_not_match_stock_change": len(mismatched),
         "coupons_used_beyond_their_limit": sum(1 for _, used, cap, _ in coupons if cap is not None and used > cap),
-        "coupons_whose_count_differs_from_redemptions": sum(1 for _, used, _, n in coupons if used != n),
+        "coupons_whose_count_differs_from_redemptions": sum(1 for code, used, _, n in coupons if used - initial_uses[code] != n),
         "once_per_customer_coupons_used_twice": twice,
         "orders_whose_total_does_not_add_up": bad_totals,
         "retried_keys_with_more_than_one_order": sum(1 for ids in by_key.values() if len(ids) > 1),
@@ -271,6 +271,7 @@ def main():
     conn.executemany("UPDATE products SET stock = ? WHERE sku = ?", [(HOT_STOCK, s) for s in hot])
     conn.execute("UPDATE coupons SET max_uses = ?, per_customer = NULL WHERE code = 'LAUNCH50'", (LIMITED_COUPON_USES,))
     initial_stock = dict(conn.execute("SELECT sku, stock FROM products"))
+    initial_uses = dict(conn.execute("SELECT code, used_count FROM coupons"))  # FIRST10 starts used up
 
     print(f"phase 2: {args.servers} server processes on one database, {threads * args.client_processes} clients "
           f"in {args.client_processes} processes...", flush=True)
@@ -295,7 +296,7 @@ def main():
     finally:
         for server in servers:
             server.kill()
-    checks = check(app.db.conn(), initial_stock, steady_placed + placed, hot)
+    checks = check(app.db.conn(), initial_stock, initial_uses, steady_placed + placed, hot)
     print("checks:", json.dumps(checks, indent=1), flush=True)
 
     result = {"date": time.strftime("%Y-%m-%d"), "machine": f"{os.cpu_count()} CPU threads, Python {sys.version.split()[0]}, "

@@ -141,6 +141,29 @@ def test_once_per_customer_holds_even_when_sent_ten_times_at_once(app, conn):
     assert {e for _, e in results if e} == {"coupon_already_used"}
 
 
+def test_items_that_form_a_package_share_stock_safely_at_checkout(app, conn):
+    set_stock(conn, "CB-HZL-6", 7)
+    results = at_once(30, lambda i: order(app, customer=f"duo{i}", lines=(("CB-CLS-6", 1), ("CB-HZL-6", 1))))
+    placed = [r[0] for r, _ in results if r]
+    assert len(placed) == 7 and stock(conn, "CB-HZL-6") == 0
+    assert {o["total_paise"] for o in placed} == {1_05_000}  # every one got the Cold Brew Duo price
+
+
+def test_the_receipt_says_which_offers_applied(app):
+    placed, _ = order(app, lines=(("CB-CLS-6", 1), ("CB-HZL-6", 1), ("IN-100", 3)), coupon="FLAT100")
+    notes = {l["sku"]: l["notes"] for l in placed["lines"]}
+    assert notes["CB-CLS-6"] == "Package price: Cold Brew Duo · FLAT100"
+    assert notes["IN-100"] == "Buy 2 get 1 free on 100 g instant jars · FLAT100"
+
+
+def test_a_coupon_that_would_not_help_is_not_used_up(app, conn):
+    placed, _ = order(app, customer="mira@example.com", lines=(("CB-HZL-6", 3),), coupon="BREW15")
+    assert placed["coupon_code"] is None and placed["total_paise"] == 1_49_900
+    assert conn.execute("SELECT COUNT(*) FROM coupon_redemptions WHERE customer_id = 'mira@example.com'").fetchone()[0] == 0
+    placed, _ = order(app, customer="mira@example.com", lines=(("CB-HZL-6", 2),), coupon="BREW15")
+    assert placed["coupon_code"] == "BREW15"  # still available for an order where it helps
+
+
 def test_double_clicked_checkout_creates_one_order(app, conn):
     k = key()
     results = at_once(20, lambda i: order(app, k=k))

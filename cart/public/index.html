@@ -3,59 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily Brew: cart and checkout</title>
+<title>Daily Brew: demo shop</title>
+<meta name="description" content="Daily Brew demo shop: products, packages, automatic offers and coupon codes, priced live on the server.">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:,">
+<link rel="icon" href="img/cold-brew.svg" type="image/svg+xml">
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Daily Brew cart</h1>
-  <p>Search a catalog of thousands of SKUs, add products and packages, try coupon codes such as BREW15,
-     FLAT100 or BUNDLE10, and check out. Prices are worked out on the server in paise; every number is live.</p>
-</div></header>
-
-<main class="wrap layout">
-  <section class="shop" aria-label="Products">
-    <label class="search">
-      <span class="sr">Search products</span>
-      <input type="search" id="q" placeholder="Search by name or SKU, e.g. hazelnut or IN-000" autocomplete="off">
-    </label>
-    <p class="muted small" id="status">Loading…</p>
-    <h2>Packages</h2>
-    <ul class="grid" id="bundles"></ul>
-    <h2 id="results-title">Products</h2>
-    <ul class="grid" id="results"></ul>
-    <button type="button" class="ghost" id="more" hidden>Load more</button>
-  </section>
-
-  <a class="cart-jump" id="jump" href="#cart" hidden>View cart</a>
-  <aside class="cart" id="cart" aria-label="Your cart">
-    <h2>Your cart <span class="muted small" id="count"></span></h2>
-    <ul class="lines" id="lines"></ul>
-    <p class="muted" id="empty">Your cart is empty.</p>
-
-    <form id="coupon-form" class="row">
-      <input type="text" id="coupon" placeholder="Coupon code" maxlength="30" autocomplete="off" aria-label="Coupon code">
-      <button class="ghost" type="submit">Apply</button>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#/" aria-label="Daily Brew home"><img src="img/cold-brew.svg" alt="" width="28" height="28"> Daily Brew</a>
+    <form class="search" id="search-form" role="search">
+      <label class="sr" for="q">Search the shop</label>
+      <input type="search" id="q" placeholder="Search coffee, kits or a SKU" autocomplete="off" maxlength="60">
     </form>
-    <fieldset class="row payment">
-      <legend class="sr">Payment</legend>
-      <label><input type="radio" name="payment" value="prepaid" checked> Pay online</label>
-      <label><input type="radio" name="payment" value="cod"> Cash on delivery</label>
-    </fieldset>
+    <a class="cart-link" href="#/cart" id="cart-link">Cart <span class="count" id="cart-count">0</span></a>
+  </div>
+  <nav class="wrap menu" id="menu" aria-label="Shop by category">
+    <a href="#/">Home</a>
+    <a href="#/packages">Packages</a>
+    <a href="#/guide" class="guide-link">How to test</a>
+  </nav>
+</header>
 
-    <dl class="totals" id="totals"></dl>
-    <ul class="problems" id="problems"></ul>
+<main class="wrap" id="view" tabindex="-1" aria-live="polite"></main>
 
-    <label class="customer">Email or phone
-      <input type="text" id="customer" maxlength="64" autocomplete="email" placeholder="you@example.com">
-    </label>
-    <button type="button" class="buy" id="buy" disabled>Place order</button>
-    <p class="note" id="result" aria-live="polite"></p>
-    <p class="muted small" id="timing"></p>
-  </aside>
-</main>
-<footer class="wrap muted small">Daily Brew is a made-up brand. This is a demo shop: no payment is taken.</footer>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<footer class="wrap foot">
+  <p>Daily Brew is a made-up brand. This is a demo shop: no payment is taken and nothing is shipped.
+     Prices, offers and coupons are worked out on the server in paise.</p>
+  <p class="muted small" id="timing"></p>
+</footer>
 <script src="app.js"></script>
 </body>
 </html>

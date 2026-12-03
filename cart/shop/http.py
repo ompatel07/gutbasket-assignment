@@ -1,12 +1,17 @@
 """The JSON API, shared by the local server and Vercel.
 
     GET  /api/health
-    GET  /api/products?q=&after=&limit=     search or list, one page at a time
-    GET  /api/products?sku=CB-CLS-6         one product or package
-    GET  /api/bundles                        packages
+    GET  /api/categories                          the shop's menu
+    GET  /api/products?q=&category=&after=&limit= search or browse: the shop's own range first, then the
+                                                  wider catalog one page at a time
+    GET  /api/products?sku=CB-CLS-6               one product or package, with its packages and offers
+    GET  /api/bundles?q=&limit=                   packages
+    GET  /api/offers                              automatic offers running now and coming up
     POST /api/price   {lines, coupon, customer_id, payment}                                  live cart quote
     POST /api/orders  {lines, coupon, customer_id, payment, idempotency_key, expected_total_paise}
     GET  /api/orders?id=ORD-...
+    GET  /api/scenarios                           test carts with hand-worked answers (shop/scenarios.py)
+    GET  /api/selfcheck                           every package recomputed and checked (shop/packages.py)
 
 Errors are {"error": {"code", "message", ...}} with a stable code the page can act on.
 """
@@ -17,11 +22,14 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlsplit
 
+from shop import packages
 from shop.catalog import Catalog
 from shop.db import Database
+from shop.money import rupees
 from shop.orders import Orders
 from shop.pricing import CartError
-from shop.seed import seed
+from shop.scenarios import SCENARIOS
+from shop.seed import CATEGORIES, keep_offers_running, seed
 
 MAX_BODY = 16_000
 DRAIN_LIMIT = 1_000_000  # an oversized body up to this size is read and discarded before the 413
@@ -51,9 +59,11 @@ class RateLimiter:
 
 class App:
     def __init__(self, db_path, seed_size=None, limit=True):
+        """seed_size: fill an empty database with the demo shop and keep its offer dates current."""
         self.db = Database(db_path)
         if seed_size:
-            seed(self.db, seed_size)
+            if not seed(self.db, seed_size):
+                keep_offers_running(self.db)
         self.catalog = Catalog(self.db)
         self.orders = Orders(self.db, self.catalog)
         self.limiter = RateLimiter() if limit else None
@@ -78,18 +88,26 @@ class App:
     def route(self, method, route, query, data):
         if (method, route) == ("GET", "health"):
             return 200, {"ok": True}
+        if (method, route) == ("GET", "categories"):
+            return 200, {"items": [{"id": c, "name": CATEGORIES.get(c, c.replace("-", " ").capitalize()), "count": n}
+                                   for c, n in sorted(self.catalog.categories(), key=lambda c: list(CATEGORIES).index(c[0])
+                                                      if c[0] in CATEGORIES else 99)]}
         if (method, route) == ("GET", "products"):
             if query.get("sku"):
-                item = self.catalog.items([query["sku"].strip().upper()]).get(query["sku"].strip().upper())
-                return (200, item_json(item)) if item else (404, error("unknown_sku", "No such product."))
-            items = self.catalog.search(query.get("q", ""), query.get("after", ""), int_or(query.get("limit"), 20))
-            return 200, {"items": [item_json(i) for i in items], "next": items[-1].sku if items else None}
+                return self.product(query["sku"].strip().upper())
+            return 200, self.browse(query)
         if (method, route) == ("GET", "bundles"):
-            return 200, {"items": [item_json(i) for i in self.catalog.bundles(int_or(query.get("limit"), 20))]}
+            return 200, {"items": [item_json(i) for i in self.catalog.bundles(int_or(query.get("limit"), 20), query.get("q", ""))]}
+        if (method, route) == ("GET", "offers"):
+            return 200, self.offers()
         if (method, route) == ("POST", "price"):
-            q, _ = self.orders.price(data.get("lines"), data.get("coupon"), data.get("customer_id"),
-                                     data.get("payment", "prepaid"))
-            return 200, q.as_dict()
+            q, suggestions = self.orders.price(data.get("lines"), data.get("coupon"), data.get("customer_id"),
+                                               data.get("payment", "prepaid"))
+            return 200, {**q.as_dict(), "suggestions": suggestions}
+        if (method, route) == ("GET", "scenarios"):
+            return 200, {"items": [{**s, "lines": [{"sku": k, "qty": n} for k, n in s["lines"]]} for s in SCENARIOS]}
+        if (method, route) == ("GET", "selfcheck"):
+            return 200, {"packages": packages.check(self.db, self.orders.clock())}
         if (method, route) == ("POST", "orders"):
             order, replayed = self.orders.place(data.get("customer_id"), data.get("lines"), data.get("coupon"),
                                                 data.get("payment", "prepaid"), data.get("idempotency_key", ""),
@@ -99,6 +117,46 @@ class App:
             order = self.orders.get(query.get("id", ""))
             return (200, {"order": order}) if order else (404, error("unknown_order", "No such order."))
         return 404, error("not_found", "No such endpoint.")
+
+    def browse(self, query):
+        """Search or a category: the shop's own range first (on the first page), then the wider catalog."""
+        text, category, after = query.get("q", "").strip(), query.get("category") or None, query.get("after", "")
+        items = self.catalog.search(text, after, int_or(query.get("limit"), 20), category)
+        page = {"items": [item_json(i) for i in items], "next": items[-1].sku if items else None}
+        if not after:
+            page["featured"] = [item_json(i) for i in self.catalog.featured(category, text)]
+            if text:
+                page["packages"] = [item_json(i) for i in self.catalog.bundles(6, text)]
+        return page
+
+    def product(self, sku):
+        item = self.catalog.items([sku]).get(sku)
+        if not item:
+            return 404, error("unknown_sku", "No such product.")
+        data = item_json(item)
+        now = self.orders.clock()
+        if item.kind == "bundle":
+            parts = self.catalog.items([s for s, _ in item.components])
+            data["components"] = [{"sku": s, "qty": q, "name": parts[s].name, "price": parts[s].price}
+                                  for s, q in item.components if s in parts]
+        else:
+            data["packages"] = [item_json(p) for p in self.catalog.packages_containing(sku)]
+            data["offers"] = [{"id": o.id, "label": o.label, "ends_at": o.ends_at} for o in self.catalog.offers()
+                              if o.live(now) and (sku in o.skus or o.category == item.category)]
+        return 200, data
+
+    def offers(self):
+        now, own = self.orders.clock(), self.catalog.featured()
+        out = {"now": now, "live": [], "upcoming": []}
+        for o in self.catalog.offers():
+            if o.ends_at and o.ends_at < now:
+                continue
+            skus = [i for i in own if i.sku in o.skus or i.category == o.category]
+            entry = {"id": o.id, "label": o.label, "kind": o.kind, "badge": badge(o), "starts_at": o.starts_at,
+                     "ends_at": o.ends_at, "category": o.category or (skus[0].category if skus else None),
+                     "skus": [i.sku for i in skus]}
+            out["live" if o.live(now) else "upcoming"].append(entry)
+        return out
 
 
 CONFLICTS = {"out_of_stock", "price_changed", "coupon_used_up", "idempotency_key_reused"}
@@ -130,6 +188,15 @@ def item_json(item):
     data["low_stock"] = 0 < (item.stock or 0) <= 10
     data.pop("stock")  # exact stock levels are not shown to the public
     return data
+
+
+def badge(offer):
+    """A short label for a product card."""
+    if offer.kind == "bxgy":
+        return f"Buy {offer.buy} get {offer.get} free"
+    if offer.kind == "mix":
+        return f"Any {offer.size} for {rupees(offer.price)}"
+    return f"{offer.basis_points / 100:g}% off"
 
 
 def error(code, message, **details):

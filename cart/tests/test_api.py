@@ -39,7 +39,54 @@ def test_paging_never_repeats_or_skips(app):
             break
         seen += [i["sku"] for i in body["items"]]
         after = body["next"]
-    assert len(seen) == len(set(seen)) == 300 and seen == sorted(seen)
+    featured = call(app, "GET", "/api/products")[1]["featured"]
+    assert len(seen) == len(set(seen)) == 300 - len(featured) and seen == sorted(seen)
+    assert not set(seen) & {i["sku"] for i in featured}  # the shop's own range is listed once, first
+
+
+def test_categories_and_category_pages(app):
+    status, body = call(app, "GET", "/api/categories")
+    ids = [c["id"] for c in body["items"]]
+    assert status == 200 and ids[:5] == ["cold-brew", "beans", "instant", "brewers", "accessories"]
+    assert sum(c["count"] for c in body["items"]) == 300
+    status, body = call(app, "GET", "/api/products?category=beans&limit=5")
+    assert {i["category"] for i in body["featured"] + body["items"]} == {"beans"} and len(body["featured"]) == 7
+
+
+def test_search_shows_own_range_and_packages_first(app):
+    status, body = call(app, "GET", "/api/products?q=hazelnut")
+    assert [i["sku"] for i in body["featured"]] == ["CB-HZL-6", "IN-HZL-100"]
+    assert any(p["sku"] == "PK-DUO" for p in call(app, "GET", "/api/products?q=duo")[1]["packages"])
+    assert call(app, "GET", "/api/products?q=hazelnut&after=CB-000001")[1].get("featured") is None
+
+
+def test_product_page_lists_its_packages_and_offers(app):
+    status, body = call(app, "GET", "/api/products?sku=bn-med-250")
+    assert {p["sku"] for p in body["packages"]} >= {"PK-STARTER"} and len(body["packages"]) >= 5  # + 4 kits + trio
+    assert [o["id"] for o in body["offers"]] == ["BEANS-FEST"]
+    status, body = call(app, "GET", "/api/products?sku=PK-DUO")
+    assert [c["name"] for c in body["components"]] == ["Classic Cold Brew (6 × 200 ml)", "Hazelnut Cold Brew (6 × 200 ml)"]
+
+
+def test_offers_running_and_coming_up(app):
+    status, body = call(app, "GET", "/api/offers")
+    assert {o["id"] for o in body["live"]} == {"B2G1-INSTANT", "CB-ANY3", "BEANS-FEST"}
+    assert [o["id"] for o in body["upcoming"]] == ["GEAR-FEST"]  # the Monsoon Sale has ended: not listed
+    assert "IN-100" in next(o for o in body["live"] if o["id"] == "B2G1-INSTANT")["skus"]
+
+
+def test_quote_suggests_completing_a_package(app):
+    status, body = call(app, "POST", "/api/price", {"lines": cart(("CB-HZL-6", 1))})
+    duo = next(s for s in body["suggestions"] if s["sku"] == "PK-DUO")
+    assert duo["missing"] == [{"sku": "CB-CLS-6", "name": "Classic Cold Brew (6 × 200 ml)", "qty": 1, "price_paise": 54_000,
+                              "category": "cold-brew"}]
+
+
+def test_scenarios_and_selfcheck_endpoints(app):
+    status, body = call(app, "GET", "/api/scenarios")
+    assert status == 200 and len(body["items"]) >= 25 and body["items"][0]["lines"][0] == {"sku": "IN-100", "qty": 3}
+    status, body = call(app, "GET", "/api/selfcheck")
+    assert status == 200 and body["packages"]["problems"] == [] and body["packages"]["checked"] >= 14
 
 
 def test_one_product_and_packages(app):

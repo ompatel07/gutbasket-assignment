@@ -37,15 +37,33 @@ class Orders:
 
     # --- the live cart ------------------------------------------------------------------------
     def price(self, raw_lines, coupon_code=None, customer_id=None, payment="prepaid"):
-        """The quote the cart page shows. No side effects; cached product details are fine here."""
+        """(quote, suggestions) for the cart page. No side effects; cached product details are fine here.
+        Suggestions are packages the cart is one or two items away from."""
         cart = normalise(raw_lines)
-        return self._quote(cart, clean_coupon(coupon_code), customer_id, payment, fresh=False)
+        q, _, near = self._quote(cart, clean_coupon(coupon_code), customer_id, payment, fresh=False)
+        return q, self.suggest(near)
 
     def _quote(self, cart, code, customer_id, payment, fresh):
-        items = self.catalog.items([sku for sku, _ in cart], fresh=fresh)
+        skus = [sku for sku, _ in cart]
+        items = self.catalog.items(skus, fresh=fresh)
+        packages, near = self.catalog.package_offers(skus, fresh=fresh)
         coupon = self.catalog.coupon(code) if code else None
         uses = self.catalog.customer_uses(code, customer_id) if coupon and customer_id else 0
-        return quote(items, cart, self.catalog.offers(), coupon, uses, self.clock(), payment, code), items
+        q = quote(items, cart, list(self.catalog.offers()) + packages, coupon, uses, self.clock(), payment, code)
+        return q, items, near
+
+    def suggest(self, near, limit=3):
+        missing = self.catalog.items([sku for _, parts in near for sku, _ in parts])
+        out = []
+        for package, parts in near:
+            if all(sku in missing for sku, _ in parts):
+                out.append({"sku": package.sku, "name": package.name, "price_paise": package.price,
+                            "saving_paise": package.mrp - package.price,
+                            "missing": [{"sku": sku, "name": missing[sku].name, "qty": qty, "price_paise": missing[sku].price,
+                                         "category": missing[sku].category}
+                                        for sku, qty in parts]})
+        out.sort(key=lambda s: (len(s["missing"]), -s["saving_paise"], s["sku"]))
+        return out[:limit]
 
     # --- checkout -------------------------------------------------------------------------------
     def place(self, customer_id, raw_lines, coupon_code=None, payment="prepaid", idempotency_key="",
@@ -61,7 +79,7 @@ class Orders:
         if existing:
             return existing, True
 
-        q, items = self._quote(cart, code, customer_id, payment, fresh=True)
+        q, items, _ = self._quote(cart, code, customer_id, payment, fresh=True)
         if q.problems:
             raise CartError(q.problems[0]["code"], q.problems[0]["message"], quote=q.as_dict())
         if expected_total is not None and expected_total != q.total:
@@ -73,8 +91,8 @@ class Orders:
                 if existing:
                     return existing, True
                 take_stock(conn, units_needed(q.lines, items))
-                if code:
-                    redeem(conn, code, customer_id, self.catalog.coupon(code))
+                if q.coupon_code:  # None when the offers alone were cheaper: the coupon is not used up
+                    redeem(conn, q.coupon_code, customer_id, self.catalog.coupon(q.coupon_code))
                 order_id = new_order_id()
                 save(conn, order_id, idempotency_key, fingerprint, customer_id, q, self.clock())
         except sqlite3.IntegrityError:  # the same key committed by another server in between (Postgres case)
@@ -133,8 +151,8 @@ def save(conn, order_id, key, fingerprint, customer_id, q, now):
                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                  (order_id, key, fingerprint, customer_id, q.subtotal, q.offer_discount, q.coupon_discount, q.shipping,
                   q.cod_fee, q.total, q.coupon_code, q.payment, now))
-    conn.executemany("INSERT INTO order_lines VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                     [(order_id, n, l.sku, l.name, l.kind, l.qty, l.unit, l.offer, l.coupon, l.total)
+    conn.executemany("INSERT INTO order_lines VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     [(order_id, n, l.sku, l.name, l.kind, l.qty, l.unit, l.offer, l.coupon, l.total, " · ".join(l.notes))
                       for n, l in enumerate(q.lines, 1)])
     if q.coupon_code:
         conn.execute("INSERT INTO coupon_redemptions VALUES (?, ?, ?)", (order_id, q.coupon_code, customer_id))

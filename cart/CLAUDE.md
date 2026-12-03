@@ -5,15 +5,23 @@ orders at once. Independent of Part B (the chatbot in the repo root): never edit
 
 ## Structure
 
-- `shop/pricing.py`: pure pricing engine (no I/O). `shop/orders.py`: checkout transaction.
+- `shop/pricing.py`: pure pricing engine (no I/O). `shop/deals.py`: picks the best mix of automatic
+  offers (exact search, checked against brute force). `shop/orders.py`: checkout transaction.
+- `shop/packages.py`: rule-made packages, the price formula, repricing and the package checks.
 - `shop/catalog.py`: lookups, cache, search. `shop/db.py` + `shop/schema.sql`: SQLite, WAL, writer queue.
 - `shop/http.py`: API and HTTP handler, shared by `dev_server.py` and `api/index.py` (Vercel).
-- `shop/seed.py`: real Daily Brew catalog plus generated SKUs. `loadtest.py`: speed and correctness.
+- `shop/seed.py`: the demo shop (KB items plus labelled samples), offers, coupons, generated SKUs.
+- `shop/scenarios.py`: hand-worked test carts, used by the tests and the shop's "How to test" page.
+- `shop/shopify.py`: Admin GraphQL export, checked against the copied input types. `SHOPIFY.md`.
+- `public/`: the demo shop (hash routes). `loadtest.py`: speed and correctness.
 
 ## Commands
 
 - Tests: `python -m pytest -q cart/tests`
-- Demo: `python cart/dev_server.py` (http://localhost:8001)
+- Demo: `python cart/dev_server.py` (http://localhost:8001, test guide at `#/guide`). After a schema
+  change, delete `cart/data/*.db`: tables are created, never altered.
+- Packages: `python -m shop.packages data/demo.db` (from `cart/`): regenerate, reprice, check.
+- Shopify export: `python -m shop.shopify data/demo.db` (from `cart/`).
 - Load test: `python cart/loadtest.py` (writes `results/loadtest.json` and the README results block)
 
 ## Rules
@@ -30,3 +38,10 @@ orders at once. Independent of Part B (the chatbot in the repo root): never edit
 - Standard library only. Ask before adding a dependency.
 - No inline scripts or styles in `public/` (strict CSP); text goes in with textContent, never HTML.
 - Do not write edit scripts that contain backslashes. Use the edit tool.
+- Every expected number in `shop/scenarios.py` is worked out by hand, with the sum in `why`. Never
+  copy a number from the engine's output into a scenario to make it pass.
+- A unit gets at most one automatic offer. Any change to `shop/deals.py` must keep the brute-force
+  test (`tests/test_deals.py`) passing.
+- Package prices come only from `package_price()`; `packages.check()` must stay empty for the demo.
+- Items from the knowledge base are marked as such in `shop/seed.py`; everything else is labelled a
+  sample. Do not present sample items as Daily Brew facts.

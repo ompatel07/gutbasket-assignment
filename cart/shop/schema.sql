@@ -1,0 +1,102 @@
+-- Standard SQL apart from the FTS5 search table, so the same tables work on Postgres (see README).
+-- Money is integer paise. Checks repeat the rules the code enforces, as a last line of defence.
+
+CREATE TABLE IF NOT EXISTS products (
+    sku         TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    category    TEXT NOT NULL,
+    price_paise INTEGER NOT NULL CHECK (price_paise > 0),
+    mrp_paise   INTEGER NOT NULL CHECK (mrp_paise >= price_paise),
+    stock       INTEGER NOT NULL CHECK (stock >= 0),
+    active      INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS products_by_category ON products (category, sku);
+
+-- Full-text search on SKU and name, kept outside the products table and rebuilt after a bulk load.
+CREATE VIRTUAL TABLE IF NOT EXISTS product_search USING fts5 (sku, name, content='products', content_rowid='rowid');
+
+-- A package: several SKUs sold together at one price. It has no stock of its own; buying it takes
+-- stock from each of its components.
+CREATE TABLE IF NOT EXISTS bundles (
+    sku         TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    price_paise INTEGER NOT NULL CHECK (price_paise > 0),
+    active      INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS bundle_items (
+    bundle_sku TEXT NOT NULL REFERENCES bundles (sku),
+    sku        TEXT NOT NULL REFERENCES products (sku),
+    qty        INTEGER NOT NULL CHECK (qty > 0),
+    PRIMARY KEY (bundle_sku, sku)
+);
+
+-- Automatic offers such as "buy 2 get 1 free": no code needed.
+CREATE TABLE IF NOT EXISTS offers (
+    id     TEXT PRIMARY KEY,
+    label  TEXT NOT NULL,
+    buy    INTEGER NOT NULL CHECK (buy > 0),
+    get    INTEGER NOT NULL CHECK (get > 0),
+    active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS offer_items (
+    offer_id TEXT NOT NULL REFERENCES offers (id),
+    sku      TEXT NOT NULL REFERENCES products (sku),
+    PRIMARY KEY (offer_id, sku)
+);
+
+CREATE TABLE IF NOT EXISTS coupons (
+    code             TEXT PRIMARY KEY,            -- stored in capitals
+    kind             TEXT NOT NULL CHECK (kind IN ('percent', 'flat')),
+    value            INTEGER NOT NULL CHECK (value > 0),  -- basis points for percent, paise for flat
+    max_discount     INTEGER,                     -- cap in paise for percent coupons, NULL = no cap
+    order_above      INTEGER NOT NULL DEFAULT 0,  -- the order must be ABOVE this, in paise
+    applies_kind     TEXT NOT NULL DEFAULT 'all' CHECK (applies_kind IN ('all', 'category', 'skus', 'bundles')),
+    applies_value    TEXT NOT NULL DEFAULT '',    -- the category, or SKUs separated by commas
+    combinable       INTEGER NOT NULL DEFAULT 0,  -- 0: not on items that already have an offer or package price
+    starts_at        TEXT,                        -- ISO 8601 UTC, NULL = no start
+    ends_at          TEXT,                        -- ISO 8601 UTC, NULL = no end
+    max_uses         INTEGER,                     -- NULL = unlimited
+    used_count       INTEGER NOT NULL DEFAULT 0 CHECK (used_count >= 0),
+    per_customer     INTEGER,                     -- NULL = unlimited
+    active           INTEGER NOT NULL DEFAULT 1,
+    CHECK (max_uses IS NULL OR used_count <= max_uses)
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+    id              TEXT PRIMARY KEY,
+    idempotency_key TEXT NOT NULL UNIQUE,         -- a retried checkout returns the same order
+    request_hash    TEXT NOT NULL,                -- the same key with a different cart is refused
+    customer_id     TEXT NOT NULL,
+    subtotal_paise  INTEGER NOT NULL,
+    offer_paise     INTEGER NOT NULL,
+    coupon_paise    INTEGER NOT NULL,
+    shipping_paise  INTEGER NOT NULL,
+    cod_fee_paise   INTEGER NOT NULL,
+    total_paise     INTEGER NOT NULL CHECK (total_paise >= 0),
+    coupon_code     TEXT,
+    payment         TEXT NOT NULL CHECK (payment IN ('prepaid', 'cod')),
+    status          TEXT NOT NULL DEFAULT 'placed',
+    created_at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS orders_by_customer ON orders (customer_id, created_at);
+
+CREATE TABLE IF NOT EXISTS order_lines (
+    order_id     TEXT NOT NULL REFERENCES orders (id),
+    line_no      INTEGER NOT NULL,
+    sku          TEXT NOT NULL,
+    name         TEXT NOT NULL,
+    kind         TEXT NOT NULL,
+    qty          INTEGER NOT NULL CHECK (qty > 0),
+    unit_paise   INTEGER NOT NULL,
+    offer_paise  INTEGER NOT NULL,
+    coupon_paise INTEGER NOT NULL,
+    total_paise  INTEGER NOT NULL,
+    PRIMARY KEY (order_id, line_no)
+);
+
+CREATE TABLE IF NOT EXISTS coupon_redemptions (
+    order_id    TEXT PRIMARY KEY REFERENCES orders (id),
+    code        TEXT NOT NULL REFERENCES coupons (code),
+    customer_id TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS redemptions_by_customer ON coupon_redemptions (code, customer_id);

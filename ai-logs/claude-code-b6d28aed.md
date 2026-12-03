@@ -27688,3 +27688,5149 @@ git push origin main 2>&1 | tail -1 && git status -sb | head -1",
 ````
 The file e:\gutbasket assignment\AI_NOTES.md has been updated successfully.
 ````
+
+**Tool output**
+
+````
+322 passed, 1 warning in 1.17s
+ai-logs\claude-code-b6d28aed.md 1305 KB
+log check -> key fragments: 0 | key patterns: 0 | private words: 0 | account labels: 0 | personal emails: 0
+warning: in the working copy of 'ai-logs/claude-code-b6d28aed.md', CRLF will be replaced by LF the next time Git touches it
+0
+0
+   ae4a3c9..80575a0  main -> main
+## main...origin/main
+````
+
+## Claude
+
+Written for: HR and other non-technical readers. [docs/BRIEF.md](docs/BRIEF.md) is a two-minute explanation you can hand over or read from.
+
+Everything is tested and pushed to [GitHub](https://github.com/ompatel07/gutbasket-assignment), ready for Vercel. All 322 tests pass, in any order.
+
+## What the assignment asks for
+- **RAG:** only "send the 2–3 most relevant KB entries (keyword search, BM25 or embeddings)". We do that with BM25, so it's covered.
+- **Database:** not needed for Part B. SQLite is only a bonus in Part C, which we're not doing.
+- **AI agent:** not mentioned.
+- **Memory:** not required either, so I added it lightly and kept it out of the measured results.
+
+The measured result stays **₹9.99 per 1,000 never-seen questions**, against ₹326.72 for the original.
+
+## Contextual memory
+- **How it works:** the page remembers the last two exchanges, so "and the hazelnut one?", "uska price?" and "what about decaf?" all work. A **New chat** button clears it.
+- **No database:** the browser holds the memory and the server stores nothing. That suits Vercel, and there's nothing to leak.
+- **Safe:** medical context carries over. After "I'm pregnant…", the follow-up "what about decaf?" still gets the doctor-first answer.
+- **Forgery-proof:** the history comes from the browser, so it's treated as untrusted. A fake "previous answer" containing a coupon code still gets blocked.
+
+## Senior QA pass
+I sent 16 tricky messages through the real API and drove the page in a real browser. **No failures** in input checks, free answers, privacy, medical, complaints, unknown topics, prompt attacks or follow-ups, and no browser errors. I fixed these:
+- **An emoji-only message cost twice the normal price.** It now gets the free greeting.
+- **The tests depended on the order they ran in,** because a cached answer leaked between them. That's fixed, and recorded in AI_NOTES.
+- **The page showed misleading partial scores** in its results table, and **follow-ups had a confusing label**. Both fixed.
+- **Not fixable:** once, the AI said the hazelnut cold brew "isn't vegan", which the KB doesn't say. It's listed in the README's known limits.
+
+## Go live on Vercel
+1. On vercel.com, choose **Add New → Project → Import** `ompatel07/gutbasket-assignment`.
+2. Leave the framework preset as **Other**. No build command is needed.
+3. Under Environment Variables, add `SCALEMAX_API_KEY` (required). Optionally add `AI_GATEWAY_API_KEY` for Jev, and `DAILY_BUDGET_INR` (default 5).
+4. Click **Deploy**.
+
+Anyone with the link spends that key. The daily cap (₹5 by default) protects it, and free answers keep working after the cap is reached. The key has about 1.5 million tokens left.
+
+## Documents
+| File | For |
+|---|---|
+| [docs/BRIEF.md](docs/BRIEF.md) | **HR**: the result and how it works, in plain words |
+| [README.md](README.md) | Reviewers: results, how to run it, trade-offs, limits |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Developers: design, decisions, failure handling |
+| [docs/COST_REPORT.md](docs/COST_REPORT.md) | Cost per call, savings step by step, market prices, total spend |
+| [AI_NOTES.md](AI_NOTES.md), [ai-logs/](ai-logs/) | How the AI was used and checked |
+
+## Before you submit
+1. **Hand-score the answers** with `python -m eval.hand_score`. The assignment requires it.
+2. **Write the "decision against the AI"** section in AI_NOTES.md, in your own words.
+3. **Record the 5-minute video.** Show the chat page, the results table, and one AI mistake you caught. The leak guard blocking a correct answer, or the 30/32-then-23/32 surprise on unseen questions, are both good choices.
+
+The chat page is still running at http://localhost:8000 if you want to try the memory yourself.
+
+## User
+
+<task-notification>
+<task-id>b5smq2dy9</task-id>
+<tool-use-id>toolu_015cRke3uDQsWb3KFeJEXsFs</tool-use-id>
+<status>stopped</status>
+<summary>Background shell command didn't finish before the previous session ended</summary>
+<note>No completion record was found for it in the previous session. It may have been stopped (via the UI, Monitor timeout, or agent teardown — these leave no transcript marker), or it may have been running when the previous Claude Code process exited. Check the output file for partial results before assuming it completed.</note>
+</task-notification>
+
+## User
+
+brov its live but can you tell me what is the cost per message avg? i have also talked with the bot but the ui costing is more showing and you said 10 rs for new 1000 messages
+
+## Claude
+
+The ₹10 figure is **₹10 per 1,000 messages**, which works out to **₹0.01 per message on average**. AI-written answers cost about ₹0.008–0.012 each, and free answers cost ₹0. If the page shows more than that, the usual causes are the comparison, the backup model, or a search that wasn't confident. I'll check whether GLM-5.3-Flash is up, because if it's down the backup model answers at about 8× the price:
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python - <<'EOF'
+import llm, os, time, requests, brew_buddy
+H = {\"Authorization\": \"Bearer \" + os.environ[\"SCALEMAX_API_KEY\"]}
+U = \"https://api.scalemax.pro/token/v1/chat/completions\"
+for model in (\"glm-5.3-flash\", \"minimax-m3\"):
+    t = time.time()
+    try:
+        r = requests.post(U, headers=H, json={\"model\": model, \"messages\": [{\"role\": \"user\", \"content\": f\"Reply OK. {time.time()}\"}], \"max_tokens\": 300, \"reasoning_effort\": \"low\"}, timeout=60)
+        print(f\"{model:15} HTTP {r.status_code} {time.time()-t:.1f}s\")
+    except Exception as e:
+        print(model, type(e).__name__)
+b = requests.get(\"https://api.scalemax.pro/token/v1/usage\", headers=H, timeout=30).json()
+print(\"key tokens remaining:\", b.get(\"tokens\", {}).get(\"remaining\"))
+# What each kind of message costs with today's prices, from the measured token counts
+p = llm.MODELS
+cost = lambda role, i, o: (i * p[role][\"usd_per_million\"][\"input\"] + o * p[role][\"usd_per_million\"][\"output\"]) / 1e6 * p[\"usd_inr\"]
+print(f\"AI answer, normal (420 in, 60 out, Flash):         ₹{cost('small', 420, 60):.4f}\")
+print(f\"AI answer, follow-up with memory (500 in, 60 out): ₹{cost('small', 500, 60):.4f}\")
+print(f\"AI answer, whole KB sent (1400 in, 70 out, Flash): ₹{cost('small', 1400, 70):.4f}\")
+print(f\"Spare model MiniMax (560 in, 70 out):              ₹{cost('spare', 560, 70):.4f}\")
+print(f\"Backup GLM-5.1 if both are down (450 in, 60 out):  ₹{cost('baseline', 450, 60):.4f}\")
+print(f\"Original version, compare button (1330 in, 90 out): ₹{cost('baseline', 1330, 90):.4f}\")
+EOF",
+ "description": "Check which models are up and what each kind of message costs",
+ "timeout": 200000
+}
+````
+
+**Tool output**
+
+````
+glm-5.3-flash   HTTP 200 12.4s
+minimax-m3      HTTP 200 5.5s
+key tokens remaining: 1190961
+AI answer, normal (420 in, 60 out, Flash):         ₹0.0107
+AI answer, follow-up with memory (500 in, 60 out): ₹0.0121
+AI answer, whole KB sent (1400 in, 70 out, Flash): ₹0.0283
+Spare model MiniMax (560 in, 70 out):              ₹0.0142
+Backup GLM-5.1 if both are down (450 in, 60 out):  ₹0.1012
+Original version, compare button (1330 in, 90 out): ₹0.2681
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && grep -n \"spent\" public/app.js public/index.html",
+ "description": "Find every place the page tracks spend"
+}
+````
+
+**Tool output**
+
+````
+public/app.js:9:let samples = [], spent = 0;
+public/app.js:74:  spent += r.cost_inr || 0;
+public/app.js:75:  $("spent").textContent = "Spent in this tab: " + rupees(spent);
+public/index.html:46:    <p class="muted" id="spent">Spent in this tab: ₹0</p>
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\public\\app.js",
+ "old_string": "let samples = [], spent = 0;",
+ "new_string": "let samples = [];
+// Spend per version, so the original's comparison cost never inflates the new bot's numbers.
+const spend = { \"New Brew Buddy\": { inr: 0, messages: 0 }, \"Original Brew Buddy\": { inr: 0, messages: 0 } };"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\public\\app.js",
+ "old_string": "  spent += r.cost_inr || 0;
+  $(\"spent\").textContent = \"Spent in this tab: \" + rupees(spent);",
+ "new_string": "  spend[title].inr += r.cost_inr || 0;
+  spend[title].messages += 1;
+  showSpend();"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\public\\app.js",
+ "old_string": "// --- chat ------------------------------------------------------------------------------------",
+ "new_string": "function showSpend() {
+  const mine = spend[\"New Brew Buddy\"], orig = spend[\"Original Brew Buddy\"];
+  const avg = mine.messages ? mine.inr / mine.messages : 0;
+  $(\"spent\").textContent = mine.messages
+    ? `New Brew Buddy: ${rupees(mine.inr)} for ${mine.messages} message${mine.messages > 1 ? \"s\" : \"\"}, ` +
+      `average ${rupees(avg)} a message (₹${(1000 * avg).toFixed(2)} per 1,000)`
+    : \"New Brew Buddy: nothing spent yet\";
+  $(\"spent-orig\").textContent = orig.messages
+    ? `Original, for comparison only: ${rupees(orig.inr)} for ${orig.messages} (average ${rupees(orig.inr / orig.messages)})` : \"\";
+}
+
+// --- chat ------------------------------------------------------------------------------------"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\public\\index.html",
+ "old_string": "    <p class=\"muted\" id=\"spent\">Spent in this tab: ₹0</p>",
+ "new_string": "    <p class=\"muted\" id=\"spent\">New Brew Buddy: nothing spent yet</p>
+    <p class=\"muted small\" id=\"spent-orig\"></p>"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && node --check public/app.js && echo \"js ok\" && python -m pytest -q 2>&1 | tail -1",
+ "description": "Syntax-check the page script and run the tests"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\public\app.js has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\public\app.js has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\public\app.js has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\public\index.html has been updated successfully.
+````
+
+**Tool output**
+
+````
+js ok
+322 passed, 1 warning in 3.85s
+````
+
+## Claude
+
+A quick check in a real browser: one free message, one AI message, and one comparison. Then I'll read both counters.
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -u dev_server.py",
+ "description": "Start the local server for the check",
+ "run_in_background": true
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/c/Users/user/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/scratchpad\" && python - <<'EOF'
+from pathlib import Path
+s = Path(\"chat_check.mjs\").read_text(encoding=\"utf-8\")
+a = s.index('  await ask(\"is the classic cold brew vegan?\", false);')
+b = s.index('  console.log(\"console errors:\"')
+s = s[:a] + '''  await ask(\"hi\", false);
+  await ask(\"is the hazelnut cold brew vegan?\", false);
+  await ask(\"how strong is the dark roast?\", true);
+  console.log(JSON.stringify(await js(`({mine: document.getElementById(\"spent\").textContent, original: document.getElementById(\"spent-orig\").textContent})`), null, 1));
+''' + s[b:]
+Path(\"spend_check.mjs\").write_text(s, encoding=\"utf-8\")
+EOF
+sleep 2; timeout 200 node spend_check.mjs \"~/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/scratchpad\"",
+ "description": "Check the new spend counters in headless Chrome",
+ "timeout": 260000
+}
+````
+
+**Tool output**
+
+````
+Command running in background with ID: be03l0pte. Output is being written to: ~\AppData\Local\Temp\claude\b5019ee8f7d282d6\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\tasks\be03l0pte.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains e:\gutbasket assignment; directory changes made by the backgrounded command do not apply to subsequent commands.
+````
+
+**Tool output**
+
+````
+{
+ "mine": "New Brew Buddy: ₹0 for 3 messages, average ₹0 a message (₹0.00 per 1,000)",
+ "original": "Original, for comparison only: ₹0.2455 for 1 (average ₹0.2455)"
+}
+console errors: none
+Shell cwd was reset to e:\gutbasket assignment
+````
+
+**Tool call: TaskStop**
+
+````
+{
+ "task_id": "be03l0pte"
+}
+````
+
+**Tool output**
+
+````
+{"message":"Successfully stopped task: be03l0pte (cd \"/e/gutbasket assignment\" && python -u dev_server.py)","task_id":"be03l0pte","task_type":"local_bash","command":"cd \"/e/gutbasket assignment\" && python -u dev_server.py"}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && git add public/app.js public/index.html && git diff --cached --stat && git commit -q -F - <<'EOF'
+Chat page: show the new bot's spend and average per message apart from the original
+
+\"Spent in this tab\" added the original version's comparison cost (about Rs 0.27 a message) to the new
+bot's, which made the new bot look far more expensive than it is.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git push origin main 2>&1 | tail -1",
+ "description": "Commit and push the spend display fix"
+}
+````
+
+**Tool output**
+
+````
+public/app.js     | 20 +++++++++++++++++---
+ public/index.html |  3 ++-
+ 2 files changed, 19 insertions(+), 4 deletions(-)
+   80575a0..5ac3a9d  main -> main
+````
+
+## Claude
+
+**Our bot costs about ₹0.01 per message on average**, which is the ₹10 per 1,000. The page showed more because **"Spent in this tab" was adding the original bot's cost** whenever "Compare with the original" was ticked, at about ₹0.27 per message. I've fixed that display and pushed it.
+
+## What each message costs
+| Message type | Cost |
+|---|---|
+| Free answer (common question, order status, greeting) | **₹0** |
+| Normal AI answer | **about ₹0.011** |
+| Follow-up using memory | about ₹0.012 |
+| Vague or off-topic question (the whole knowledge base gets sent) | about ₹0.028 |
+| Backup model, only if GLM-5.3-Flash is down | ₹0.014–0.10 |
+| The original bot, via "Compare" | about ₹0.27 |
+
+On the 32 never-seen test questions, 2 were answered free and 30 by the AI, for an average of ₹9.99 per 1,000, or **₹0.0100 per message**. I checked today: GLM-5.3-Flash is up, so the live bot isn't falling back to the more expensive models.
+
+## What changed on the page
+The side panel now keeps the two bots apart:
+- **New Brew Buddy:** total spent, number of messages, **average per message**, and what that means per 1,000
+- **Original:** shown separately, marked as for comparison only
+
+I checked it in a real browser: the original's ₹0.2455 comparison no longer touches our bot's numbers.
+
+## To see it live
+If Vercel is connected to the GitHub repo, it redeploys on its own in a minute or two. If not, click **Redeploy** in the Vercel dashboard. After that, chat without "Compare" ticked and the panel's average should show about ₹0.01 per message. It'll be lower if you ask common questions, which are free, and higher if you ask many vague ones.
+
+## User
+
+now i think the first task of the assignment is over and for the second task i have very different task, cus i have personal interview with the owner and he gave me different task, the task is to handle many orders with coupn codes, that too with package buying, something with the sku numbers like that, so the thing we have to handle multiple orders with package buying that too with coupn codes and also something with sku numbers of the products withought gettting lag or slowing down the performance, so the customers cart should be able to handle it withought lag and also the backend will be smooth
+
+## Claude
+
+A new task gets its own folder, so Part B stays untouched, as CLAUDE.md requires.
+
+What you've described is enough to design from: a cart and checkout service with a SKU catalog, package (bundle) deals, coupon codes, many orders at once, and proof that it doesn't lag. Three choices change what I build, though, and the owner's expectations matter here, so I'll ask before starting:
+
+**Tool call: AskUserQuestion**
+
+````
+{
+ "questions": [
+  {
+   "question": "For the owner's cart task (orders with coupon codes, package/bundle buying and SKUs, without lag), what should I deliver?",
+   "header": "Deliverable",
+   "multiSelect": false,
+   "options": [
+    {
+     "label": "API + cart page + load test (Recommended)",
+     "description": "A backend that prices carts and places orders, a simple cart page to demo it live, and a load test that proves it stays fast under many orders at once. Best for the interview walkthrough."
+    },
+    {
+     "label": "API + load test only",
+     "description": "Backend and performance proof, no page. Faster to build, harder to demo to a non-technical person."
+    },
+    {
+     "label": "Full shop page",
+     "description": "Product listing, cart, checkout UI plus the backend. Most visual, takes the longest."
+    }
+   ]
+  },
+  {
+   "question": "Which stack and database should the cart system use?",
+   "header": "Stack",
+   "multiSelect": false,
+   "options": [
+    {
+     "label": "Python + SQLite (Recommended)",
+     "description": "Same style as Part B: standard library, no framework, nothing new to install, easy to explain line by line. Safe concurrent orders via database transactions. On Vercel the data resets between deploys, so the live demo is for showing, not storing."
+    },
+    {
+     "label": "Python + Postgres",
+     "description": "Production-grade and keeps data on Vercel, but needs a hosted database account (Neon or Supabase) and its connection key."
+    },
+    {
+     "label": "Node / TypeScript",
+     "description": "If the owner's team works in JavaScript. A different language from Part B."
+    }
+   ]
+  },
+  {
+   "question": "How should 'without lag' be proven?",
+   "header": "Scale",
+   "multiSelect": false,
+   "options": [
+    {
+     "label": "1,000 orders at once, fast (Recommended)",
+     "description": "Load test: about 1,000 simultaneous checkouts with coupons and bundles, report the typical and worst response times, and show no coupon is over-used and no stock goes negative."
+    },
+    {
+     "label": "1 lakh SKUs + 10k orders",
+     "description": "Bigger catalog and order volume, to show the data structures and indexes scale. Takes longer to run."
+    },
+    {
+     "label": "Smooth demo only",
+     "description": "No formal numbers, just a responsive cart in the demo."
+    }
+   ]
+  }
+ ]
+}
+````
+
+**Tool output**
+
+````
+The user answered: "For the owner's cart task (orders with coupon codes, package/bundle buying and SKUs, without lag), what should I deliver?"="API + cart page + load test (Recommended)", "Which stack and database should the cart system use?"="will go with the first option but make sure at the production level too it works fine and can be acceptable at production level", "How should 'without lag' be proven?"="test both big cataloge and many order at once". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python - <<'EOF'
+import yaml, glob
+for path in sorted(glob.glob(\"kb/*.yaml\")):
+    for e in yaml.safe_load(open(path, encoding=\"utf-8\")):
+        if e[\"id\"] in (\"kb-008\", \"kb-012\", \"kb-013\", \"kb-015\", \"kb-016\", \"kb-017\", \"kb-018\", \"kb-020\"):
+            print(e[\"id\"], e[\"topic\"], \"|\", e[\"text\"])
+EOF
+python -c \"import sqlite3; print('sqlite', sqlite3.sqlite_version); c=sqlite3.connect(':memory:'); c.execute('create virtual table t using fts5(x)'); print('fts5 ok')\"; nproc 2>/dev/null || echo \"cpus: $NUMBER_OF_PROCESSORS\"",
+ "description": "Read the brand's products, offers and shipping rules, check SQLite features"
+}
+````
+
+**Tool output**
+
+````
+kb-008 brewing | Coffee beans can be ordered whole or ground at no extra cost. Choose coarse for cold brew and French press, medium for pour-over and filter, or fine for espresso and moka pot on the product page.
+kb-015 offers | Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+  File "~\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u20b9' in position 46: character maps to <undefined>
+sqlite 3.50.4
+fts5 ok
+8
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && PYTHONIOENCODING=utf-8 python - <<'EOF'
+import yaml, glob
+for path in sorted(glob.glob(\"kb/*.yaml\")):
+    for e in yaml.safe_load(open(path, encoding=\"utf-8\")):
+        if e[\"id\"] in (\"kb-012\", \"kb-013\", \"kb-015\", \"kb-016\", \"kb-017\", \"kb-018\", \"kb-020\"):
+            print(e[\"id\"], e[\"topic\"], \"|\", e[\"text\"])
+EOF",
+ "description": "Read the remaining KB entries with UTF-8 output"
+}
+````
+
+**Tool output**
+
+````
+kb-015 offers | Code BREW15 gives a flat 15% off orders above ₹499, once per customer. Enter it in the coupon box at checkout. It cannot be combined with any other offer.
+kb-016 offers | Buy 2 get 1 free applies to instant coffee 100 g jars. Add 3 jars to the cart and the free jar is deducted automatically, no code needed.
+kb-017 offers | A monthly subscription gives 10% off every box. Pause, skip or cancel any time from My Account > Subscriptions up to 2 days before the next dispatch. A box that has already shipped cannot be cancelled.
+kb-018 orders | An order can be cancelled or its delivery address changed only before it ships, by giving the support team the order number. After it ships, changes are not possible.
+kb-020 orders | We accept UPI, cards, net banking and cash on delivery up to ₹2,000 (COD fee ₹40). Shipping is free above ₹499, otherwise ₹49.
+kb-012 products | Current prices are Classic Cold Brew 200 ml x 6 pack ₹540 (MRP ₹600), Hazelnut Cold Brew 200 ml x 6 pack ₹600 (MRP ₹660), coffee beans 250 g ₹399 and instant coffee 100 g ₹249.
+kb-013 products | Classic Cold Brew contains only arabica coffee and water, with no added sugar, milk or preservatives, and is vegan. Hazelnut Cold Brew adds natural hazelnut flavour and 4 g cane sugar per bottle, and is packed in a facility that handles tree nuts.
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && mkdir -p cart/shop cart/api cart/public cart/tests cart/results && ls cart && git check-ignore cart/data 2>/dev/null; echo \"folder ready\"",
+ "description": "Create the folders for the cart project"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\__init__.py",
+ "content": "\"\"\"Daily Brew cart and checkout: SKUs, packages (bundles), offers, coupon codes, many orders at once.\"\"\"
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\money.py",
+ "content": "\"\"\"Money is whole paise (int) everywhere. Floats cannot hold 0.1 exactly, so rupee sums drift.\"\"\"
+
+
+def percent_of(paise, basis_points):
+    \"\"\"basis_points / 100 percent of paise, rounded half up: 1500 basis points = 15%.\"\"\"
+    return (paise * basis_points + 5000) // 10000
+
+
+def share(total, weights):
+    \"\"\"Split total paise across weights so the parts add up exactly (largest remainder method).\"\"\"
+    whole = sum(weights)
+    if not whole:
+        return [0] * len(weights)
+    parts = [total * w // whole for w in weights]
+    leftover = total - sum(parts)
+    by_remainder = sorted(range(len(weights)), key=lambda i: (total * weights[i]) % whole, reverse=True)
+    for i in by_remainder[:leftover]:
+        parts[i] += 1
+    return parts
+
+
+def rupees(paise):
+    \"\"\"For people: ₹1,234 or ₹1,234.50.\"\"\"
+    whole, part = divmod(paise, 100)
+    return f\"₹{whole:,}\" + (f\".{part:02d}\" if part else \"\")
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\schema.sql",
+ "content": "-- Standard SQL apart from the FTS5 search table, so the same tables work on Postgres (see README).
+-- Money is integer paise. Checks repeat the rules the code enforces, as a last line of defence.
+
+CREATE TABLE IF NOT EXISTS products (
+    sku         TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    category    TEXT NOT NULL,
+    price_paise INTEGER NOT NULL CHECK (price_paise > 0),
+    mrp_paise   INTEGER NOT NULL CHECK (mrp_paise >= price_paise),
+    stock       INTEGER NOT NULL CHECK (stock >= 0),
+    active      INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS products_by_category ON products (category, sku);
+
+-- Full-text search on SKU and name, kept outside the products table and rebuilt after a bulk load.
+CREATE VIRTUAL TABLE IF NOT EXISTS product_search USING fts5 (sku, name, content='products', content_rowid='rowid');
+
+-- A package: several SKUs sold together at one price. It has no stock of its own; buying it takes
+-- stock from each of its components.
+CREATE TABLE IF NOT EXISTS bundles (
+    sku         TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    price_paise INTEGER NOT NULL CHECK (price_paise > 0),
+    active      INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS bundle_items (
+    bundle_sku TEXT NOT NULL REFERENCES bundles (sku),
+    sku        TEXT NOT NULL REFERENCES products (sku),
+    qty        INTEGER NOT NULL CHECK (qty > 0),
+    PRIMARY KEY (bundle_sku, sku)
+);
+
+-- Automatic offers such as \"buy 2 get 1 free\": no code needed.
+CREATE TABLE IF NOT EXISTS offers (
+    id     TEXT PRIMARY KEY,
+    label  TEXT NOT NULL,
+    buy    INTEGER NOT NULL CHECK (buy > 0),
+    get    INTEGER NOT NULL CHECK (get > 0),
+    active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS offer_items (
+    offer_id TEXT NOT NULL REFERENCES offers (id),
+    sku      TEXT NOT NULL REFERENCES products (sku),
+    PRIMARY KEY (offer_id, sku)
+);
+
+CREATE TABLE IF NOT EXISTS coupons (
+    code             TEXT PRIMARY KEY,            -- stored in capitals
+    kind             TEXT NOT NULL CHECK (kind IN ('percent', 'flat')),
+    value            INTEGER NOT NULL CHECK (value > 0),  -- basis points for percent, paise for flat
+    max_discount     INTEGER,                     -- cap in paise for percent coupons, NULL = no cap
+    order_above      INTEGER NOT NULL DEFAULT 0,  -- the order must be ABOVE this, in paise
+    applies_kind     TEXT NOT NULL DEFAULT 'all' CHECK (applies_kind IN ('all', 'category', 'skus', 'bundles')),
+    applies_value    TEXT NOT NULL DEFAULT '',    -- the category, or SKUs separated by commas
+    combinable       INTEGER NOT NULL DEFAULT 0,  -- 0: not on items that already have an offer or package price
+    starts_at        TEXT,                        -- ISO 8601 UTC, NULL = no start
+    ends_at          TEXT,                        -- ISO 8601 UTC, NULL = no end
+    max_uses         INTEGER,                     -- NULL = unlimited
+    used_count       INTEGER NOT NULL DEFAULT 0 CHECK (used_count >= 0),
+    per_customer     INTEGER,                     -- NULL = unlimited
+    active           INTEGER NOT NULL DEFAULT 1,
+    CHECK (max_uses IS NULL OR used_count <= max_uses)
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+    id              TEXT PRIMARY KEY,
+    idempotency_key TEXT NOT NULL UNIQUE,         -- a retried checkout returns the same order
+    request_hash    TEXT NOT NULL,                -- the same key with a different cart is refused
+    customer_id     TEXT NOT NULL,
+    subtotal_paise  INTEGER NOT NULL,
+    offer_paise     INTEGER NOT NULL,
+    coupon_paise    INTEGER NOT NULL,
+    shipping_paise  INTEGER NOT NULL,
+    cod_fee_paise   INTEGER NOT NULL,
+    total_paise     INTEGER NOT NULL CHECK (total_paise >= 0),
+    coupon_code     TEXT,
+    payment         TEXT NOT NULL CHECK (payment IN ('prepaid', 'cod')),
+    status          TEXT NOT NULL DEFAULT 'placed',
+    created_at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS orders_by_customer ON orders (customer_id, created_at);
+
+CREATE TABLE IF NOT EXISTS order_lines (
+    order_id     TEXT NOT NULL REFERENCES orders (id),
+    line_no      INTEGER NOT NULL,
+    sku          TEXT NOT NULL,
+    name         TEXT NOT NULL,
+    kind         TEXT NOT NULL,
+    qty          INTEGER NOT NULL CHECK (qty > 0),
+    unit_paise   INTEGER NOT NULL,
+    offer_paise  INTEGER NOT NULL,
+    coupon_paise INTEGER NOT NULL,
+    total_paise  INTEGER NOT NULL,
+    PRIMARY KEY (order_id, line_no)
+);
+
+CREATE TABLE IF NOT EXISTS coupon_redemptions (
+    order_id    TEXT PRIMARY KEY REFERENCES orders (id),
+    code        TEXT NOT NULL REFERENCES coupons (code),
+    customer_id TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS redemptions_by_customer ON coupon_redemptions (code, customer_id);
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\db.py",
+ "content": "\"\"\"SQLite, set up for many small transactions at once.
+
+- WAL mode: readers never wait for the writer, and the writer never waits for readers.
+- One connection per thread (sqlite3 connections must not be shared between threads).
+- Writes use BEGIN IMMEDIATE: the write lock is taken at the start, so two checkouts never both
+  read stock and then fight to upgrade; the second one simply waits its turn (busy_timeout).
+
+On Postgres the same transactions work with row locks, so orders for different SKUs run in parallel.
+\"\"\"
+import sqlite3
+import threading
+from contextlib import contextmanager
+from pathlib import Path
+
+SCHEMA = Path(__file__).with_name(\"schema.sql\")
+BUSY_TIMEOUT_MS = 10_000
+
+
+class Database:
+    def __init__(self, path):
+        self.path = str(path)
+        self._local = threading.local()
+        self.conn().executescript(SCHEMA.read_text(encoding=\"utf-8\"))
+
+    def conn(self):
+        conn = getattr(self._local, \"conn\", None)
+        if conn is None:
+            conn = sqlite3.connect(self.path, timeout=BUSY_TIMEOUT_MS / 1000, isolation_level=None)
+            conn.row_factory = sqlite3.Row
+            conn.execute(\"PRAGMA journal_mode = WAL\")
+            conn.execute(\"PRAGMA synchronous = NORMAL\")  # durable at every WAL checkpoint, much faster
+            conn.execute(\"PRAGMA foreign_keys = ON\")
+            conn.execute(f\"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}\")
+            self._local.conn = conn
+        return conn
+
+    @contextmanager
+    def transaction(self):
+        \"\"\"All or nothing: any exception rolls everything back.\"\"\"
+        conn = self.conn()
+        conn.execute(\"BEGIN IMMEDIATE\")
+        try:
+            yield conn
+        except BaseException:
+            conn.execute(\"ROLLBACK\")
+            raise
+        conn.execute(\"COMMIT\")
+
+    def is_empty(self):
+        return self.conn().execute(\"SELECT COUNT(*) FROM products\").fetchone()[0] == 0
+"
+}
+````
+
+**Tool output**
+
+````
+api
+public
+results
+shop
+tests
+folder ready
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\__init__.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\money.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\schema.sql (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\db.py (file state is current in your context — no need to Read it back)
+````
+
+## Claude
+
+Now the pricing engine: pure functions with no database, so it's fast and fully testable. It applies automatic offers, then the coupon, shipping and the cash-on-delivery fee, all in paise.
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\pricing.py",
+ "content": "\"\"\"Prices a cart. Pure functions: no database, no clock, no network, so it is fast and easy to test.
+
+Order of work, the same for the live cart and for checkout:
+1. clean the cart (known SKUs, sensible quantities, duplicates merged)
+2. automatic offers (\"buy 2 get 1 free\": the cheapest units of each set are free)
+3. the coupon, on the lines it is allowed to discount
+4. shipping and the cash-on-delivery fee
+\"\"\"
+from dataclasses import dataclass, field
+
+from shop.money import percent_of, share
+
+MAX_LINES = 50
+MAX_QTY = 99
+FREE_SHIPPING_ABOVE = 49_900   # kb-020: shipping is free above ₹499,
+SHIPPING = 4_900               # otherwise ₹49
+COD_LIMIT = 200_000            # cash on delivery up to ₹2,000,
+COD_FEE = 4_000                # for a ₹40 fee
+PAYMENTS = (\"prepaid\", \"cod\")
+
+
+class CartError(Exception):
+    \"\"\"A problem the customer can act on. `code` is stable for programs, `message` is for people.\"\"\"
+
+    def __init__(self, code, message, **details):
+        super().__init__(message)
+        self.code, self.message, self.details = code, message, details
+
+
+@dataclass(frozen=True)
+class Item:
+    \"\"\"A product or a package, as the catalog returns it.\"\"\"
+    sku: str
+    name: str
+    kind: str                 # \"product\" or \"bundle\"
+    category: str
+    price: int                # paise
+    mrp: int
+    stock: int | None = None  # products only; a bundle's stock comes from its components
+    components: tuple = ()    # ((sku, qty), ...) for bundles
+
+
+@dataclass(frozen=True)
+class Offer:
+    \"\"\"Buy `buy`, get `get` free, across these SKUs. The cheapest units of each set are the free ones.\"\"\"
+    id: str
+    label: str
+    buy: int
+    get: int
+    skus: frozenset
+
+
+@dataclass(frozen=True)
+class Coupon:
+    code: str
+    kind: str                     # \"percent\" (value in basis points) or \"flat\" (value in paise)
+    value: int
+    max_discount: int | None
+    order_above: int
+    applies_kind: str             # \"all\", \"category\", \"skus\" or \"bundles\"
+    applies_value: str
+    combinable: bool              # False: never on items that already have an offer or a package price
+    starts_at: str | None
+    ends_at: str | None
+    max_uses: int | None
+    used_count: int
+    per_customer: int | None
+    active: bool
+
+
+@dataclass
+class Line:
+    sku: str
+    name: str
+    kind: str
+    category: str
+    qty: int
+    unit: int
+    offer: int = 0                # paise taken off by automatic offers
+    coupon: int = 0               # paise taken off by the coupon
+    notes: list = field(default_factory=list)
+
+    @property
+    def base(self):
+        return self.unit * self.qty
+
+    @property
+    def total(self):
+        return self.base - self.offer - self.coupon
+
+
+@dataclass
+class Quote:
+    lines: list
+    payment: str
+    coupon_code: str | None = None
+    problems: list = field(default_factory=list)   # [{\"code\", \"message\"}]: the order cannot be placed as is
+    shipping: int = 0
+    cod_fee: int = 0
+
+    @property
+    def subtotal(self):
+        return sum(line.base for line in self.lines)
+
+    @property
+    def offer_discount(self):
+        return sum(line.offer for line in self.lines)
+
+    @property
+    def coupon_discount(self):
+        return sum(line.coupon for line in self.lines)
+
+    @property
+    def goods(self):
+        return self.subtotal - self.offer_discount - self.coupon_discount
+
+    @property
+    def total(self):
+        return self.goods + self.shipping + self.cod_fee
+
+    def as_dict(self):
+        return {
+            \"lines\": [{\"sku\": l.sku, \"name\": l.name, \"kind\": l.kind, \"qty\": l.qty, \"unit_paise\": l.unit,
+                       \"offer_paise\": l.offer, \"coupon_paise\": l.coupon, \"total_paise\": l.total, \"notes\": l.notes}
+                      for l in self.lines],
+            \"subtotal_paise\": self.subtotal, \"offer_paise\": self.offer_discount, \"coupon_paise\": self.coupon_discount,
+            \"shipping_paise\": self.shipping, \"cod_fee_paise\": self.cod_fee, \"total_paise\": self.total,
+            \"coupon_code\": self.coupon_code, \"payment\": self.payment, \"problems\": self.problems,
+        }
+
+
+# --- 1. the cart --------------------------------------------------------------------------------
+def normalise(raw):
+    \"\"\"[(sku, qty)] from what the client sent: valid shapes only, duplicates merged, limits enforced.\"\"\"
+    if not isinstance(raw, list) or not raw:
+        raise CartError(\"empty_cart\", \"The cart is empty.\")
+    merged = {}
+    for entry in raw:
+        if not isinstance(entry, dict):
+            raise CartError(\"bad_line\", \"Each cart line needs a sku and a qty.\")
+        sku, qty = entry.get(\"sku\"), entry.get(\"qty\")
+        if not isinstance(sku, str) or not sku.strip() or len(sku) > 40:
+            raise CartError(\"bad_sku\", \"A cart line has no valid SKU.\")
+        if not isinstance(qty, int) or isinstance(qty, bool) or qty < 1:
+            raise CartError(\"bad_qty\", f\"Quantity for {sku} must be a whole number of at least 1.\", sku=sku)
+        sku = sku.strip().upper()
+        merged[sku] = merged.get(sku, 0) + qty
+    if len(merged) > MAX_LINES:
+        raise CartError(\"too_many_lines\", f\"A cart can hold up to {MAX_LINES} different items.\")
+    for sku, qty in merged.items():
+        if qty > MAX_QTY:
+            raise CartError(\"qty_limit\", f\"You can buy up to {MAX_QTY} of {sku} in one order.\", sku=sku, max=MAX_QTY)
+    return list(merged.items())
+
+
+def build_lines(cart, items):
+    missing = [sku for sku, _ in cart if sku not in items]
+    if missing:
+        raise CartError(\"unknown_sku\", f\"These items are not available: {', '.join(missing)}.\", skus=missing)
+    return [Line(sku, items[sku].name, items[sku].kind, items[sku].category, qty, items[sku].price) for sku, qty in cart]
+
+
+# --- 2. automatic offers -------------------------------------------------------
+... [cut, 4793 more characters]
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\pricing.py (file state is current in your context — no need to Read it back)
+````
+
+## Claude
+
+Next the catalog: cached SKU lookups (one indexed query per cart, never one per item), full-text search, and page-by-page browsing that stays fast at any depth.
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\catalog.py",
+ "content": "\"\"\"Reads products, packages, offers and coupons, fast enough for a catalog of lakhs of SKUs.
+
+- Lookups go by primary key, in one query for the whole cart (WHERE sku IN (...)), never one per line.
+- Product and package details are cached for a short time (CACHE_SECONDS), bounded in size (LRU).
+  Prices change rarely; stock and coupon counts change constantly, so checkout always reads fresh.
+- Search uses the FTS5 index; listing uses keyset pagination (WHERE sku > last), which stays fast on
+  page 1,000 where OFFSET would scan everything before it.
+\"\"\"
+import re
+import time
+from collections import OrderedDict
+
+from shop.pricing import Coupon, Item, Offer
+
+CACHE_SECONDS = 30
+CACHE_SIZE = 50_000
+PAGE_SIZE, MAX_PAGE = 20, 100
+SKU_LIKE = re.compile(r\"^[A-Za-z0-9-]+$\")
+
+
+class Catalog:
+    def __init__(self, db):
+        self.db = db
+        self._items = OrderedDict()   # sku -> (expires_at, Item)
+        self._offers = (0, ())        # (expires_at, offers)
+
+    # --- items ------------------------------------------------------------------------------------
+    def items(self, skus, fresh=False):
+        \"\"\"{sku: Item} for the SKUs that exist and are active. fresh=True skips the cache (checkout).\"\"\"
+        now, found, missing = time.monotonic(), {}, []
+        for sku in dict.fromkeys(skus):
+            cached = None if fresh else self._items.get(sku)
+            if cached and cached[0] > now:
+                self._items.move_to_end(sku)
+                found[sku] = cached[1]
+            else:
+                missing.append(sku)
+        for item in self._load(missing):
+            found[item.sku] = item
+            self._remember(item, now)
+        return found
+
+    def _load(self, skus):
+        if not skus:
+            return []
+        conn, marks = self.db.conn(), \",\".join(\"?\" * len(skus))
+        products = [Item(r[\"sku\"], r[\"name\"], \"product\", r[\"category\"], r[\"price_paise\"], r[\"mrp_paise\"], r[\"stock\"])
+                    for r in conn.execute(f\"SELECT * FROM products WHERE active = 1 AND sku IN ({marks})\", skus)]
+        rows = conn.execute(f\"SELECT * FROM bundles WHERE active = 1 AND sku IN ({marks})\", skus).fetchall()
+        if not rows:
+            return products
+        bundle_skus = [r[\"sku\"] for r in rows]
+        parts = {}
+        for p in conn.execute(f\"SELECT b.bundle_sku, b.sku, b.qty, p.price_paise, p.stock, p.active FROM bundle_items b \"
+                              f\"JOIN products p ON p.sku = b.sku WHERE b.bundle_sku IN ({','.join('?' * len(bundle_skus))})\",
+                              bundle_skus):
+            parts.setdefault(p[\"bundle_sku\"], []).append(p)
+        bundles = []
+        for r in rows:
+            comps = parts.get(r[\"sku\"], [])
+            if not comps or not all(c[\"active\"] for c in comps):
+                continue  # a package with a missing or retired component cannot be sold
+            mrp = sum(c[\"price_paise\"] * c[\"qty\"] for c in comps)
+            stock = min(c[\"stock\"] // c[\"qty\"] for c in comps)
+            bundles.append(Item(r[\"sku\"], r[\"name\"], \"bundle\", \"bundle\", r[\"price_paise\"], max(mrp, r[\"price_paise\"]),
+                                stock, tuple((c[\"sku\"], c[\"qty\"]) for c in comps)))
+        return products + bundles
+
+    def _remember(self, item, now):
+        self._items[item.sku] = (now + CACHE_SECONDS, item)
+        self._items.move_to_end(item.sku)
+        while len(self._items) > CACHE_SIZE:
+            self._items.popitem(last=False)
+
+    def forget(self, skus):
+        \"\"\"After a price or stock change by an admin tool.\"\"\"
+        for sku in skus:
+            self._items.pop(sku, None)
+
+    # --- offers and coupons -----------------------------------------------------------------------
+    def offers(self):
+        expires, offers = self._offers
+        if expires > time.monotonic():
+            return offers
+        conn, found = self.db.conn(), []
+        for o in conn.execute(\"SELECT * FROM offers WHERE active = 1\"):
+            skus = frozenset(r[0] for r in conn.execute(\"SELECT sku FROM offer_items WHERE offer_id = ?\", (o[\"id\"],)))
+            found.append(Offer(o[\"id\"], o[\"label\"], o[\"buy\"], o[\"get\"], skus))
+        self._offers = (time.monotonic() + CACHE_SECONDS, tuple(found))
+        return self._offers[1]
+
+    def coupon(self, code):
+        \"\"\"Always fresh: used_count changes with every order.\"\"\"
+        row = self.db.conn().execute(\"SELECT * FROM coupons WHERE code = ?\", (code,)).fetchone()
+        if not row:
+            return None
+        return Coupon(row[\"code\"], row[\"kind\"], row[\"value\"], row[\"max_discount\"], row[\"order_above\"], row[\"applies_kind\"],
+                      row[\"applies_value\"], bool(row[\"combinable\"]), row[\"starts_at\"], row[\"ends_at\"], row[\"max_uses\"],
+                      row[\"used_count\"], row[\"per_customer\"], bool(row[\"active\"]))
+
+    def customer_uses(self, code, customer_id):
+        return self.db.conn().execute(\"SELECT COUNT(*) FROM coupon_redemptions WHERE code = ? AND customer_id = ?\",
+                                      (code, customer_id)).fetchone()[0]
+
+    # --- browsing ---------------------------------------------------------------------------------
+    def search(self, text=\"\", after=\"\", limit=PAGE_SIZE):
+        \"\"\"Products and packages matching `text` (SKU prefix or words in the name), in SKU order, one page
+        at a time: pass the last SKU of a page as `after` to get the next one.\"\"\"
+        limit = max(1, min(int(limit), MAX_PAGE))
+        text = (text or \"\").strip()
+        conn = self.db.conn()
+        if not text:
+            skus = [r[0] for r in conn.execute(\"SELECT sku FROM products WHERE active = 1 AND sku > ? ORDER BY sku LIMIT ?\",
+                                               (after, limit))]
+        elif SKU_LIKE.match(text) and 
+... [cut, 1212 more characters]
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\catalog.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\orders.py",
+ "content": "\"\"\"Places orders safely when many customers check out at the same moment.
+
+The rules that keep it correct under load:
+1. The price is computed again on the server; the client's total is only compared (\"price_changed\").
+2. Everything that must not be oversold happens in ONE transaction, and every step is a conditional
+   write that checks and changes in the same statement:
+      UPDATE products SET stock = stock - 2 WHERE sku = ? AND stock >= 2
+   If two customers want the last unit, exactly one update matches; the other gets \"out_of_stock\".
+   The coupon works the same way (used_count < max_uses), so a \"first 100 customers\" code is never
+   used 101 times.
+3. SKUs are updated in sorted order, so on a database with row locks two orders can never lock the
+   same rows in opposite orders (no deadlocks).
+4. Every checkout carries an idempotency key. A retried or double-clicked checkout returns the order
+   it already created instead of creating a second one.
+\"\"\"
+import hashlib
+import json
+import re
+import sqlite3
+import uuid
+from datetime import datetime, timezone
+
+from shop.pricing import CartError, normalise, quote, units_needed
+
+CUSTOMER = re.compile(r\"^[A-Za-z0-9@._+-]{3,64}$\")
+KEY = re.compile(r\"^[A-Za-z0-9_-]{8,100}$\")
+COUPON = re.compile(r\"^[A-Za-z0-9]{3,30}$\")
+
+
+def utc_now():
+    return datetime.now(timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")
+
+
+class Orders:
+    def __init__(self, db, catalog, clock=utc_now):
+        self.db, self.catalog, self.clock = db, catalog, clock
+
+    # --- the live cart ------------------------------------------------------------------------
+    def price(self, raw_lines, coupon_code=None, customer_id=None, payment=\"prepaid\"):
+        \"\"\"The quote the cart page shows. No side effects; cached product details are fine here.\"\"\"
+        cart = normalise(raw_lines)
+        return self._quote(cart, clean_coupon(coupon_code), customer_id, payment, fresh=False)
+
+    def _quote(self, cart, code, customer_id, payment, fresh):
+        items = self.catalog.items([sku for sku, _ in cart], fresh=fresh)
+        coupon = self.catalog.coupon(code) if code else None
+        uses = self.catalog.customer_uses(code, customer_id) if coupon and customer_id else 0
+        return quote(items, cart, self.catalog.offers(), coupon, uses, self.clock(), payment, code), items
+
+    # --- checkout -------------------------------------------------------------------------------
+    def place(self, customer_id, raw_lines, coupon_code=None, payment=\"prepaid\", idempotency_key=\"\",
+              expected_total=None):
+        \"\"\"Returns (order, replayed). Raises CartError with a code the cart page can act on.\"\"\"
+        if not isinstance(customer_id, str) or not CUSTOMER.match(customer_id):
+            raise CartError(\"bad_customer\", \"Give a customer id of 3 to 64 letters, digits or @._+-.\")
+        if not isinstance(idempotency_key, str) or not KEY.match(idempotency_key):
+            raise CartError(\"bad_idempotency_key\", \"Each checkout needs a unique key of 8 to 100 characters.\")
+        cart, code = normalise(raw_lines), clean_coupon(coupon_code)
+        fingerprint = request_hash(customer_id, cart, code, payment)
+        existing = self._by_key(self.db.conn(), idempotency_key, fingerprint)
+        if existing:
+            return existing, True
+
+        q, items = self._quote(cart, code, customer_id, payment, fresh=True)
+        if q.problems:
+            raise CartError(q.problems[0][\"code\"], q.problems[0][\"message\"], quote=q.as_dict())
+        if expected_total is not None and expected_total != q.total:
+            raise CartError(\"price_changed\", \"The price changed since the cart was shown. Please check the new total.\",
+                            quote=q.as_dict())
+        try:
+            with self.db.transaction() as conn:
+                existing = self._by_key(conn, idempotency_key, fingerprint)  # a retry that raced the first try
+                if existing:
+                    return existing, True
+                take_stock(conn, units_needed(q.lines, items))
+                if code:
+                    redeem(conn, code, customer_id, self.catalog.coupon(code))
+                order_id = new_order_id()
+                save(conn, order_id, idempotency_key, fingerprint, customer_id, q, self.clock())
+        except sqlite3.IntegrityError:  # the same key committed by another server in between (Postgres case)
+            existing = self._by_key(self.db.conn(), idempotency_key, fingerprint)
+            if existing:
+                return existing, True
+            raise
+        return self.get(order_id), False
+
+    def _by_key(self, conn, key, fingerprint):
+        row = conn.execute(\"SELECT id, request_hash FROM orders WHERE idempotency_key = ?\", (key,)).fetchone()
+        if not row:
+            return None
+        if row[\"request_hash\"] != fingerprint:
+            raise CartError(\"idempotency_key_reused\", \"This checkout key was already used for a different cart.\")
+        return self.get(row[\"id\"], conn)
+
+    def get(self, order_id, conn=None):
+        conn = conn or self.db.conn()
+        order = conn.execute(\"SELECT * FROM orders WHERE id = ?\", (order_id,)).fetchone()
+        if not order:
+            return None
+        lines = conn.execute(\"SELECT * FROM order_lines WHERE order_id = ? ORDER BY line_no\", (order_id,)).fetchall()
+        result = {k: order[k] for k in order.keys() if k not in (\"request_hash\", \"idempotency_key\")}
+        result[\"lines\"] = [{k: line[k] for k in line.keys() if k != \"order_id\"} for line in lines]
+        return result
+
+
+# --- the steps inside the transaction, each one small and explainable ------------------------------
+def take_stock(conn, need):
+    for sku, qty in sorted(need.items()):  # fixed order: no deadlocks on databases with row locks
+        changed = conn.execute(\"UPDATE products SET stoc
+... [cut, 2786 more characters]
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\orders.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\seed.py",
+ "content": "\"\"\"Fills an empty database: Daily Brew's real products, packages, offer and coupons (from the KB), plus
+generated SKUs up to any catalog size. Deterministic: the same size always gives the same catalog.
+
+    python -m shop.seed data/cart.db 100000
+\"\"\"
+import random
+import sys
+
+from shop.db import Database
+
+# kb-012, kb-015, kb-016: the real catalog and offers.
+REAL_PRODUCTS = [
+    (\"CB-CLS-6\", \"Classic Cold Brew 200 ml x 6 pack\", \"cold-brew\", 54_000, 60_000),
+    (\"CB-HZL-6\", \"Hazelnut Cold Brew 200 ml x 6 pack\", \"cold-brew\", 60_000, 66_000),
+    (\"BN-MED-250\", \"Medium Roast Coffee Beans 250 g\", \"beans\", 39_900, 39_900),
+    (\"BN-DRK-250\", \"Dark Roast Coffee Beans 250 g\", \"beans\", 39_900, 39_900),
+    (\"BN-DCF-250\", \"Decaf Coffee Beans 250 g\", \"beans\", 39_900, 39_900),
+    (\"IN-100\", \"Instant Coffee 100 g jar\", \"instant\", 24_900, 24_900),
+]
+REAL_BUNDLES = [
+    (\"PK-STARTER\", \"Starter Kit: beans, instant coffee and a Classic 6-pack\", 99_900,
+     [(\"BN-MED-250\", 1), (\"IN-100\", 1), (\"CB-CLS-6\", 1)]),
+    (\"PK-CB-12\", \"Cold Brew Party Pack: two Classic 6-packs\", 99_900, [(\"CB-CLS-6\", 2)]),
+    (\"PK-DUO\", \"Cold Brew Duo: one Classic and one Hazelnut 6-pack\", 1_05_000, [(\"CB-CLS-6\", 1), (\"CB-HZL-6\", 1)]),
+]
+# code, kind, value, max_discount, order_above, applies_kind, applies_value, combinable, starts, ends, max_uses, per_customer
+REAL_COUPONS = [
+    (\"BREW15\", \"percent\", 1500, None, 49_900, \"all\", \"\", 0, None, None, None, 1),
+    (\"FLAT100\", \"flat\", 10_000, None, 99_900, \"all\", \"\", 1, None, None, None, None),
+    (\"BUNDLE10\", \"percent\", 1000, 30_000, 0, \"bundles\", \"\", 1, None, None, None, None),
+    (\"BEANS20\", \"percent\", 2000, 50_000, 0, \"category\", \"beans\", 0, None, None, 5000, None),
+    (\"LAUNCH50\", \"flat\", 5_000, None, 0, \"all\", \"\", 0, None, None, 100, 1),
+    (\"DIWALI10\", \"percent\", 1000, 20_000, 0, \"all\", \"\", 0, \"2025-10-01T00:00:00Z\", \"2025-11-15T23:59:59Z\", None, None),
+]
+
+ORIGINS = \"Chikmagalur Coorg Araku Wayanad Nilgiris Bababudangiri Yercaud Shevaroy Pulney Biligiri\".split()
+ROASTS = \"Light Medium Dark Espresso French Vienna\".split()
+FLAVOURS = \"Classic Hazelnut Vanilla Caramel Mocha Cinnamon Coconut Orange Almond Cardamom\".split()
+GEAR = \"French-Press Pour-Over-Dripper Moka-Pot Grinder Kettle Tumbler Mug Scale Filter-Papers Cold-Brew-Jar\".split()
+COLOURS = \"Black White Steel Copper Green Blue Red Sand\".split()
+SIZES = ((\"250 g\", 1), (\"500 g\", 2), (\"1 kg\", 4))
+
+
+def generated_product(i, rng):
+    kind = rng.choice((\"beans\", \"beans\", \"cold-brew\", \"instant\", \"gear\"))
+    if kind == \"beans\":
+        size, mult = rng.choice(SIZES)
+        name, price = f\"{rng.choice(ORIGINS)} {rng.choice(ROASTS)} Roast Beans {size} lot {i}\", 34_900 * mult
+    elif kind == \"cold-brew\":
+        pack = rng.choice((6, 12, 24))
+        name, price = f\"{rng.choice(FLAVOURS)} Cold Brew 200 ml x {pack} batch {i}\", 9_000 * pack
+    elif kind == \"instant\":
+        name, price = f\"{rng.choice(FLAVOURS)} Instant Coffee 100 g jar {i}\", rng.choice((19_900, 24_900, 29_900))
+    else:
+        name, price = f\"{rng.choice(GEAR).replace('-', ' ')} {rng.choice(COLOURS)} model {i}\", rng.randrange(29_900, 4_99_900, 100)
+    stock = 0 if rng.random() < 0.02 else rng.randrange(1, 11) if rng.random() < 0.05 else rng.randrange(20, 1001)
+    prefix = {\"beans\": \"BN\", \"cold-brew\": \"CB\", \"instant\": \"IN\", \"gear\": \"GR\"}[kind]
+    return f\"{prefix}-{i:06d}\", name, kind, price, price + rng.choice((0, 0, 5_000, 10_000)), stock
+
+
+def seed(db, size=10_000, rng_seed=7):
+    \"\"\"Loads the catalog if the database is empty. Returns the number of products.\"\"\"
+    if not db.is_empty():
+        return 0
+    rng = random.Random(rng_seed)
+    products = [(sku, name, cat, price, mrp, 5_000) for sku, name, cat, price, mrp in REAL_PRODUCTS]
+    products += [generated_product(i, rng) for i in range(1, max(0, size - len(REAL_PRODUCTS)) + 1)]
+    sellable = [p for p in products[len(REAL_PRODUCTS):] if p[5] >= 20]
+    bundles = list(REAL_BUNDLES)
+    for n in range(1, size // 100 + 1):
+        parts = {p[0]: (p, rng.choice((1, 1, 2))) for p in rng.sample(sellable, rng.randrange(2, 5))}
+        full = sum(p[3] * qty for p, qty in parts.values())
+        price = max(100, full * rng.randrange(80, 91) // 100 // 100 * 100)
+        bundles.append((f\"PK-{n:05d}\", f\"Value Pack {n}: \" + \" + \".join(p[1].split(\" lot \")[0][:30] for p, _ in parts.values()),
+                        price, [(sku, qty) for sku, (_, qty) in parts.items()]))
+    instant = [p[0] for p in products if p[2] == \"instant\" and \"100 g\" in p[1]]
+    coupons = list(REAL_COUPONS)
+    for n in range(1, size // 200 + 1):
+        percent = rng.random() < 0.6
+        coupons.append((f\"PROMO{n:04d}\", \"percent\" if percent else \"flat\", rng.choice((500, 1000, 1500)) if percent
+                        else rng.choice((5_000, 10_000, 15_000)), 30_000 if percent else None, rng.choice((0, 49_900, 99_900)),
+                        \"all\", \"\", 0, None, None, rng.choice((None, 1000, 10_000)), rng.choice((None, 1))))
+
+    with db.transaction() as conn:
+        conn.executemany(\"INSERT INTO products VALUES (?, ?, ?, ?, ?, ?, 1)\", products)
+        conn.executemany(\"INSERT INTO bundles VALUES (?, ?, ?, 1)\", [(sku, name, price) for sku, name, price, _ in bundles])
+        conn.executemany(\"INSERT INTO bundle_items VALUES (?, ?, ?)\",
+                         [(sku, part, qty) for sku, _, _, parts in bundles for part, qty in parts])
+        conn.execute(\"INSERT INTO offers VALUES ('B2G1-INSTANT', 'Buy 2 get 1 free on 100 g instant jars', 2, 1, 1)\")
+        conn.executemany(\"INSERT INTO offer_items VALUES ('B2G1-INSTANT', ?)\", [(sku,) for sku in instant])
+        conn.executemany(\"INSERT INTO coupons (code, kind, value, max_disco
+... [cut, 494 more characters]
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\seed.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\http.py",
+ "content": "\"\"\"The JSON API, shared by the local server and Vercel.
+
+    GET  /api/health
+    GET  /api/products?q=&after=&limit=     search or list, one page at a time
+    GET  /api/products?sku=CB-CLS-6         one product or package
+    GET  /api/bundles                        packages
+    POST /api/price   {lines, coupon, customer_id, payment}                                  live cart quote
+    POST /api/orders  {lines, coupon, customer_id, payment, idempotency_key, expected_total_paise}
+    GET  /api/orders?id=ORD-...
+
+Errors are {\"error\": {\"code\", \"message\", ...}} with a stable code the page can act on.
+\"\"\"
+import json
+import time
+from collections import OrderedDict, deque
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler
+from urllib.parse import parse_qs, urlsplit
+
+from shop.catalog import Catalog
+from shop.db import Database
+from shop.orders import Orders
+from shop.pricing import CartError
+from shop.seed import seed
+
+MAX_BODY = 16_000
+LIMITS = {\"orders\": 30, \"default\": 240}  # requests per minute per visitor
+MAX_VISITORS = 10_000
+
+
+class RateLimiter:
+    \"\"\"Sliding one-minute window per visitor and bucket, bounded in memory (oldest visitor forgotten).\"\"\"
+
+    def __init__(self):
+        self.seen = OrderedDict()
+
+    def allow(self, ip, bucket):
+        now, key = time.monotonic(), (ip, bucket)
+        times = self.seen.setdefault(key, deque())
+        self.seen.move_to_end(key)
+        while len(self.seen) > MAX_VISITORS:
+            self.seen.popitem(last=False)
+        while times and now - times[0] > 60:
+            times.popleft()
+        if len(times) >= LIMITS.get(bucket, LIMITS[\"default\"]):
+            return False
+        times.append(now)
+        return True
+
+
+class App:
+    def __init__(self, db_path, seed_size=None, limit=True):
+        self.db = Database(db_path)
+        if seed_size:
+            seed(self.db, seed_size)
+        self.catalog = Catalog(self.db)
+        self.orders = Orders(self.db, self.catalog)
+        self.limiter = RateLimiter() if limit else None
+
+    def handle(self, method, url, body=b\"\", ip=\"local\"):
+        \"\"\"(status, payload) for one request. Never raises: unexpected errors become a 500 without details.\"\"\"
+        parts = urlsplit(url)
+        query = {k: v[0] for k, v in parse_qs(parts.query).items()}
+        route = query.pop(\"route\", None) or parts.path.removeprefix(\"/api/\").strip(\"/\")
+        bucket = \"orders\" if route == \"orders\" and method == \"POST\" else \"default\"
+        if self.limiter and not self.limiter.allow(ip, bucket):
+            return 429, error(\"rate_limited\", \"Too many requests. Please wait a moment.\")
+        try:
+            data = parse_body(body) if method == \"POST\" else {}
+            return self.route(method, route, query, data)
+        except CartError as e:
+            status = 409 if e.code in CONFLICTS else 422 if e.code.startswith(\"coupon\") or e.code == \"cod_limit\" else 400
+            return status, error(e.code, e.message, **e.details)
+        except Exception:
+            return 500, error(\"server_error\", \"Something went wrong. Please try again.\")
+
+    def route(self, method, route, query, data):
+        if (method, route) == (\"GET\", \"health\"):
+            return 200, {\"ok\": True}
+        if (method, route) == (\"GET\", \"products\"):
+            if query.get(\"sku\"):
+                item = self.catalog.items([query[\"sku\"].strip().upper()]).get(query[\"sku\"].strip().upper())
+                return (200, item_json(item)) if item else (404, error(\"unknown_sku\", \"No such product.\"))
+            items = self.catalog.search(query.get(\"q\", \"\"), query.get(\"after\", \"\"), int_or(query.get(\"limit\"), 20))
+            return 200, {\"items\": [item_json(i) for i in items], \"next\": items[-1].sku if items else None}
+        if (method, route) == (\"GET\", \"bundles\"):
+            return 200, {\"items\": [item_json(i) for i in self.catalog.bundles(int_or(query.get(\"limit\"), 20))]}
+        if (method, route) == (\"POST\", \"price\"):
+            q, _ = self.orders.price(data.get(\"lines\"), data.get(\"coupon\"), data.get(\"customer_id\"),
+                                     data.get(\"payment\", \"prepaid\"))
+            return 200, q.as_dict()
+        if (method, route) == (\"POST\", \"orders\"):
+            order, replayed = self.orders.place(data.get(\"customer_id\"), data.get(\"lines\"), data.get(\"coupon\"),
+                                                data.get(\"payment\", \"prepaid\"), data.get(\"idempotency_key\", \"\"),
+                                                data.get(\"expected_total_paise\"))
+            return (200 if replayed else 201), {\"order\": order, \"replayed\": replayed}
+        if (method, route) == (\"GET\", \"orders\"):
+            order = self.orders.get(query.get(\"id\", \"\"))
+            return (200, {\"order\": order}) if order else (404, error(\"unknown_order\", \"No such order.\"))
+        return 404, error(\"not_found\", \"No such endpoint.\")
+
+
+CONFLICTS = {\"out_of_stock\", \"price_changed\", \"coupon_used_up\", \"idempotency_key_reused\"}
+
+
+def parse_body(body):
+    if len(body) > MAX_BODY:
+        raise CartError(\"too_large\", \"Request too large.\")
+    try:
+        data = json.loads(body or b\"{}\")
+    except ValueError:
+        raise CartError(\"bad_json\", \"The request is not valid JSON.\") from None
+    if not isinstance(data, dict):
+        raise CartError(\"bad_json\", \"The request must be a JSON object.\")
+    return data
+
+
+def int_or(value, default):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def item_json(item):
+    data = asdict(item)
+    data[\"components\"] = [{\"sku\": s, \"qty\": q} for s, q in item.components]
+    data[\"in_stock\"] = (item.stock or 0) > 0
+    data[\"low_stock\"] = 0 < (item.stock or 0) <= 10
+    data.pop(\"s
+... [cut, 2311 more characters]
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\shop\http.py (file state is current in your context — no need to Read it back)
+````
+
+## Claude
+
+Now the tests, starting with the pricing engine: rounding to the paise, buy-2-get-1 picking the cheapest units, every coupon rule, packages, shipping, cash on delivery, and bad input.
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\tests\\conftest.py",
+ "content": "import sys
+from pathlib import Path
+
+import pytest
+
+CART = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(CART))
+
+from shop.http import App  # noqa: E402
+
+
+@pytest.fixture
+def app(tmp_path):
+    \"\"\"A small seeded shop in its own database file, with the rate limiter off.\"\"\"
+    return App(tmp_path / \"shop.db\", seed_size=300, limit=False)
+
+
+@pytest.fixture
+def conn(app):
+    return app.db.conn()
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\tests\\test_pricing.py",
+ "content": "\"\"\"The pricing engine on its own: no database, every rule checked to the paise.\"\"\"
+import pytest
+
+from shop.money import percent_of, rupees, share
+from shop.pricing import (COD_FEE, SHIPPING, CartError, Coupon, Item, Offer, apply_offer, normalise, quote,
+                          units_needed)
+
+ITEMS = {
+    \"CB-CLS-6\": Item(\"CB-CLS-6\", \"Classic 6\", \"product\", \"cold-brew\", 54_000, 60_000, 100),
+    \"BN-MED-250\": Item(\"BN-MED-250\", \"Medium beans\", \"product\", \"beans\", 39_900, 39_900, 100),
+    \"IN-100\": Item(\"IN-100\", \"Instant jar\", \"product\", \"instant\", 24_900, 24_900, 100),
+    \"IN-CHEAP\": Item(\"IN-CHEAP\", \"Cheaper jar\", \"product\", \"instant\", 19_900, 19_900, 100),
+    \"PK-STARTER\": Item(\"PK-STARTER\", \"Starter\", \"bundle\", \"bundle\", 99_900, 1_18_800, 10,
+                       ((\"BN-MED-250\", 1), (\"IN-100\", 1), (\"CB-CLS-6\", 1))),
+}
+B2G1 = Offer(\"B2G1\", \"Buy 2 get 1 free\", 2, 1, frozenset({\"IN-100\", \"IN-CHEAP\"}))
+NOW = \"2026-12-03T10:00:00Z\"
+
+
+def coupon(**kw):
+    base = dict(code=\"TEST\", kind=\"percent\", value=1500, max_discount=None, order_above=0, applies_kind=\"all\",
+                applies_value=\"\", combinable=False, starts_at=None, ends_at=None, max_uses=None, used_count=0,
+                per_customer=None, active=True)
+    return Coupon(**{**base, **kw})
+
+
+def price(cart, c=None, uses=0, payment=\"prepaid\", offers=(B2G1,)):
+    return quote(ITEMS, normalise([{\"sku\": s, \"qty\": q} for s, q in cart]), offers, c, uses, NOW, payment,
+                 c.code if c else None)
+
+
+# --- money -----------------------------------------------------------------------------------------
+def test_percent_rounds_half_up_in_paise():
+    assert percent_of(99_900, 1500) == 14_985 and percent_of(1, 5000) == 1 and percent_of(3, 1500) == 0
+
+
+@pytest.mark.parametrize(\"total, weights\", [(100, [1, 1, 1]), (14_985, [54_000, 39_900, 7]), (0, [5, 5]), (7, [0, 0, 1])])
+def test_share_always_adds_up_exactly(total, weights):
+    parts = share(total, weights)
+    assert sum(parts) == total and all(p >= 0 for p in parts)
+
+
+def test_rupees_for_people():
+    assert rupees(54_000) == \"₹540\" and rupees(1_23_450) == \"₹1,234.50\"
+
+
+# --- the cart ----------------------------------------------------------------------------------------
+def test_duplicates_merge_and_skus_are_normalised():
+    assert normalise([{\"sku\": \" cb-cls-6 \", \"qty\": 1}, {\"sku\": \"CB-CLS-6\", \"qty\": 2}]) == [(\"CB-CLS-6\", 3)]
+
+
+@pytest.mark.parametrize(\"raw, code\", [
+    ([], \"empty_cart\"), (None, \"empty_cart\"), ([\"x\"], \"bad_line\"), ([{\"sku\": \"\", \"qty\": 1}], \"bad_sku\"),
+    ([{\"sku\": \"A\", \"qty\": 0}], \"bad_qty\"), ([{\"sku\": \"A\", \"qty\": 1.5}], \"bad_qty\"), ([{\"sku\": \"A\", \"qty\": True}], \"bad_qty\"),
+    ([{\"sku\": \"A\", \"qty\": 100}], \"qty_limit\"), ([{\"sku\": f\"S{i}\", \"qty\": 1} for i in range(51)], \"too_many_lines\"),
+    ([{\"sku\": \"A\", \"qty\": 60}, {\"sku\": \"a\", \"qty\": 60}], \"qty_limit\"),
+])
+def test_bad_carts_are_refused_with_a_clear_code(raw, code):
+    with pytest.raises(CartError) as e:
+        normalise(raw)
+    assert e.value.code == code
+
+
+def test_unknown_sku_is_named():
+    with pytest.raises(CartError) as e:
+        price([(\"NOPE-1\", 1)])
+    assert e.value.code == \"unknown_sku\" and e.value.details[\"skus\"] == [\"NOPE-1\"]
+
+
+# --- offers ------------------------------------------------------------------------------------------
+def test_buy_2_get_1_makes_the_cheapest_jar_free():
+    q = price([(\"IN-100\", 2), (\"IN-CHEAP\", 1)])
+    assert q.offer_discount == 19_900
+
+
+def test_buy_2_get_1_counts_complete_sets_only():
+    assert price([(\"IN-100\", 2)]).offer_discount == 0
+    assert price([(\"IN-100\", 5)]).offer_discount == 24_900
+    assert price([(\"IN-100\", 6)]).offer_discount == 2 * 24_900
+
+
+def test_packages_never_get_the_multi_buy_offer():
+    offer = Offer(\"X\", \"x\", 1, 1, frozenset({\"PK-STARTER\"}))
+    lines = price([(\"PK-STARTER\", 2)], offers=()).lines
+    apply_offer(lines, offer)
+    assert lines[0].offer == 0
+
+
+# --- coupons -----------------------------------------------------------------------------------------
+def test_brew15_takes_15_percent_off():
+    q = price([(\"CB-CLS-6\", 1)], coupon(code=\"BREW15\", order_above=49_900))
+    assert q.coupon_discount == 8_100 and not q.problems
+
+
+def test_coupon_needs_an_order_above_its_minimum():
+    q = price([(\"IN-100\", 1)], coupon(order_above=49_900))
+    assert q.problems[0][\"code\"] == \"coupon_minimum\" and q.coupon_discount == 0
+
+
+def test_non_combinable_coupon_skips_items_on_offer_and_packages():
+    q = price([(\"IN-100\", 3), (\"BN-MED-250\", 1), (\"PK-STARTER\", 1)], coupon())
+    by_sku = {l.sku: l for l in q.lines}
+    assert by_sku[\"IN-100\"].coupon == 0 and by_sku[\"PK-STARTER\"].coupon == 0 and by_sku[\"BN-MED-250\"].coupon == 5_985
+
+
+def test_cart_with_only_offer_items_says_the_coupon_does_not_apply():
+    q = price([(\"IN-100\", 3)], coupon())
+    assert q.problems[0][\"code\"] == \"coupon_not_applicable\"
+
+
+def test_combinable_coupon_applies_after_the_offer():
+    q = price([(\"IN-100\", 3)], coupon(combinable=True, kind=\"flat\", value=10_000))
+    assert q.offer_discount == 24_900 and q.coupon_discount == 10_000
+
+
+def test_percent_coupon_respects_its_cap():
+    q = price([(\"CB-CLS-6\", 5)], coupon(value=5000, max_discount=30_000))
+    assert q.coupon_discount == 30_000
+
+
+def test_flat_coupon_never_exceeds_the_eligible_amount():
+    q = price([(\"IN-CHEAP\", 1)], coupon(kind=\"flat\", value=50_000))
+    assert q.coupon_discount == 19_900 and q.goods == 0 and q.total == SHIPPING
+
+
+@pytest.mark.parametrize(\"kind, value, sku, applies\", [
+    (\"bundles\", \"\", \"PK-STARTER\", True), (\"bundles\", \"\", \"CB-CLS-6\", False),
+    (\"category\", \"beans\", \"BN-MED-250\", True), (\"category\", \"beans\", \"CB-CLS
+... [cut, 2556 more characters]
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q cart/tests/test_pricing.py 2>&1 | tail -15",
+ "description": "Run the pricing tests"
+}
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\tests\conftest.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\tests\test_pricing.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+..............................................                           [100%]
+============================== warnings summary ===============================
+~\AppData\Local\Programs\Python\Python313\Lib\site-packages\anyio\pytest_plugin.py:14
+  ~\AppData\Local\Programs\Python\Python313\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+46 passed, 1 warning in 0.11s
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\tests\\test_orders.py",
+ "content": "\"\"\"Checkout correctness, including many customers at the same moment (real threads, one database).\"\"\"
+import threading
+import uuid
+
+import pytest
+
+from shop.pricing import CartError
+
+
+def key():
+    return uuid.uuid4().hex
+
+
+def stock(conn, sku):
+    return conn.execute(\"SELECT stock FROM products WHERE sku = ?\", (sku,)).fetchone()[0]
+
+
+def set_stock(conn, sku, n):
+    conn.execute(\"UPDATE products SET stock = ? WHERE sku = ?\", (n, sku))
+
+
+def at_once(n, fn):
+    \"\"\"Runs fn(i) in n threads released together; returns [(result or None, error code or None)].\"\"\"
+    gate, results = threading.Barrier(n), [None] * n
+
+    def run(i):
+        gate.wait()
+        try:
+            results[i] = (fn(i), None)
+        except CartError as e:
+            results[i] = (None, e.code)
+
+    threads = [threading.Thread(target=run, args=(i,)) for i in range(n)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return results
+
+
+def order(app, customer=\"[redacted email]\", lines=((\"CB-CLS-6\", 1),), coupon=None, payment=\"prepaid\", k=None, expected=None):
+    return app.orders.place(customer, [{\"sku\": s, \"qty\": q} for s, q in lines], coupon, payment, k or key(), expected)
+
+
+# --- single orders -----------------------------------------------------------------------------------
+def test_order_is_saved_with_the_server_price(app, conn):
+    before = stock(conn, \"CB-CLS-6\")
+    placed, replayed = order(app, lines=((\"CB-CLS-6\", 2), (\"IN-100\", 3)), coupon=\"BREW15\")
+    assert not replayed and placed[\"status\"] == \"placed\" and stock(conn, \"CB-CLS-6\") == before - 2
+    assert placed[\"total_paise\"] == sum(l[\"total_paise\"] for l in placed[\"lines\"]) + placed[\"shipping_paise\"]
+    assert placed[\"coupon_code\"] == \"BREW15\" and placed[\"offer_paise\"] == 24_900
+
+
+def test_package_takes_component_stock(app, conn):
+    before = {s: stock(conn, s) for s in (\"BN-MED-250\", \"IN-100\", \"CB-CLS-6\")}
+    order(app, lines=((\"PK-STARTER\", 2),))
+    assert {s: stock(conn, s) for s in before} == {s: n - 2 for s, n in before.items()}
+
+
+def test_failed_checkout_changes_nothing(app, conn):
+    set_stock(conn, \"IN-100\", 1)
+    before = stock(conn, \"CB-CLS-6\")
+    with pytest.raises(CartError) as e:
+        order(app, lines=((\"CB-CLS-6\", 1), (\"IN-100\", 2)))
+    assert e.value.code == \"out_of_stock\" and e.value.details == {\"sku\": \"IN-100\", \"available\": 1}
+    assert stock(conn, \"CB-CLS-6\") == before and conn.execute(\"SELECT COUNT(*) FROM orders\").fetchone()[0] == 0
+
+
+def test_client_total_is_only_compared_never_trusted(app):
+    with pytest.raises(CartError) as e:
+        order(app, expected=1)
+    assert e.value.code == \"price_changed\" and e.value.details[\"quote\"][\"total_paise\"] == 54_000
+    assert order(app, expected=54_000)[0][\"total_paise\"] == 54_000
+
+
+@pytest.mark.parametrize(\"coupon, code\", [(\"NOSUCH\", \"coupon_unknown\"), (\"DIWALI10\", \"coupon_expired\"),
+                                          (\"BREW15X!\", \"coupon_unknown\")])
+def test_bad_coupon_blocks_the_order(app, conn, coupon, code):
+    before = stock(conn, \"CB-CLS-6\")
+    with pytest.raises(CartError) as e:
+        order(app, coupon=coupon)
+    assert e.value.code == code and stock(conn, \"CB-CLS-6\") == before
+
+
+def test_cash_on_delivery_limit_blocks_the_order(app):
+    with pytest.raises(CartError) as e:
+        order(app, lines=((\"CB-CLS-6\", 4),), payment=\"cod\")
+    assert e.value.code == \"cod_limit\"
+
+
+@pytest.mark.parametrize(\"customer, k, code\", [(\"\", \"k\" * 10, \"bad_customer\"), (\"a b c\", \"k\" * 10, \"bad_customer\"),
+                                               (\"asha\", \"short\", \"bad_idempotency_key\")])
+def test_customer_and_key_are_validated(app, customer, k, code):
+    with pytest.raises(CartError) as e:
+        app.orders.place(customer, [{\"sku\": \"CB-CLS-6\", \"qty\": 1}], None, \"prepaid\", k)
+    assert e.value.code == code
+
+
+# --- idempotency ------------------------------------------------------------------------------------
+def test_retry_returns_the_same_order(app, conn):
+    k = key()
+    first, again = order(app, k=k), order(app, k=k)
+    assert first[0][\"id\"] == again[0][\"id\"] and again[1] is True
+    assert conn.execute(\"SELECT COUNT(*) FROM orders\").fetchone()[0] == 1
+
+
+def test_same_key_with_a_different_cart_is_refused(app):
+    k = key()
+    order(app, k=k)
+    with pytest.raises(CartError) as e:
+        order(app, lines=((\"CB-CLS-6\", 2),), k=k)
+    assert e.value.code == \"idempotency_key_reused\"
+
+
+# --- many customers at the same moment ---------------------------------------------------------------
+def test_last_units_are_never_oversold(app, conn):
+    set_stock(conn, \"CB-CLS-6\", 10)
+    results = at_once(50, lambda i: order(app, customer=f\"cust{i}\"))
+    assert sum(r is not None for r, _ in results) == 10
+    assert {e for _, e in results if e} == {\"out_of_stock\"} and stock(conn, \"CB-CLS-6\") == 0
+
+
+def test_package_and_single_buyers_share_component_stock_safely(app, conn):
+    set_stock(conn, \"IN-100\", 7)
+    results = at_once(30, lambda i: order(app, customer=f\"c{i}\", lines=((\"PK-STARTER\",  1),) if i % 2 else ((\"IN-100\", 1),)))
+    sold = sum(r is not None for r, _ in results)
+    assert sold == 7 and stock(conn, \"IN-100\") == 0
+
+
+def test_limited_coupon_is_never_over_used(app, conn):
+    conn.execute(\"UPDATE coupons SET max_uses = 5, per_customer = NULL WHERE code = 'LAUNCH50'\")
+    results = at_once(30, lambda i: order(app, customer=f\"buyer{i}\", coupon=\"LAUNCH50\"))
+    assert sum(r is not None for r, _ in results) == 5
+    assert conn.execute(\"SELECT used_count FROM coupons WHERE code = 'LAUNCH50'\").fetchone()[0] == 5
+    assert conn.execute(\"SELECT COUNT(*) FROM coupon_redemptions WHERE code = 'LAUNCH50'\").fetchone()[0] == 5
+
+
+def test_once_per_customer_holds_even_when_sent_te
+... [cut, 574 more characters]
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q cart/tests/test_orders.py 2>&1 | grep -E \"passed|failed|^FAILED|^E \" | head -20",
+ "description": "Run the checkout and concurrency tests",
+ "timeout": 180000
+}
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\tests\test_orders.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+18 passed, 1 warning in 5.74s
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\tests\\test_api.py",
+ "content": "\"\"\"The JSON API and the real HTTP server.\"\"\"
+import http.client
+import json
+import threading
+import uuid
+from http.server import ThreadingHTTPServer
+
+import pytest
+
+from shop import http as api
+from shop.http import App, make_handler
+
+
+def call(app, method, url, body=None):
+    return app.handle(method, url, json.dumps(body).encode() if body is not None else b\"\")
+
+
+def cart(*lines):
+    return [{\"sku\": s, \"qty\": q} for s, q in lines]
+
+
+# --- catalog --------------------------------------------------------------------------------------
+def test_health(app):
+    assert call(app, \"GET\", \"/api/health\") == (200, {\"ok\": True})
+
+
+def test_search_by_words_and_by_sku_prefix(app):
+    status, body = call(app, \"GET\", \"/api/products?q=cold brew\")
+    assert status == 200 and body[\"items\"] and all(\"Cold Brew\" in i[\"name\"] for i in body[\"items\"])
+    status, body = call(app, \"GET\", \"/api/products?q=IN-00\")
+    assert status == 200 and all(i[\"sku\"].startswith(\"IN-00\") for i in body[\"items\"])
+
+
+def test_paging_never_repeats_or_skips(app):
+    seen, after = [], \"\"
+    while True:
+        status, body = call(app, \"GET\", f\"/api/products?limit=50&after={after}\")
+        if not body[\"items\"]:
+            break
+        seen += [i[\"sku\"] for i in body[\"items\"]]
+        after = body[\"next\"]
+    assert len(seen) == len(set(seen)) == 300 and seen == sorted(seen)
+
+
+def test_one_product_and_packages(app):
+    status, body = call(app, \"GET\", \"/api/products?sku=pk-starter\")
+    assert status == 200 and body[\"kind\"] == \"bundle\" and len(body[\"components\"]) == 3 and \"stock\" not in body
+    assert call(app, \"GET\", \"/api/products?sku=NOPE\")[0] == 404
+    status, body = call(app, \"GET\", \"/api/bundles\")
+    assert status == 200 and any(i[\"sku\"] == \"PK-STARTER\" for i in body[\"items\"])
+
+
+# --- cart and orders --------------------------------------------------------------------------------
+def test_live_quote(app):
+    status, body = call(app, \"POST\", \"/api/price\", {\"lines\": cart((\"IN-100\", 3), (\"CB-CLS-6\", 1)), \"coupon\": \"brew15\"})
+    assert status == 200 and body[\"offer_paise\"] == 24_900 and body[\"coupon_code\"] == \"BREW15\" and body[\"coupon_paise\"] > 0
+
+
+def test_quote_explains_a_coupon_problem_but_still_prices(app):
+    status, body = call(app, \"POST\", \"/api/price\", {\"lines\": cart((\"IN-100\", 1)), \"coupon\": \"BREW15\"})
+    assert status == 200 and body[\"problems\"][0][\"code\"] == \"coupon_minimum\" and body[\"total_paise\"] > 0
+
+
+def test_order_then_replay_then_fetch(app):
+    req = {\"customer_id\": \"[redacted email]\", \"lines\": cart((\"CB-CLS-6\", 1)), \"idempotency_key\": uuid.uuid4().hex}
+    status, body = call(app, \"POST\", \"/api/orders\", req)
+    assert status == 201 and not body[\"replayed\"]
+    again_status, again = call(app, \"POST\", \"/api/orders\", req)
+    assert again_status == 200 and again[\"replayed\"] and again[\"order\"][\"id\"] == body[\"order\"][\"id\"]
+    assert call(app, \"GET\", f\"/api/orders?id={body['order']['id']}\")[1][\"order\"][\"total_paise\"] == 54_000
+    assert call(app, \"GET\", \"/api/orders?id=ORD-NOPE\")[0] == 404
+
+
+@pytest.mark.parametrize(\"body, status, code\", [
+    ({\"lines\": []}, 400, \"empty_cart\"),
+    ({\"lines\": cart((\"NOPE-1\", 1))}, 400, \"unknown_sku\"),
+    ({\"customer_id\": \"asha1\", \"lines\": cart((\"CB-CLS-6\", 1)), \"idempotency_key\": \"x\" * 10, \"coupon\": \"DIWALI10\"}, 422, \"coupon_expired\"),
+    ({\"customer_id\": \"asha1\", \"lines\": cart((\"CB-CLS-6\", 1)), \"idempotency_key\": \"y\" * 10, \"expected_total_paise\": 5}, 409, \"price_changed\"),
+])
+def test_error_statuses(app, body, status, code):
+    url = \"/api/orders\" if \"customer_id\" in body else \"/api/price\"
+    got_status, got = call(app, \"POST\", url, body)
+    assert got_status == status and got[\"error\"][\"code\"] == code
+
+
+def test_bad_input_and_unknown_routes(app):
+    assert app.handle(\"POST\", \"/api/price\", b\"{not json\")[1][\"error\"][\"code\"] == \"bad_json\"
+    assert app.handle(\"POST\", \"/api/price\", b\"[1]\")[1][\"error\"][\"code\"] == \"bad_json\"
+    assert app.handle(\"POST\", \"/api/price\", b\" \" * (api.MAX_BODY + 1))[1][\"error\"][\"code\"] == \"too_large\"
+    assert call(app, \"GET\", \"/api/nothing\")[0] == 404
+
+
+def test_vercel_route_parameter(app):
+    assert call(app, \"GET\", \"/api/index?route=health\") == (200, {\"ok\": True})
+
+
+def test_unexpected_errors_reveal_nothing(app, monkeypatch):
+    monkeypatch.setattr(app.orders, \"price\", lambda *a: 1 / 0)
+    status, body = call(app, \"POST\", \"/api/price\", {\"lines\": cart((\"CB-CLS-6\", 1))})
+    assert status == 500 and body[\"error\"][\"code\"] == \"server_error\" and \"division\" not in json.dumps(body)
+
+
+def test_rate_limit_is_stricter_for_checkout(tmp_path, monkeypatch):
+    monkeypatch.setitem(api.LIMITS, \"orders\", 3)
+    limited = App(tmp_path / \"rl.db\", seed_size=50, limit=True)
+    req = {\"customer_id\": \"asha1\", \"lines\": cart((\"CB-CLS-6\", 1))}
+    codes = [limited.handle(\"POST\", \"/api/orders\", json.dumps({**req, \"idempotency_key\": uuid.uuid4().hex}).encode(), \"9.9.9.9\")[0]
+             for _ in range(4)]
+    assert codes == [201, 201, 201, 429]
+    assert limited.handle(\"GET\", \"/api/health\", b\"\", \"9.9.9.9\")[0] == 200  # browsing has its own allowance
+
+
+# --- the real HTTP server ----------------------------------------------------------------------------
+@pytest.fixture
+def server(app):
+    srv = ThreadingHTTPServer((\"127.0.0.1\", 0), make_handler(app))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv.server_address[1]
+    srv.shutdown()
+
+
+def test_http_keep_alive_json_and_timing_header(server):
+    conn = http.client.HTTPConnection(\"127.0.0.1\", server, timeout=10)
+    for _ in range(3):  # several requests on one connection
+  
+... [cut, 872 more characters]
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q cart/tests/ 2>&1 | grep -E \"passed|failed|^FAILED|^E \" | head -20",
+ "description": "Run all cart tests",
+ "timeout": 180000
+}
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\tests\test_api.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+81 passed, 1 warning in 6.27s
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\dev_server.py",
+ "content": "\"\"\"Local cart demo, the same code as on Vercel.
+
+    python cart/dev_server.py                      # http://localhost:8001, 20,000 products
+    python cart/dev_server.py --size 100000        # a catalog of 1 lakh SKUs
+    python cart/dev_server.py --db data/x.db --port 8765 --no-limit --no-static   # used by loadtest.py
+\"\"\"
+import argparse
+import json
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from shop.http import App, make_handler  # noqa: E402
+
+HEADERS = [(h[\"key\"], h[\"value\"]) for rule in json.loads((HERE / \"vercel.json\").read_text(encoding=\"utf-8\"))[\"headers\"]
+           for h in rule[\"headers\"]]
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 512  # many clients connecting at once
+
+
+def handler_for(app, static):
+    api = make_handler(app, HEADERS)
+
+    class Handler(api, SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            SimpleHTTPRequestHandler.__init__(self, *args, directory=str(HERE / \"public\"), **kwargs)
+
+        def do_GET(self):
+            if self.path.startswith(\"/api/\"):
+                return api.do_GET(self)
+            if not static:
+                return self._send(404, {\"error\": {\"code\": \"not_found\", \"message\": \"No such page.\"}}, 0)
+            return SimpleHTTPRequestHandler.do_GET(self)
+
+        def end_headers(self):
+            if not self.path.startswith(\"/api/\"):
+                for key, value in HEADERS:
+                    self.send_header(key, value)
+            super().end_headers()
+
+    return Handler
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(\"--db\", default=str(HERE / \"data\" / \"cart.db\"))
+    parser.add_argument(\"--size\", type=int, default=20_000, help=\"catalog size if the database is empty\")
+    parser.add_argument(\"--port\", type=int, default=8001)
+    parser.add_argument(\"--no-limit\", action=\"store_true\", help=\"no rate limit (load tests come from one address)\")
+    parser.add_argument(\"--no-static\", action=\"store_true\")
+    args = parser.parse_args()
+    Path(args.db).parent.mkdir(parents=True, exist_ok=True)
+    app = App(args.db, seed_size=args.size, limit=not args.no_limit)
+    print(f\"Daily Brew cart: http://localhost:{args.port}\", flush=True)
+    Server((\"127.0.0.1\", args.port), handler_for(app, not args.no_static)).serve_forever()
+
+
+if __name__ == \"__main__\":
+    main()
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\vercel.json",
+ "content": "{
+  \"$schema\": \"https://openapi.vercel.sh/vercel.json\",
+  \"framework\": null,
+  \"functions\": {
+    \"api/index.py\": { \"maxDuration\": 15, \"includeFiles\": \"shop/**\" }
+  },
+  \"rewrites\": [
+    { \"source\": \"/api/:route*\", \"destination\": \"/api/index?route=:route*\" }
+  ],
+  \"headers\": [
+    {
+      \"source\": \"/(.*)\",
+      \"headers\": [
+        { \"key\": \"Content-Security-Policy\", \"value\": \"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\" },
+        { \"key\": \"X-Content-Type-Options\", \"value\": \"nosniff\" },
+        { \"key\": \"Referrer-Policy\", \"value\": \"no-referrer\" },
+        { \"key\": \"Permissions-Policy\", \"value\": \"camera=(), microphone=(), geolocation=()\" }
+      ]
+    }
+  ]
+}
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\api\\index.py",
+ "content": "\"\"\"Vercel entry point. Every /api/* path is rewritten here (vercel.json) and routed by shop/http.py.
+
+Vercel runs several short-lived copies of this function, each with its own /tmp. The demo seeds a
+catalog into /tmp on a cold start, so stock and orders are per copy and reset on redeploy: fine for
+showing the cart, not for a real shop. In production DATABASE points at one shared database
+(Postgres), and the same transactions keep every copy consistent. See cart/README.md.
+\"\"\"
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from shop.http import App, make_handler  # noqa: E402
+
+app = App(os.environ.get(\"CART_DB\", \"/tmp/daily-brew-cart.db\"), seed_size=int(os.environ.get(\"CATALOG_SIZE\", \"20000\")))
+handler = make_handler(app)
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\.gitignore",
+ "content": "data/
+__pycache__/
+"
+}
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\dev_server.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\vercel.json (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\api\index.py (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\.gitignore (file state is current in your context — no need to Read it back)
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\public\\index.html",
+ "content": "<!DOCTYPE html>
+<html lang=\"en\">
+<head>
+<meta charset=\"utf-8\">
+<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+<title>Daily Brew: cart and checkout</title>
+<link rel=\"stylesheet\" href=\"style.css\">
+<link rel=\"icon\" href=\"data:,\">
+</head>
+<body>
+<header><div class=\"wrap\">
+  <h1>Daily Brew cart</h1>
+  <p>Search a catalog of thousands of SKUs, add products and packages, try coupon codes such as BREW15,
+     FLAT100 or BUNDLE10, and check out. Prices are worked out on the server in paise; every number is live.</p>
+</div></header>
+
+<main class=\"wrap layout\">
+  <section class=\"shop\" aria-label=\"Products\">
+    <label class=\"search\">
+      <span class=\"sr\">Search products</span>
+      <input type=\"search\" id=\"q\" placeholder=\"Search by name or SKU, e.g. hazelnut or IN-000\" autocomplete=\"off\">
+    </label>
+    <p class=\"muted small\" id=\"status\">Loading…</p>
+    <h2>Packages</h2>
+    <ul class=\"grid\" id=\"bundles\"></ul>
+    <h2 id=\"results-title\">Products</h2>
+    <ul class=\"grid\" id=\"results\"></ul>
+    <button type=\"button\" class=\"ghost\" id=\"more\" hidden>Load more</button>
+  </section>
+
+  <aside class=\"cart\" aria-label=\"Your cart\">
+    <h2>Your cart <span class=\"muted small\" id=\"count\"></span></h2>
+    <ul class=\"lines\" id=\"lines\"></ul>
+    <p class=\"muted\" id=\"empty\">Your cart is empty.</p>
+
+    <form id=\"coupon-form\" class=\"row\">
+      <input type=\"text\" id=\"coupon\" placeholder=\"Coupon code\" maxlength=\"30\" autocomplete=\"off\" aria-label=\"Coupon code\">
+      <button class=\"ghost\" type=\"submit\">Apply</button>
+    </form>
+    <fieldset class=\"row payment\">
+      <legend class=\"sr\">Payment</legend>
+      <label><input type=\"radio\" name=\"payment\" value=\"prepaid\" checked> Pay online</label>
+      <label><input type=\"radio\" name=\"payment\" value=\"cod\"> Cash on delivery</label>
+    </fieldset>
+
+    <dl class=\"totals\" id=\"totals\"></dl>
+    <ul class=\"problems\" id=\"problems\"></ul>
+
+    <label class=\"customer\">Email or phone
+      <input type=\"text\" id=\"customer\" maxlength=\"64\" autocomplete=\"email\" placeholder=\"[redacted email]\">
+    </label>
+    <button type=\"button\" class=\"buy\" id=\"buy\" disabled>Place order</button>
+    <p class=\"note\" id=\"result\" aria-live=\"polite\"></p>
+    <p class=\"muted small\" id=\"timing\"></p>
+  </aside>
+</main>
+<footer class=\"wrap muted small\">Daily Brew is a made-up brand. This is a demo shop: no payment is taken.</footer>
+<script src=\"app.js\"></script>
+</body>
+</html>
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\public\\style.css",
+ "content": ":root {
+  --paper: #f6f7f4; --card: #fff; --ink: #1b1a17; --soft: #5d5b54; --line: #d9dad3;
+  --brew: #2b1d14; --go: #0d6b4f; --go-bg: #e3f2ec; --bad: #a3271f; --bad-bg: #fbe5e2; --warn: #8a4b08; --warn-bg: #fbeedd;
+  --mono: ui-monospace, \"Cascadia Mono\", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, \"Segoe UI\", sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+header { background: var(--brew); color: #fff; padding: 20px 0 16px; }
+h1 { margin: 0 0 4px; font-size: clamp(1.4rem, 4vw, 1.9rem); }
+header p { margin: 0; color: #e0d6cc; max-width: 75ch; }
+h2 { font-size: 1.05rem; margin: 18px 0 8px; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid #6cb39b; outline-offset: 2px; }
+.muted { color: var(--soft); } .small { font-size: .85rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.layout { display: grid; gap: 16px; margin-top: 16px; }
+@media (min-width: 920px) { .layout { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; } .cart { position: sticky; top: 12px; } }
+
+.search input { width: 100%; padding: 12px; border: 1px solid var(--soft); border-radius: 8px; background: var(--card); }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.card .name { font-weight: 600; line-height: 1.3; }
+.card .sku { font: .75rem var(--mono); color: var(--soft); }
+.card .price { font-variant-numeric: tabular-nums; }
+.card .mrp { color: var(--soft); text-decoration: line-through; font-size: .85rem; margin-left: 6px; }
+.badges { display: flex; gap: 4px; flex-wrap: wrap; }
+.badge { font-size: .72rem; border-radius: 6px; padding: 0 6px; font-weight: 600; }
+.badge.pack { background: #e8e4f6; color: #4a3a8a; } .badge.low { background: var(--warn-bg); color: var(--warn); }
+.badge.out { background: var(--bad-bg); color: var(--bad); }
+.add { margin-top: auto; border: 0; border-radius: 8px; padding: 6px 10px; background: var(--go); color: #fff; font-weight: 600; cursor: pointer; }
+.add:disabled { background: var(--line); color: var(--soft); cursor: not-allowed; }
+.ghost { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.ghost:hover { border-color: var(--ink); }
+#more { margin: 12px 0; }
+
+.cart { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.cart h2 { margin-top: 0; }
+.lines { list-style: none; margin: 0; padding: 0; }
+.lines li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.lines .lname { font-size: .9rem; font-weight: 600; line-height: 1.3; }
+.lines .lnote { grid-column: 1 / -1; font-size: .78rem; color: var(--go); }
+.lines .ltotal { font-variant-numeric: tabular-nums; text-align: right; }
+.qty { display: inline-flex; align-items: center; gap: 4px; }
+.qty button { width: 28px; height: 28px; border: 1px solid var(--line); background: var(--card); border-radius: 6px; cursor: pointer; }
+.qty span { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 8px; margin: 10px 0; align-items: center; flex-wrap: wrap; }
+.row input[type=text] { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--soft); border-radius: 8px; text-transform: uppercase; }
+.payment { border: 0; padding: 0; font-size: .9rem; }
+.totals { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.totals dt { color: var(--soft); } .totals dd { margin: 0; text-align: right; }
+.totals .grand { font-weight: 700; color: var(--ink); font-size: 1.1rem; border-top: 1px solid var(--line); padding-top: 6px; }
+.totals .save { color: var(--go); }
+.problems { list-style: none; margin: 0; padding: 0; }
+.problems li { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 6px 10px; margin: 4px 0; font-size: .88rem; }
+.customer { display: grid; gap: 4px; font-size: .9rem; margin: 10px 0; }
+.customer input { padding: 8px 10px; border: 1px solid var(--soft); border-radius: 8px; }
+.buy { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: var(--go); color: #fff; font-weight: 700; cursor: pointer; }
+.buy:disabled { opacity: .5; cursor: not-allowed; }
+.note { margin: 8px 0 0; }
+.note.ok { background: var(--go-bg); color: var(--go); border-radius: 8px; padding: 8px 10px; font-weight: 600; }
+.note.bad { background: var(--bad-bg); color: var(--bad); border-radius: 8px; padding: 8px 10px; }
+footer { padding: 24px 16px 40px; }
+"
+}
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\public\\app.js",
+ "content": "// Daily Brew cart page. Plain JS. Text goes in through textContent, never as HTML.
+// No-lag rules: searches and price checks wait for a pause in typing, and every newer request cancels
+// the older one, so a slow answer can never overwrite a newer one.
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const rupees = p => \"₹\" + (Math.floor(p / 100)).toLocaleString(\"en-IN\") + (p % 100 ? \".\" + String(p % 100).padStart(2, \"0\") : \"\");
+const STORE = \"daily-brew-cart\";
+
+let cart = JSON.parse(localStorage.getItem(STORE) || \"{}\");   // sku -> {qty, name, price}
+let quote = null, checkoutKey = null, next = null, query = \"\";
+const inflight = {};                                           // name -> AbortController
+
+// --- requests that cancel their own older copies -----------------------------------------------------
+async function api(name, path, body) {
+  inflight[name]?.abort();
+  const control = new AbortController();
+  inflight[name] = control;
+  const res = await fetch(path, body === undefined ? { signal: control.signal }
+    : { method: \"POST\", signal: control.signal, headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });
+  const timing = res.headers.get(\"server-timing\");
+  if (timing) $(\"timing\").textContent = `Last ${name} request: server work ${timing.split(\"dur=\")[1]} ms`;
+  return { status: res.status, data: await res.json() };
+}
+
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+// --- catalog -----------------------------------------------------------------------------------------
+function card(item) {
+  const li = el(\"li\", \"card\");
+  const badges = el(\"div\", \"badges\");
+  if (item.kind === \"bundle\") badges.append(el(\"span\", \"badge pack\", \"package\"));
+  if (!item.in_stock) badges.append(el(\"span\", \"badge out\", \"out of stock\"));
+  else if (item.low_stock) badges.append(el(\"span\", \"badge low\", \"only a few left\"));
+  const price = el(\"div\", \"price\", rupees(item.price));
+  if (item.mrp > item.price) price.append(el(\"span\", \"mrp\", rupees(item.mrp)));
+  li.append(badges, el(\"div\", \"name\", item.name), el(\"div\", \"sku\", item.sku), price);
+  if (item.kind === \"bundle\") li.append(el(\"div\", \"muted small\", \"Contains \" + item.components.map(c => `${c.qty} × ${c.sku}`).join(\", \")));
+  const add = el(\"button\", \"add\", item.in_stock ? \"Add to cart\" : \"Out of stock\");
+  add.type = \"button\"; add.disabled = !item.in_stock;
+  add.onclick = () => change(item.sku, +1, item);
+  li.append(add);
+  return li;
+}
+
+async function search(more = false) {
+  try {
+    const params = new URLSearchParams({ q: query, limit: 24, after: more ? next || \"\" : \"\" });
+    const started = performance.now();
+    const { data } = await api(\"search\", \"/api/products?\" + params);
+    if (!more) $(\"results\").textContent = \"\";
+    data.items.forEach(i => $(\"results\").append(card(i)));
+    next = data.next;
+    $(\"more\").hidden = data.items.length < 24;
+    $(\"results-title\").textContent = query ? `Results for \"${query}\"` : \"Products\";
+    $(\"status\").textContent = data.items.length || more ? `Found in ${Math.round(performance.now() - started)} ms` : \"Nothing found.\";
+  } catch (e) { if (e.name !== \"AbortError\") $(\"status\").textContent = \"Could not load products.\"; }
+}
+
+// --- cart --------------------------------------------------------------------------------------------
+function change(sku, delta, item) {
+  const line = cart[sku] || { qty: 0, name: item?.name || sku, price: item?.price || 0 };
+  line.qty = Math.max(0, Math.min(99, line.qty + delta));
+  if (line.qty) cart[sku] = line; else delete cart[sku];
+  checkoutKey = null;  // a different cart is a different checkout
+  save(); drawCart(); reprice();
+}
+
+function save() { localStorage.setItem(STORE, JSON.stringify(cart)); }
+function lines() { return Object.entries(cart).map(([sku, l]) => ({ sku, qty: l.qty })); }
+function payment() { return document.querySelector(\"input[name=payment]:checked\").value; }
+function coupon() { return $(\"coupon\").value.trim(); }
+
+function drawCart() {
+  const list = $(\"lines\"); list.textContent = \"\";
+  const priced = Object.fromEntries((quote?.lines || []).map(l => [l.sku, l]));
+  const skus = Object.keys(cart);
+  $(\"empty\").hidden = skus.length > 0;
+  $(\"count\").textContent = skus.length ? `(${skus.reduce((n, s) => n + cart[s].qty, 0)} items)` : \"\";
+  skus.forEach(sku => {
+    const l = cart[sku], p = priced[sku];
+    const li = el(\"li\");
+    const qty = el(\"span\", \"qty\");
+    const minus = el(\"button\", \"\", \"−\"), plus = el(\"button\", \"\", \"+\");
+    minus.type = plus.type = \"button\";
+    minus.setAttribute(\"aria-label\", `One less ${l.name}`); plus.setAttribute(\"aria-label\", `One more ${l.name}`);
+    minus.onclick = () => change(sku, -1); plus.onclick = () => change(sku, +1);
+    qty.append(minus, el(\"span\", \"\", String(l.qty)), plus);
+    li.append(el(\"span\", \"lname\", l.name), el(\"span\", \"ltotal\", rupees(p ? p.total_paise : l.price * l.qty)), qty);
+    if (p && p.notes.length) li.append(el(\"span\", \"lnote\", p.notes.join(\" · \")));
+    list.append(li);
+  });
+  $(\"buy\").disabled = !skus.length;
+}
+
+function drawTotals() {
+  const t = $(\"totals\"); t.textContent = \"\";
+  $(\"problems\").textContent = \"\";
+  if (!quote) return;
+  const row = (k, v, cls) => { t.append(el(\"dt\", cls, k), el(\"dd\", cls, v)); };
+  row(\"Subtotal\", rupees(quote.subtotal_paise));
+  if (quote.offer_paise) row(\"Offers\", \"−\" + rupees(quote.offer_paise), \"save\");
+  if (quote.coupon_paise) row(`Coupon ${quote.coupon_code}`, \"−\" + rupees(quote.coupon_paise), \"save\");
+  row(\"Shippi
+... [cut, 3410 more characters]
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\public\index.html (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\public\style.css (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\public\app.js (file state is current in your context — no need to Read it back)
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "content": "\"\"\"Proves the cart stays fast and correct with a big catalog and many orders at the same moment.
+
+    python cart/loadtest.py                       # 1 lakh SKUs, 10,000 quotes, 10,000 checkouts, 200 at a time
+    python cart/loadtest.py --size 20000 --orders 2000 --workers 100   # quicker
+
+Phase 1, big catalog (in process): build the catalog, then time fresh SKU lookups, searches and cart
+quotes. Phase 2, many orders at once (over HTTP, server in its own process): 200 clients send cart
+quotes, then checkouts designed to collide: hot SKUs with little stock, a coupon with few uses, BREW15
+with repeat customers, and double-clicked checkouts. Then it checks from the database that nothing
+was oversold, no coupon was over-used, no retry made a second order, and every total adds up.
+Writes results/loadtest.json and the results block in README.md.
+\"\"\"
+import argparse
+import http.client
+import json
+import os
+import random
+import re
+import statistics
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from shop.http import App  # noqa: E402
+
+HOT_SKUS, HOT_STOCK, LIMITED_COUPON_USES = 20, 50, 200
+
+
+def ms(seconds):
+    return round(seconds * 1000, 2)
+
+
+def spread(samples):
+    \"\"\"Typical and worst-case times, in milliseconds.\"\"\"
+    s = sorted(samples)
+    pick = lambda q: s[min(len(s) - 1, int(q * len(s)))]
+    return {\"count\": len(s), \"p50_ms\": ms(pick(0.50)), \"p95_ms\": ms(pick(0.95)), \"p99_ms\": ms(pick(0.99)), \"max_ms\": ms(s[-1])}
+
+
+def timed(fn, *args):
+    start = time.perf_counter()
+    fn(*args)
+    return time.perf_counter() - start
+
+
+# --- phase 1: big catalog -------------------------------------------------------------------------
+def big_catalog(db_path, size, rng):
+    for suffix in (\"\", \"-wal\", \"-shm\"):
+        Path(str(db_path) + suffix).unlink(missing_ok=True)
+    start = time.perf_counter()
+    app = App(db_path, seed_size=size, limit=False)
+    seconds = time.perf_counter() - start
+    conn = app.db.conn()
+    skus = [r[0] for r in conn.execute(\"SELECT sku FROM products WHERE stock >= 20\")]
+    bundles = [r[0] for r in conn.execute(\"SELECT sku FROM bundles\")]
+    words = [\"cold brew\", \"hazelnut\", \"chikmagalur dark\", \"instant vanilla\", \"french press\", \"grinder copper\", \"mocha\", \"beans 1 kg\"]
+    prefixes = [\"IN-00\", \"BN-01\", \"CB-02\", \"GR-03\", \"PK-0\"]
+    lookups = [timed(app.catalog.items, [rng.choice(skus)], True) for _ in range(10_000)]
+    searches = [timed(app.catalog.search, rng.choice(words + prefixes)) for _ in range(2_000)]
+    quotes = [timed(app.orders.price, random_cart(rng, skus, bundles), rng.choice([None, \"BREW15\", \"FLAT100\", \"BUNDLE10\"]))
+              for _ in range(5_000)]
+    db_mb = sum(os.path.getsize(str(db_path) + s) for s in (\"\", \"-wal\") if os.path.exists(str(db_path) + s)) / 1e6
+    return app, skus, bundles, {
+        \"products\": conn.execute(\"SELECT COUNT(*) FROM products\").fetchone()[0],
+        \"packages\": len(bundles), \"coupons\": conn.execute(\"SELECT COUNT(*) FROM coupons\").fetchone()[0],
+        \"build_seconds\": round(seconds, 2), \"database_mb\": round(db_mb, 1),
+        \"sku_lookup\": spread(lookups), \"search\": spread(searches), \"cart_quote_1_to_20_lines\": spread(quotes),
+    }
+
+
+def random_cart(rng, skus, bundles, hot=()):
+    lines = [{\"sku\": rng.choice(skus), \"qty\": rng.randint(1, 3)} for _ in range(rng.randint(1, 20))]
+    if rng.random() < 0.3:
+        lines.append({\"sku\": rng.choice(bundles), \"qty\": 1})
+    if hot and rng.random() < 0.3:
+        lines.append({\"sku\": rng.choice(hot), \"qty\": rng.randint(1, 2)})
+    return lines
+
+
+# --- phase 2: many orders at once, over HTTP --------------------------------------------------------
+class Client(threading.local):
+    \"\"\"One keep-alive connection per worker thread.\"\"\"
+
+    def __init__(self, port):
+        self.port = port
+        self.conn = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=60)
+
+    def post(self, path, body):
+        data = json.dumps(body)
+        for attempt in range(2):
+            try:
+                start = time.perf_counter()
+                self.conn.request(\"POST\", path, data, {\"content-type\": \"application/json\"})
+                resp = self.conn.getresponse()
+                payload = json.loads(resp.read())
+                return resp.status, payload, time.perf_counter() - start
+            except (http.client.HTTPException, OSError):
+                self.conn.close()
+                self.conn = http.client.HTTPConnection(\"127.0.0.1\", self.port, timeout=60)
+        raise RuntimeError(\"connection failed twice\")
+
+
+def start_server(db_path, port):
+    proc = subprocess.Popen([sys.executable, str(HERE / \"dev_server.py\"), \"--db\", str(db_path), \"--port\", str(port),
+                             \"--size\", \"0\", \"--no-limit\", \"--no-static\"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    for _ in range(100):
+        try:
+            c = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=2)
+            c.request(\"GET\", \"/api/health\")
+            if c.getresponse().status == 200:
+                return proc
+        except OSError:
+            time.sleep(0.1)
+    proc.kill()
+    raise RuntimeError(\"server did not start\")
+
+
+def run(workers, jobs, client, path):
+    results = []
+    lock = threading.Lock()
+
+    def one(body):
+        status, payload, seconds = client.post(path, body)
+        with lock:
+            results.append((status, payload, seconds, body))
+
+    start = time.perf_counter()
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(one, jobs))
+    return results, time.perf_counter() - start
+
+
+def summary(results, seconds):
+    codes = {}
+    for status, payload, _, _ in 
+... [cut, 10134 more characters]
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\loadtest.py (file state is current in your context — no need to Read it back)
+````
+
+## Claude
+
+The "hot SKUs sold out" check is written awkwardly, with a global list and a confusing expression. Reviewers will read this, so I'll pass the list in properly:
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "def check(conn, initial_stock, results):",
+ "new_string": "def check(conn, initial_stock, results, hot):"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "        \"hot_skus_sold_out\": conn.execute(f\"SELECT COUNT(*) FROM products WHERE sku IN ({','.join('?' * HOT_SKUS)}) \"
+                                          \"AND stock = 0\", list(initial_stock)[:0] or HOT_LIST).fetchone()[0],
+    }
+
+
+HOT_LIST = []",
+ "new_string": "        \"hot_skus_sold_out\": conn.execute(f\"SELECT COUNT(*) FROM products WHERE sku IN ({','.join('?' * len(hot))}) \"
+                                          \"AND stock = 0\", hot).fetchone()[0],
+    }"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    hot = skus[:HOT_SKUS]
+    HOT_LIST.extend(hot)",
+ "new_string": "    hot = skus[:HOT_SKUS]"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    checks = check(app.db.conn(), initial_stock, placed)",
+ "new_string": "    checks = check(app.db.conn(), initial_stock, placed, hot)"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m py_compile cart/loadtest.py cart/dev_server.py cart/api/index.py && echo compiled && node --check cart/public/app.js && echo \"js ok\" && printf '%s\
+' '# Daily Brew cart' '' '<!-- LOADTEST:START -->' '_Not measured yet._' '<!-- LOADTEST:END -->' > cart/README.md && PYTHONIOENCODING=utf-8 timeout 600 python cart/loadtest.py --size 20000 --quotes 2000 --orders 2000 --workers 100 2>&1 | tail -40",
+ "description": "Compile everything, then run a smaller load test first",
+ "timeout": 620000
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+compiled
+js ok
+ "build_seconds": 0.28,
+ "database_mb": 8.4,
+ "sku_lookup": {
+  "count": 10000,
+  "p50_ms": 0.02,
+  "p95_ms": 0.03,
+  "p99_ms": 0.06,
+  "max_ms": 1.19
+ },
+ "search": {
+  "count": 2000,
+  "p50_ms": 0.36,
+  "p95_ms": 3.53,
+  "p99_ms": 4.44,
+  "max_ms": 6.15
+ },
+ "cart_quote_1_to_20_lines": {
+  "count": 5000,
+  "p50_ms": 0.11,
+  "p95_ms": 0.24,
+  "p99_ms": 0.37,
+  "max_ms": 6.21
+ }
+}
+phase 2: server in its own process, 100 clients at once...
+cart quotes: {"requests": 2000, "seconds": 5.29, "per_second": 378, "latency": {"count": 2000, "p50_ms": 73.11, "p95_ms": 1157.47, "p99_ms": 4142.95, "max_ms": 4509.85}, "outcomes": {"200": 2000}}
+checkouts: {"requests": 2100, "seconds": 6.06, "per_second": 346, "latency": {"count": 2100, "p50_ms": 1.56, "p95_ms": 1045.17, "p99_ms": 4606.15, "max_ms": 5962.86}, "outcomes": {"200": 82, "201": 1537, "422 cod_limit": 284, "422 coupon_already_used": 97, "422 coupon_minimum": 6, "422 coupon_not_applicable": 94}}
+checks: {
+ "negative_stock": 0,
+ "skus_where_sold_units_do_not_match_stock_change": 0,
+ "coupons_used_beyond_their_limit": 0,
+ "coupons_whose_count_differs_from_redemptions": 0,
+ "once_per_customer_coupons_used_twice": 0,
+ "orders_whose_total_does_not_add_up": 0,
+ "retried_keys_with_more_than_one_order": 0,
+ "orders_in_database": 1537,
+ "distinct_successful_keys": 1537,
+ "hot_skus_sold_out": 0
+}
+ALL CHECKS PASSED
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && grep -n \"^# --- phase 2\\|^def start_server\\|^def run(\\|^def summary\\|^def checkout_jobs\\|^# --- the checks\\|^class Client\" cart/loadtest.py",
+ "description": "Find the phase-2 code to replace"
+}
+````
+
+**Tool output**
+
+````
+87:# --- phase 2: many orders at once, over HTTP --------------------------------------------------------
+88:class Client(threading.local):
+110:def start_server(db_path, port):
+125:def run(workers, jobs, client, path):
+140:def summary(results, seconds):
+149:def checkout_jobs(rng, count, skus, bundles, hot):
+162:# --- the checks ---------------------------------------------------------------------------------------
+````
+
+**Tool call: Read**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "offset": 87,
+ "limit": 75
+}
+````
+
+**Tool output**
+
+````
+87	# --- phase 2: many orders at once, over HTTP --------------------------------------------------------
+88	class Client(threading.local):
+89	    """One keep-alive connection per worker thread."""
+90	
+91	    def __init__(self, port):
+92	        self.port = port
+93	        self.conn = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
+94	
+95	    def post(self, path, body):
+96	        data = json.dumps(body)
+97	        for attempt in range(2):
+98	            try:
+99	                start = time.perf_counter()
+100	                self.conn.request("POST", path, data, {"content-type": "application/json"})
+101	                resp = self.conn.getresponse()
+102	                payload = json.loads(resp.read())
+103	                return resp.status, payload, time.perf_counter() - start
+104	            except (http.client.HTTPException, OSError):
+105	                self.conn.close()
+106	                self.conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=60)
+107	        raise RuntimeError("connection failed twice")
+108	
+109	
+110	def start_server(db_path, port):
+111	    proc = subprocess.Popen([sys.executable, str(HERE / "dev_server.py"), "--db", str(db_path), "--port", str(port),
+112	                             "--size", "0", "--no-limit", "--no-static"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+113	    for _ in range(100):
+114	        try:
+115	            c = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+116	            c.request("GET", "/api/health")
+117	            if c.getresponse().status == 200:
+118	                return proc
+119	        except OSError:
+120	            time.sleep(0.1)
+121	    proc.kill()
+122	    raise RuntimeError("server did not start")
+123	
+124	
+125	def run(workers, jobs, client, path):
+126	    results = []
+127	    lock = threading.Lock()
+128	
+129	    def one(body):
+130	        status, payload, seconds = client.post(path, body)
+131	        with lock:
+132	            results.append((status, payload, seconds, body))
+133	
+134	    start = time.perf_counter()
+135	    with ThreadPoolExecutor(workers) as pool:
+136	        list(pool.map(one, jobs))
+137	    return results, time.perf_counter() - start
+138	
+139	
+140	def summary(results, seconds):
+141	    codes = {}
+142	    for status, payload, _, _ in results:
+143	        code = str(status) if status in (200, 201) else f"{status} {payload.get('error', {}).get('code')}"
+144	        codes[code] = codes.get(code, 0) + 1
+145	    return {"requests": len(results), "seconds": round(seconds, 2), "per_second": round(len(results) / seconds),
+146	            "latency": spread([s for _, _, s, _ in results]), "outcomes": dict(sorted(codes.items()))}
+147	
+148	
+149	def checkout_jobs(rng, count, skus, bundles, hot):
+150	    customers = [f"cust{n}@example.com" for n in range(count // 2)]   # repeat customers: BREW15 once each
+151	    jobs = []
+152	    for _ in range(count):
+153	        coupon = rng.choices([None, "BREW15", "LAUNCH50", "FLAT100", "BUNDLE10"], [50, 25, 10, 10, 5])[0]
+154	        jobs.append({"customer_id": rng.choice(customers), "lines": random_cart(rng, skus[:5000], bundles[:200], hot)[:8],
+155	                     "coupon": coupon, "payment": "cod" if rng.random() < 0.15 else "prepaid",
+156	                     "idempotency_key": uuid.uuid4().hex})
+157	    jobs += [dict(job) for job in rng.sample(jobs, count // 20)]   # 5% double-clicked: same key, same cart
+158	    rng.shuffle(jobs)
+159	    return jobs
+160	
+161
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "class Client(threading.local):
+    \"\"\"One keep-alive connection per worker thread.\"\"\"
+
+    def __init__(self, port):
+        self.port = port
+        self.conn = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=60)
+
+    def post(self, path, body):
+        data = json.dumps(body)
+        for attempt in range(2):
+            try:
+                start = time.perf_counter()
+                self.conn.request(\"POST\", path, data, {\"content-type\": \"application/json\"})
+                resp = self.conn.getresponse()
+                payload = json.loads(resp.read())
+                return resp.status, payload, time.perf_counter() - start
+            except (http.client.HTTPException, OSError):
+                self.conn.close()
+                self.conn = http.client.HTTPConnection(\"127.0.0.1\", self.port, timeout=60)
+        raise RuntimeError(\"connection failed twice\")
+
+
+def start_server(db_path, port):
+    proc = subprocess.Popen([sys.executable, str(HERE / \"dev_server.py\"), \"--db\", str(db_path), \"--port\", str(port),
+                             \"--size\", \"0\", \"--no-limit\", \"--no-static\"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    for _ in range(100):
+        try:
+            c = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=2)
+            c.request(\"GET\", \"/api/health\")
+            if c.getresponse().status == 200:
+                return proc
+        except OSError:
+            time.sleep(0.1)
+    proc.kill()
+    raise RuntimeError(\"server did not start\")
+
+
+def run(workers, jobs, client, path):
+    results = []
+    lock = threading.Lock()
+
+    def one(body):
+        status, payload, seconds = client.post(path, body)
+        with lock:
+            results.append((status, payload, seconds, body))
+
+    start = time.perf_counter()
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(one, jobs))
+    return results, time.perf_counter() - start
+
+
+def summary(results, seconds):
+    codes = {}
+    for status, payload, _, _ in results:
+        code = str(status) if status in (200, 201) else f\"{status} {payload.get('error', {}).get('code')}\"
+        codes[code] = codes.get(code, 0) + 1
+    return {\"requests\": len(results), \"seconds\": round(seconds, 2), \"per_second\": round(len(results) / seconds),
+            \"latency\": spread([s for _, _, s, _ in results]), \"outcomes\": dict(sorted(codes.items()))}",
+ "new_string": "def start_servers(db_path, first_port, count):
+    \"\"\"`count` server processes on one database file, like app servers behind a load balancer.\"\"\"
+    ports = list(range(first_port, first_port + count))
+    procs = [subprocess.Popen([sys.executable, str(HERE / \"dev_server.py\"), \"--db\", str(db_path), \"--port\", str(port),
+                               \"--size\", \"0\", \"--no-limit\", \"--no-static\"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+             for port in ports]
+    for port in ports:
+        for _ in range(200):
+            try:
+                c = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=2)
+                c.request(\"GET\", \"/api/health\")
+                if c.getresponse().status == 200:
+                    break
+            except OSError:
+                time.sleep(0.1)
+        else:
+            for p in procs:
+                p.kill()
+            raise RuntimeError(f\"server on port {port} did not start\")
+    return procs, ports
+
+
+def send(conn, port, path, body):
+    \"\"\"(conn, (status, error code, seconds, server ms, idempotency key, order id)), reconnecting once if needed.\"\"\"
+    data = json.dumps(body)
+    for _ in range(2):
+        try:
+            start = time.perf_counter()
+            conn.request(\"POST\", path, data, {\"content-type\": \"application/json\"})
+            resp = conn.getresponse()
+            payload = json.loads(resp.read())
+            seconds = time.perf_counter() - start
+            server_ms = float((resp.getheader(\"server-timing\") or \"app;dur=0\").split(\"dur=\")[1])
+            return conn, (resp.status, payload.get(\"error\", {}).get(\"code\"), seconds, server_ms,
+                          body.get(\"idempotency_key\"), (payload.get(\"order\") or {}).get(\"id\"))
+        except (http.client.HTTPException, OSError):
+            conn.close()
+            conn = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=60)
+    raise RuntimeError(\"connection failed twice\")
+
+
+def client_process(ports, path, jobs, threads, start_line, out):
+    \"\"\"One client process with `threads` threads, each on its own keep-alive connection to one server.
+    All connections are opened first; then every thread in every process starts at the same moment.\"\"\"
+    connects, results, lock = [], [], threading.Lock()
+    clock = {}
+    gate = threading.Barrier(threads, action=lambda: (start_line.wait(), clock.setdefault(\"start\", time.time())))
+
+    def worker(i):
+        port = ports[i % len(ports)]
+        began = time.perf_counter()
+        conn = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=60)
+        conn.request(\"GET\", \"/api/health\")
+        conn.getresponse().read()
+        connected = time.perf_counter() - began
+        gate.wait()
+        mine = []
+        for body in jobs[i::threads]:
+            conn, result = send(conn, port, path, body)
+            mine.append(result)
+        with lock:
+            connects.append(connected)
+            results.extend(mine)
+
+    pool = [threading.Thread(target=worker, args=(i,)) for i in range(threads)]
+    for t in pool:
+        t.start()
+    for t in pool:
+        t.join()
+    out.put((results, connects, clock[\"start\"], time.time()))
+
+
+def run(ports, path, jobs, processes, threads):
+    \"\"\"Spreads the jobs over client processes and returns (results, connect times, seconds).\"\"\"
+    ctx = multiprocessing.get_context(\"spawn\")
+    start_line, out = ctx.Barri
+... [cut, 1029 more characters]
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+## Claude
+
+Now the rest of the script: the checks read the new result format, `main` gains server and client-process settings, and the README block reports server time and first-connection time separately.
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    by_key = {}
+    for status, payload, _, body in results:
+        if status in (200, 201):
+            by_key.setdefault(body[\"idempotency_key\"], set()).add(payload[\"order\"][\"id\"])",
+ "new_string": "    by_key = {}
+    for status, _, _, _, key, order_id in results:
+        if status in (200, 201):
+            by_key.setdefault(key, set()).add(order_id)"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "import argparse
+import http.client
+import json
+import os
+import random
+import re
+import statistics
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path",
+ "new_string": "import argparse
+import http.client
+import json
+import multiprocessing
+import os
+import random
+import re
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from pathlib import Path"
+}
+````
+
+**Tool call: Read**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "offset": 232,
+ "limit": 60
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+232	
+233	
+234	def main():
+235	    parser = argparse.ArgumentParser()
+236	    parser.add_argument("--size", type=int, default=100_000)
+237	    parser.add_argument("--quotes", type=int, default=10_000)
+238	    parser.add_argument("--orders", type=int, default=10_000)
+239	    parser.add_argument("--workers", type=int, default=200)
+240	    parser.add_argument("--port", type=int, default=8765)
+241	    args = parser.parse_args()
+242	    rng = random.Random(42)
+243	    db_path = HERE / "data" / "loadtest.db"
+244	    db_path.parent.mkdir(exist_ok=True)
+245	
+246	    print(f"phase 1: building {args.size:,} SKUs and timing lookups, searches and quotes...", flush=True)
+247	    app, skus, bundles, catalog = big_catalog(db_path, args.size, rng)
+248	    print(json.dumps(catalog, indent=1), flush=True)
+249	
+250	    conn = app.db.conn()
+251	    hot = skus[:HOT_SKUS]
+252	    conn.executemany("UPDATE products SET stock = ? WHERE sku = ?", [(HOT_STOCK, s) for s in hot])
+253	    conn.execute("UPDATE coupons SET max_uses = ?, per_customer = NULL WHERE code = 'LAUNCH50'", (LIMITED_COUPON_USES,))
+254	    initial_stock = dict(conn.execute("SELECT sku, stock FROM products"))
+255	
+256	    print(f"phase 2: server in its own process, {args.workers} clients at once...", flush=True)
+257	    server = start_server(db_path, args.port)
+258	    try:
+259	        client = Client(args.port)
+260	        quote_jobs = [{"lines": random_cart(rng, skus, bundles, hot), "coupon": rng.choice([None, "BREW15", "FLAT100"])}
+261	                      for _ in range(args.quotes)]
+262	        quoted, q_seconds = run(args.workers, quote_jobs, client, "/api/price")
+263	        quotes = summary(quoted, q_seconds)
+264	        print("cart quotes:", json.dumps(quotes), flush=True)
+265	        jobs = checkout_jobs(rng, args.orders, skus, bundles, hot)
+266	        placed, o_seconds = run(args.workers, jobs, client, "/api/orders")
+267	        checkouts = summary(placed, o_seconds)
+268	        print("checkouts:", json.dumps(checkouts), flush=True)
+269	    finally:
+270	        server.kill()
+271	    checks = check(app.db.conn(), initial_stock, placed, hot)
+272	    print("checks:", json.dumps(checks, indent=1), flush=True)
+273	
+274	    result = {"date": time.strftime("%Y-%m-%d"), "machine": f"{os.cpu_count()} CPU threads, Python {sys.version.split()[0]}, "
+275	              f"SQLite {__import__('sqlite3').sqlite_version}", "workers": args.workers, "hot_skus": HOT_SKUS,
+276	              "hot_stock_each": HOT_STOCK, "limited_coupon_uses": LIMITED_COUPON_USES,
+277	              "big_catalog": catalog, "cart_quotes_under_load": quotes, "checkouts_under_load": checkouts, "checks": checks}
+278	    (HERE / "results").mkdir(exist_ok=True)
+279	    (HERE / "results" / "loadtest.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+280	    write_readme(result)
+281	    failed = {k: v for k, v in checks.items() if k not in ("orders_in_database", "distinct_successful_keys", "hot_skus_sold_out") and v}
+282	    print("ALL CHECKS PASSED" if not failed else f"CHECKS FAILED: {failed}")
+283	    sys.exit(1 if failed else 0)
+284	
+285	
+286	def write_readme(r):
+287	    c, q, o, k = r["big_catalog"], r["cart_quotes_under_load"], r["checkouts_under_load"], r["checks"]
+288	    lat = lambda s: f"{s['p50_ms']} ms | {s['p95_ms']} ms | {s['p99_ms']} ms"
+289	    lines = [
+290	        f"Measured {r['date']} on {r['machine']}. Generated by `python cart/loadtest.py`; raw numbers in `results/loadtest.json`.",
+291	        "", f"**Big catalog:** {c['products']:,} SKUs, {c['packages']:,} packages and {c['coupons']:,} coupons, built in "
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    parser.add_argument(\"--workers\", type=int, default=200)
+    parser.add_argument(\"--port\", type=int, default=8765)
+    args = parser.parse_args()",
+ "new_string": "    parser.add_argument(\"--workers\", type=int, default=200, help=\"clients sending at the same time, in total\")
+    parser.add_argument(\"--servers\", type=int, default=4, help=\"server processes sharing one database\")
+    parser.add_argument(\"--client-processes\", type=int, default=4)
+    parser.add_argument(\"--port\", type=int, default=8765)
+    args = parser.parse_args()
+    threads = max(1, args.workers // args.client_processes)"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    print(f\"phase 2: server in its own process, {args.workers} clients at once...\", flush=True)
+    server = start_server(db_path, args.port)
+    try:
+        client = Client(args.port)
+        quote_jobs = [{\"lines\": random_cart(rng, skus, bundles, hot), \"coupon\": rng.choice([None, \"BREW15\", \"FLAT100\"])}
+                      for _ in range(args.quotes)]
+        quoted, q_seconds = run(args.workers, quote_jobs, client, \"/api/price\")
+        quotes = summary(quoted, q_seconds)
+        print(\"cart quotes:\", json.dumps(quotes), flush=True)
+        jobs = checkout_jobs(rng, args.orders, skus, bundles, hot)
+        placed, o_seconds = run(args.workers, jobs, client, \"/api/orders\")
+        checkouts = summary(placed, o_seconds)
+        print(\"checkouts:\", json.dumps(checkouts), flush=True)
+    finally:
+        server.kill()",
+ "new_string": "    print(f\"phase 2: {args.servers} server processes on one database, {threads * args.client_processes} clients \"
+          f\"in {args.client_processes} processes...\", flush=True)
+    servers, ports = start_servers(db_path, args.port, args.servers)
+    try:
+        quote_jobs = [{\"lines\": random_cart(rng, skus, bundles, hot), \"coupon\": rng.choice([None, \"BREW15\", \"FLAT100\"])}
+                      for _ in range(args.quotes)]
+        quotes = summary(*run(ports, \"/api/price\", quote_jobs, args.client_processes, threads))
+        print(\"cart quotes:\", json.dumps(quotes), flush=True)
+        jobs = checkout_jobs(rng, args.orders, skus, bundles, hot)
+        placed, connects, seconds = run(ports, \"/api/orders\", jobs, args.client_processes, threads)
+        checkouts = summary(placed, connects, seconds)
+        print(\"checkouts:\", json.dumps(checkouts), flush=True)
+    finally:
+        for server in servers:
+            server.kill()"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "              f\"SQLite {__import__('sqlite3').sqlite_version}\", \"workers\": args.workers, \"hot_skus\": HOT_SKUS,",
+ "new_string": "              f\"SQLite {__import__('sqlite3').sqlite_version}\", \"workers\": threads * args.client_processes,
+              \"servers\": args.servers, \"client_processes\": args.client_processes, \"hot_skus\": HOT_SKUS,"
+}
+````
+
+**Tool call: Read**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "offset": 288,
+ "limit": 40
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+288	
+289	
+290	def write_readme(r):
+291	    c, q, o, k = r["big_catalog"], r["cart_quotes_under_load"], r["checkouts_under_load"], r["checks"]
+292	    lat = lambda s: f"{s['p50_ms']} ms | {s['p95_ms']} ms | {s['p99_ms']} ms"
+293	    lines = [
+294	        f"Measured {r['date']} on {r['machine']}. Generated by `python cart/loadtest.py`; raw numbers in `results/loadtest.json`.",
+295	        "", f"**Big catalog:** {c['products']:,} SKUs, {c['packages']:,} packages and {c['coupons']:,} coupons, built in "
+296	            f"{c['build_seconds']} s ({c['database_mb']} MB on disk).", "",
+297	        "| Operation (in process) | Count | Typical (p50) | p95 | p99 |", "|---|---|---|---|---|",
+298	        f"| Look up a SKU (no cache) | {c['sku_lookup']['count']:,} | {lat(c['sku_lookup'])} |",
+299	        f"| Search by name or SKU prefix | {c['search']['count']:,} | {lat(c['search'])} |",
+300	        f"| Price a cart of 1-20 items with packages and coupons | {c['cart_quote_1_to_20_lines']['count']:,} | "
+301	        f"{lat(c['cart_quote_1_to_20_lines'])} |", "",
+302	        f"**Many orders at once:** {r['workers']} clients in parallel against the server in its own process, over HTTP.", "",
+303	        "| Under load | Requests | Per second | Typical (p50) | p95 | p99 |", "|---|---|---|---|---|---|",
+304	        f"| Live cart quotes | {q['requests']:,} | {q['per_second']:,} | {lat(q['latency'])} |",
+305	        f"| Checkouts (stock, coupons, retries) | {o['requests']:,} | {o['per_second']:,} | {lat(o['latency'])} |", "",
+306	        "Checkout outcomes: " + ", ".join(f"{n:,} × {code}" for code, n in o["outcomes"].items()) +
+307	        f". The refusals are the point: {r['hot_skus']} hot SKUs had {r['hot_stock_each']} units each, LAUNCH50 had "
+308	        f"{r['limited_coupon_uses']} uses, BREW15 is once per customer, and 5% of checkouts were sent twice.", "",
+309	        "**Correctness after the run, checked in the database:**", "",
+310	        f"- Stock below zero: **{k['negative_stock']}**. SKUs where units sold ≠ stock taken: **{k['skus_where_sold_units_do_not_match_stock_change']}**.",
+311	        f"- Coupons used beyond their limit: **{k['coupons_used_beyond_their_limit']}**. Once-per-customer coupons used twice: "
+312	        f"**{k['once_per_customer_coupons_used_twice']}**. Coupon counts that differ from redemptions: **{k['coupons_whose_count_differs_from_redemptions']}**.",
+313	        f"- Checkout keys that produced more than one order: **{k['retried_keys_with_more_than_one_order']}** "
+314	        f"({k['orders_in_database']:,} orders for {k['distinct_successful_keys']:,} successful keys).",
+315	        f"- Orders whose total does not add up: **{k['orders_whose_total_does_not_add_up']}**. Hot SKUs sold out exactly: "
+316	        f"{k['hot_skus_sold_out']} of {r['hot_skus']}.",
+317	    ]
+318	    readme = HERE / "README.md"
+319	    if readme.exists():
+320	        text = readme.read_text(encoding="utf-8")
+321	        block = "<!-- LOADTEST:START -->\n" + "\n".join(lines) + "\n<!-- LOADTEST:END -->"
+322	        readme.write_text(re.sub(r"<!-- LOADTEST:START -->.*?<!-- LOADTEST:END -->", lambda _: block, text, flags=re.S),
+323	                          encoding="utf-8", newline="\n")
+324	
+325	
+326	if __name__ == "__main__":
+327	    main()
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "        f\"**Many orders at once:** {r['workers']} clients in parallel against the server in its own process, over HTTP.\", \"\",
+        \"| Under load | Requests | Per second | Typical (p50) | p95 | p99 |\", \"|---|---|---|---|---|---|\",
+        f\"| Live cart quotes | {q['requests']:,} | {q['per_second']:,} | {lat(q['latency'])} |\",
+        f\"| Checkouts (stock, coupons, retries) | {o['requests']:,} | {o['per_second']:,} | {lat(o['latency'])} |\", \"\",",
+ "new_string": "        f\"**Many orders at once:** {r['workers']} clients sending without pause, from {r['client_processes']} processes, \"
+        f\"to {r['servers']} server processes that share one database file (like app servers behind a load balancer), \"
+        f\"over HTTP. Connections were opened before the clock started.\", \"\",
+        \"| Under load | Requests | Per second | Response time p50 | p95 | p99 | Server work p50 | p95 |\",
+        \"|---|---|---|---|---|---|---|---|\",
+        f\"| Live cart quotes | {q['requests']:,} | {q['per_second']:,} | {lat(q['latency'])} | \"
+        f\"{q['server_time']['p50_ms']} ms | {q['server_time']['p95_ms']} ms |\",
+        f\"| Checkouts (stock, coupons, retries) | {o['requests']:,} | {o['per_second']:,} | {lat(o['latency'])} | \"
+        f\"{o['server_time']['p50_ms']} ms | {o['server_time']['p95_ms']} ms |\", \"\",
+        \"Response time is what a client waits, including queueing while every client sends at once; server work is the \"
+        \"time the request spent in the cart code. A real shopper sends a request every few seconds, not continuously, \"
+        f\"so {r['workers']} non-stop clients stand for thousands of shoppers.\", \"\","
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m py_compile cart/loadtest.py && echo compiled && PYTHONIOENCODING=utf-8 timeout 600 python cart/loadtest.py --size 20000 --quotes 2000 --orders 2000 --workers 100 2>&1 | grep -v \"^ \\\"\\|^ }\\|^{\\|^}\" | tail -20",
+ "description": "Run the reworked load test at the smaller size",
+ "timeout": 620000
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+compiled
+  "count": 10000,
+  "p50_ms": 0.02,
+  "p95_ms": 0.04,
+  "p99_ms": 0.06,
+  "max_ms": 1.21
+  "count": 2000,
+  "p50_ms": 0.36,
+  "p95_ms": 3.81,
+  "p99_ms": 5.22,
+  "max_ms": 8.34
+  "count": 5000,
+  "p50_ms": 0.11,
+  "p95_ms": 0.25,
+  "p99_ms": 0.39,
+  "max_ms": 7.46
+phase 2: 4 server processes on one database, 100 clients in 4 processes...
+cart quotes: {"requests": 2000, "seconds": 0.62, "per_second": 3212, "latency": {"count": 2000, "p50_ms": 6.06, "p95_ms": 65.08, "p99_ms": 268.79, "max_ms": 569.2}, "server_time": {"count": 2000, "p50_ms": 3.5, "p95_ms": 26.4, "p99_ms": 264.8, "max_ms": 568.1}, "first_connection": {"count": 100, "p50_ms": 10.35, "p95_ms": 15.41, "p99_ms": 24.38, "max_ms": 24.38}, "outcomes": {"200": 2000}}
+checkouts: {"requests": 2100, "seconds": 3.61, "per_second": 582, "latency": {"count": 2100, "p50_ms": 1.45, "p95_ms": 186.94, "p99_ms": 2488.47, "max_ms": 3471.73}, "server_time": {"count": 2100, "p50_ms": 0.8, "p95_ms": 186.2, "p99_ms": 2486.8, "max_ms": 3469.7}, "first_connection": {"count": 100, "p50_ms": 12.05, "p95_ms": 14.94, "p99_ms": 17.03, "max_ms": 17.03}, "outcomes": {"200": 80, "201": 1537, "422 cod_limit": 282, "422 coupon_already_used": 101, "422 coupon_minimum": 6, "422 coupon_not_applicable": 94}}
+checks: {
+ALL CHECKS PASSED
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\db.py",
+ "old_string": "- Writes use BEGIN IMMEDIATE: the write lock is taken at the start, so two checkouts never both
+  read stock and then fight to upgrade; the second one simply waits its turn (busy_timeout).
+
+On Postgres the same transactions work with row locks, so orders for different SKUs run in parallel.
+\"\"\"",
+ "new_string": "- Writes use BEGIN IMMEDIATE: the write lock is taken at the start, so two checkouts never both
+  read stock and then fight to upgrade; the second one simply waits its turn (busy_timeout).
+- Inside one process, writers queue in order behind a threading lock, so only one thread per process
+  competes for SQLite's file lock. Without it, dozens of threads poll that lock with growing sleeps
+  and a few unlucky checkouts wait seconds (measured in loadtest.py: the slowest 1% took 2.5 s).
+
+On Postgres the same transactions work with row locks, so orders for different SKUs run in parallel
+and the in-process queue is not needed.
+\"\"\""
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\db.py",
+ "old_string": "        self.path = str(path)
+        self._local = threading.local()",
+ "new_string": "        self.path = str(path)
+        self._local = threading.local()
+        self._writer = threading.Lock()  # one writer per process at a time, first come first served"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\db.py",
+ "old_string": "        conn = self.conn()
+        conn.execute(\"BEGIN IMMEDIATE\")
+        try:
+            yield conn
+        except BaseException:
+            conn.execute(\"ROLLBACK\")
+            raise
+        conn.execute(\"COMMIT\")",
+ "new_string": "        conn = self.conn()
+        with self._writer:
+            conn.execute(\"BEGIN IMMEDIATE\")
+            try:
+                yield conn
+            except BaseException:
+                conn.execute(\"ROLLBACK\")
+                raise
+            conn.execute(\"COMMIT\")"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q cart/tests 2>&1 | tail -1 && PYTHONIOENCODING=utf-8 timeout 600 python cart/loadtest.py --size 20000 --quotes 2000 --orders 2000 --workers 100 2>&1 | grep -E \"^phase|^cart quotes|^checkouts|CHECKS\"",
+ "description": "Run the cart tests, then the load test with the writer queue",
+ "timeout": 620000
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\db.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\db.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\db.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+81 passed, 1 warning in 2.36s
+phase 1: building 20,000 SKUs and timing lookups, searches and quotes...
+phase 2: 4 server processes on one database, 100 clients in 4 processes...
+cart quotes: {"requests": 2000, "seconds": 0.99, "per_second": 2012, "latency": {"count": 2000, "p50_ms": 4.47, "p95_ms": 89.4, "p99_ms": 546.91, "max_ms": 922.06}, "server_time": {"count": 2000, "p50_ms": 2.7, "p95_ms": 22.5, "p99_ms": 535.1, "max_ms": 920.2}, "first_connection": {"count": 100, "p50_ms": 9.91, "p95_ms": 13.89, "p99_ms": 15.4, "max_ms": 15.4}, "outcomes": {"200": 2000}}
+checkouts: {"requests": 2100, "seconds": 2.76, "per_second": 762, "latency": {"count": 2100, "p50_ms": 35.83, "p95_ms": 647.99, "p99_ms": 1707.5, "max_ms": 1869.57}, "server_time": {"count": 2100, "p50_ms": 35.3, "p95_ms": 647.4, "p99_ms": 1706.6, "max_ms": 1868.9}, "first_connection": {"count": 100, "p50_ms": 11.26, "p95_ms": 13.95, "p99_ms": 15.29, "max_ms": 15.29}, "outcomes": {"200": 81, "201": 1537, "422 cod_limit": 285, "422 coupon_already_used": 97, "422 coupon_minimum": 6, "422 coupon_not_applicable": 94}}
+ALL CHECKS PASSED
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\db.py",
+ "old_string": "        conn = self.conn()
+        with self._writer:
+            conn.execute(\"BEGIN IMMEDIATE\")
+            try:",
+ "new_string": "        conn = self.conn()
+        with self._writer:
+            begin(conn)
+            try:"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\db.py",
+ "old_string": "    def is_empty(self):",
+ "new_string": "    def is_empty(self):
+        return self.conn().execute(\"SELECT COUNT(*) FROM products\").fetchone()[0] == 0
+
+
+def begin(conn):
+    \"\"\"BEGIN IMMEDIATE, retrying every fraction of a millisecond while another process holds the lock.
+    SQLite's own wait backs off to 100 ms sleeps, so a process often sleeps through a free lock; with
+    several server processes that made the slowest checkouts wait over a second (loadtest.py).\"\"\"
+    deadline = time.monotonic() + BUSY_TIMEOUT_MS / 1000
+    conn.execute(\"PRAGMA busy_timeout = 0\")
+    try:
+        while True:
+            try:
+                conn.execute(\"BEGIN IMMEDIATE\")
+                return
+            except sqlite3.OperationalError as e:
+                if \"locked\" not in str(e) or time.monotonic() > deadline:
+                    raise
+                time.sleep(random.uniform(0.0001, 0.0008))
+    finally:
+        conn.execute(f\"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}\")
+
+
+def _unused(self):"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && sed -n '/^def _unused/,$p' cart/shop/db.py",
+ "description": "Show the leftover lines after the edit"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\db.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\db.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+def _unused(self):
+        return self.conn().execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0
+````
+
+## Claude
+
+My edit left a stray helper behind. Removing it and adding the two imports `begin` needs:
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\db.py",
+ "old_string": "    finally:
+        conn.execute(f\"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}\")
+
+
+def _unused(self):
+        return self.conn().execute(\"SELECT COUNT(*) FROM products\").fetchone()[0] == 0",
+ "new_string": "    finally:
+        conn.execute(f\"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}\")"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\db.py",
+ "old_string": "import sqlite3
+import threading
+from contextlib import contextmanager",
+ "new_string": "import random
+import sqlite3
+import threading
+import time
+from contextlib import contextmanager"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q cart/tests 2>&1 | tail -1 && for servers in 4 1; do echo \"== $servers server process(es)\"; PYTHONIOENCODING=utf-8 timeout 600 python cart/loadtest.py --size 20000 --quotes 2000 --orders 2000 --workers 100 --servers $servers 2>&1 | grep -E \"^cart quotes|^checkouts|CHECKS\" | python -c \"
+import sys, json
+for line in sys.stdin:
+    if line.startswith(('cart quotes', 'checkouts')):
+        name, body = line.split(':', 1); d = json.loads(body)
+        print(f'  {name:11} {d[\\\"per_second\\\"]:>5}/s  wait p50 {d[\\\"latency\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"latency\\\"][\\\"p95_ms\\\"]} p99 {d[\\\"latency\\\"][\\\"p99_ms\\\"]} ms | server p50 {d[\\\"server_time\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"server_time\\\"][\\\"p95_ms\\\"]} p99 {d[\\\"server_time\\\"][\\\"p99_ms\\\"]}')
+    else: print(' ', line.strip())
+\"; done",
+ "description": "Run tests, then compare 4 server processes with 1 using the new retry",
+ "timeout": 620000
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\db.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\db.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+81 passed, 1 warning in 2.33s
+== 4 server process(es)
+  cart quotes  3146/s  wait p50 5.43 p95 68.2 p99 323.4 ms | server p50 3.1 p95 25.4 p99 322.6
+  checkouts     741/s  wait p50 116.0 p95 252.78 p99 373.22 ms | server p50 114.7 p95 252.1 p99 372.5
+  ALL CHECKS PASSED
+== 1 server process(es)
+  cart quotes   360/s  wait p50 64.02 p95 2991.79 p99 4510.21 ms | server p50 60.0 p95 2976.8 p99 4490.8
+  checkouts     429/s  wait p50 250.98 p95 426.13 p99 488.09 ms | server p50 249.9 p95 425.4 p99 487.2
+  ALL CHECKS PASSED
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "def client_process(ports, path, jobs, threads, start_line, out):
+    \"\"\"One client process with `threads` threads, each on its own keep-alive connection to one server.
+    All connections are opened first; then every thread in every process starts at the same moment.\"\"\"",
+ "new_string": "def client_process(ports, path, jobs, threads, start_line, out, interval=None):
+    \"\"\"One client process with `threads` threads, each on its own keep-alive connection to one server.
+    All connections are opened first; then every thread in every process starts at the same moment.
+    interval=None: send without pause (capacity). Otherwise each thread sends one request every
+    `interval` seconds, and the time is measured from when the request was due, so falling behind counts.\"\"\""
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "        gate.wait()
+        mine = []
+        for body in jobs[i::threads]:
+            conn, result = send(conn, port, path, body)
+            mine.append(result)",
+ "new_string": "        gate.wait()
+        mine, first = [], time.perf_counter() + (interval or 0) * i / threads  # spread the threads' start
+        for n, body in enumerate(jobs[i::threads]):
+            due = first + n * interval if interval else time.perf_counter()
+            time.sleep(max(0.0, due - time.perf_counter()))
+            conn, result = send(conn, port, path, body)
+            if interval:  # waiting time counted from when the request was due, not from when it went out
+                result = result[:2] + (result[2] + max(0.0, time.perf_counter() - result[2] - due),) + result[3:]
+            mine.append(result)"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+## Claude
+
+That timing expression is convoluted. It's simply the time from when the request was due until its answer arrived, so I'll write it that way:
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "            if interval:  # waiting time counted from when the request was due, not from when it went out
+                result = result[:2] + (result[2] + max(0.0, time.perf_counter() - result[2] - due),) + result[3:]",
+ "new_string": "            if interval:  # counted from when the request was due, not from when it finally went out
+                result = result[:2] + (max(result[2], time.perf_counter() - due),) + result[3:]"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "def run(ports, path, jobs, processes, threads):
+    \"\"\"Spreads the jobs over client processes and returns (results, connect times, seconds).\"\"\"
+    ctx = multiprocessing.get_context(\"spawn\")
+    start_line, out = ctx.Barrier(processes), ctx.Queue()
+    procs = [ctx.Process(target=client_process, args=(ports, path, jobs[n::processes], threads, start_line, out))
+             for n in range(processes)]",
+ "new_string": "def run(ports, path, jobs, processes, threads, rate=None):
+    \"\"\"Spreads the jobs over client processes and returns (results, connect times, seconds).
+    rate: requests per second in total, sent at a steady pace; None sends as fast as possible.\"\"\"
+    ctx = multiprocessing.get_context(\"spawn\")
+    start_line, out = ctx.Barrier(processes), ctx.Queue()
+    interval = processes * threads / rate if rate else None
+    procs = [ctx.Process(target=client_process, args=(ports, path, jobs[n::processes], threads, start_line, out, interval))
+             for n in range(processes)]"
+}
+````
+
+**Tool call: Read**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "offset": 252,
+ "limit": 50
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+252	    threads = max(1, args.workers // args.client_processes)
+253	    rng = random.Random(42)
+254	    db_path = HERE / "data" / "loadtest.db"
+255	    db_path.parent.mkdir(exist_ok=True)
+256	
+257	    print(f"phase 1: building {args.size:,} SKUs and timing lookups, searches and quotes...", flush=True)
+258	    app, skus, bundles, catalog = big_catalog(db_path, args.size, rng)
+259	    print(json.dumps(catalog, indent=1), flush=True)
+260	
+261	    conn = app.db.conn()
+262	    hot = skus[:HOT_SKUS]
+263	    conn.executemany("UPDATE products SET stock = ? WHERE sku = ?", [(HOT_STOCK, s) for s in hot])
+264	    conn.execute("UPDATE coupons SET max_uses = ?, per_customer = NULL WHERE code = 'LAUNCH50'", (LIMITED_COUPON_USES,))
+265	    initial_stock = dict(conn.execute("SELECT sku, stock FROM products"))
+266	
+267	    print(f"phase 2: {args.servers} server processes on one database, {threads * args.client_processes} clients "
+268	          f"in {args.client_processes} processes...", flush=True)
+269	    servers, ports = start_servers(db_path, args.port, args.servers)
+270	    try:
+271	        quote_jobs = [{"lines": random_cart(rng, skus, bundles, hot), "coupon": rng.choice([None, "BREW15", "FLAT100"])}
+272	                      for _ in range(args.quotes)]
+273	        quotes = summary(*run(ports, "/api/price", quote_jobs, args.client_processes, threads))
+274	        print("cart quotes:", json.dumps(quotes), flush=True)
+275	        jobs = checkout_jobs(rng, args.orders, skus, bundles, hot)
+276	        placed, connects, seconds = run(ports, "/api/orders", jobs, args.client_processes, threads)
+277	        checkouts = summary(placed, connects, seconds)
+278	        print("checkouts:", json.dumps(checkouts), flush=True)
+279	    finally:
+280	        for server in servers:
+281	            server.kill()
+282	    checks = check(app.db.conn(), initial_stock, placed, hot)
+283	    print("checks:", json.dumps(checks, indent=1), flush=True)
+284	
+285	    result = {"date": time.strftime("%Y-%m-%d"), "machine": f"{os.cpu_count()} CPU threads, Python {sys.version.split()[0]}, "
+286	              f"SQLite {__import__('sqlite3').sqlite_version}", "workers": threads * args.client_processes,
+287	              "servers": args.servers, "client_processes": args.client_processes, "hot_skus": HOT_SKUS,
+288	              "hot_stock_each": HOT_STOCK, "limited_coupon_uses": LIMITED_COUPON_USES,
+289	              "big_catalog": catalog, "cart_quotes_under_load": quotes, "checkouts_under_load": checkouts, "checks": checks}
+290	    (HERE / "results").mkdir(exist_ok=True)
+291	    (HERE / "results" / "loadtest.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+292	    write_readme(result)
+293	    failed = {k: v for k, v in checks.items() if k not in ("orders_in_database", "distinct_successful_keys", "hot_skus_sold_out") and v}
+294	    print("ALL CHECKS PASSED" if not failed else f"CHECKS FAILED: {failed}")
+295	    sys.exit(1 if failed else 0)
+296	
+297	
+298	def write_readme(r):
+299	    c, q, o, k = r["big_catalog"], r["cart_quotes_under_load"], r["checkouts_under_load"], r["checks"]
+300	    lat = lambda s: f"{s['p50_ms']} ms | {s['p95_ms']} ms | {s['p99_ms']} ms"
+301	    lines = [
+````
+
+## Claude
+
+Now `main` runs the steady-load phase first (300 cart updates and 100 checkouts per second, for 10 seconds each), then the capacity phase. The database checks cover every order from both phases.
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    servers, ports = start_servers(db_path, args.port, args.servers)
+    try:
+        quote_jobs = [{\"lines\": random_cart(rng, skus, bundles, hot), \"coupon\": rng.choice([None, \"BREW15\", \"FLAT100\"])}
+                      for _ in range(args.quotes)]
+        quotes = summary(*run(ports, \"/api/price\", quote_jobs, args.client_processes, threads))
+        print(\"cart quotes:\", json.dumps(quotes), flush=True)
+        jobs = checkout_jobs(rng, args.orders, skus, bundles, hot)
+        placed, connects, seconds = run(ports, \"/api/orders\", jobs, args.client_processes, threads)
+        checkouts = summary(placed, connects, seconds)
+        print(\"checkouts:\", json.dumps(checkouts), flush=True)
+    finally:
+        for server in servers:
+            server.kill()
+    checks = check(app.db.conn(), initial_stock, placed, hot)",
+ "new_string": "    servers, ports = start_servers(db_path, args.port, args.servers)
+    quote_job = lambda: {\"lines\": random_cart(rng, skus, bundles, hot), \"coupon\": rng.choice([None, \"BREW15\", \"FLAT100\"])}
+    try:
+        # A busy shop at a steady pace: how long does each request take when the system keeps up?
+        steady_quotes = summary(*run(ports, \"/api/price\", [quote_job() for _ in range(args.quote_rate * args.steady_seconds)],
+                                     args.client_processes, threads, args.quote_rate))
+        print(\"steady cart quotes:\", json.dumps(steady_quotes), flush=True)
+        steady_jobs = checkout_jobs(rng, args.order_rate * args.steady_seconds, skus, bundles, hot)
+        steady_placed, connects, seconds = run(ports, \"/api/orders\", steady_jobs, args.client_processes, threads, args.order_rate)
+        steady_checkouts = summary(steady_placed, connects, seconds)
+        print(\"steady checkouts:\", json.dumps(steady_checkouts), flush=True)
+        # Capacity: everyone sends without pause. How many per second before it saturates?
+        quotes = summary(*run(ports, \"/api/price\", [quote_job() for _ in range(args.quotes)], args.client_processes, threads))
+        print(\"cart quotes:\", json.dumps(quotes), flush=True)
+        placed, connects, seconds = run(ports, \"/api/orders\", checkout_jobs(rng, args.orders, skus, bundles, hot),
+                                        args.client_processes, threads)
+        checkouts = summary(placed, connects, seconds)
+        print(\"checkouts:\", json.dumps(checkouts), flush=True)
+    finally:
+        for server in servers:
+            server.kill()
+    checks = check(app.db.conn(), initial_stock, steady_placed + placed, hot)"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    parser.add_argument(\"--client-processes\", type=int, default=4)",
+ "new_string": "    parser.add_argument(\"--client-processes\", type=int, default=4)
+    parser.add_argument(\"--quote-rate\", type=int, default=300, help=\"steady phase: cart quotes per second\")
+    parser.add_argument(\"--order-rate\", type=int, default=100, help=\"steady phase: checkouts per second\")
+    parser.add_argument(\"--steady-seconds\", type=int, default=10)"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "              \"big_catalog\": catalog, \"cart_quotes_under_load\": quotes, \"checkouts_under_load\": checkouts, \"checks\": checks}",
+ "new_string": "              \"big_catalog\": catalog, \"quote_rate\": args.quote_rate, \"order_rate\": args.order_rate,
+              \"steady_seconds\": args.steady_seconds, \"steady_cart_quotes\": steady_quotes, \"steady_checkouts\": steady_checkouts,
+              \"cart_quotes_under_load\": quotes, \"checkouts_under_load\": checkouts, \"checks\": checks}"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "        f\"**Many orders at once:** {r['workers']} clients sending without pause, from {r['client_processes']} processes, \"
+        f\"to {r['servers']} server processes that share one database file (like app servers behind a load balancer), \"
+        f\"over HTTP. Connections were opened before the clock started.\", \"\",
+        \"| Under load | Requests | Per second | Response time p50 | p95 | p99 | Server work p50 | p95 |\",
+        \"|---|---|---|---|---|---|---|---|\",",
+ "new_string": "        f\"**Many orders at once,** over HTTP: {r['servers']} server processes share one database file (like app servers \"
+        f\"behind a load balancer) and {r['workers']} clients send from {r['client_processes']} processes. Connections are \"
+        \"opened before the clock starts.\", \"\",
+        f\"*A busy shop, at a steady pace* ({r['quote_rate']} cart updates and {r['order_rate']} checkouts a second, for \"
+        f\"{r['steady_seconds']} s each; time counted from when each request was due, so falling behind would show):\", \"\",
+        \"| Steady load | Requests | Response time p50 | p95 | p99 |\", \"|---|---|---|---|---|\",
+        f\"| Live cart quotes | {r['steady_cart_quotes']['requests']:,} | {lat(r['steady_cart_quotes']['latency'])} |\",
+        f\"| Checkouts | {r['steady_checkouts']['requests']:,} | {lat(r['steady_checkouts']['latency'])} |\", \"\",
+        f\"*Capacity: all {r['workers']} clients send without pause* (the waits here are mostly queueing: with every client \"
+        \"always waiting, each one waits about clients ÷ throughput):\", \"\",
+        \"| Capacity | Requests | Per second | Response time p50 | p95 | p99 | Server work p50 | p95 |\",
+        \"|---|---|---|---|---|---|---|---|\","
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m py_compile cart/loadtest.py && PYTHONIOENCODING=utf-8 timeout 600 python cart/loadtest.py --size 20000 --quotes 2000 --orders 2000 --workers 100 --steady-seconds 5 2>&1 | grep -E \"^steady|^cart quotes|^checkouts|CHECKS\" | python -c \"
+import sys, json
+for line in sys.stdin:
+    if ':' in line and line.split(':')[0] in ('steady cart quotes','steady checkouts','cart quotes','checkouts'):
+        name, body = line.split(':', 1); d = json.loads(body)
+        print(f'  {name:19} {d[\\\"requests\\\"]:>5} req {d[\\\"per_second\\\"]:>5}/s  wait p50 {d[\\\"latency\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"latency\\\"][\\\"p95_ms\\\"]} p99 {d[\\\"latency\\\"][\\\"p99_ms\\\"]} ms | server p50 {d[\\\"server_time\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"server_time\\\"][\\\"p95_ms\\\"]}')
+    else: print(' ', line.strip())
+\"",
+ "description": "Run the load test with the steady-load phase",
+ "timeout": 620000
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+steady cart quotes   1500 req   300/s  wait p50 3.43 p95 5.49 p99 32.53 ms | server p50 1.7 p95 3.4
+  steady checkouts      525 req   100/s  wait p50 4.55 p95 20.84 p99 87.3 ms | server p50 2.9 p95 18.0
+  cart quotes          2000 req  3675/s  wait p50 11.62 p95 41.96 p99 68.55 ms | server p50 2.0 p95 18.1
+  checkouts            2100 req   871/s  wait p50 126.14 p95 225.9 p99 267.39 ms | server p50 124.8 p95 223.6
+  ALL CHECKS PASSED
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && PYTHONIOENCODING=utf-8 python cart/loadtest.py 2>&1 | grep -E \"^phase|^steady|^cart quotes|^checkouts|CHECKS|products|build_seconds|database_mb|Error|Traceback\"",
+ "description": "Run the full load test: 1 lakh SKUs, 10,000 quotes and checkouts",
+ "run_in_background": true
+}
+````
+
+**Tool output**
+
+````
+Command running in background with ID: b61gjfro7. Output is being written to: ~\AppData\Local\Temp\claude\b5019ee8f7d282d6\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\tasks\b61gjfro7.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains e:\gutbasket assignment; directory changes made by the backgrounded command do not apply to subsequent commands.
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\README.md",
+ "content": "# Daily Brew cart: packages, coupon codes and many orders at once
+
+The task from the interview: handle many orders with coupon codes and package buying across SKUs,
+without the cart lagging or the backend slowing down. This folder is a complete cart and checkout:
+a JSON API, a cart page, and a load test that proves both speed and correctness. It shares nothing
+with Part B (the chatbot) except the brand's real prices and offers from the knowledge base.
+
+## Run it in under 5 minutes
+
+Python 3.10+, standard library only (no installs).
+
+```bash
+python cart/dev_server.py              # cart page on http://localhost:8001 (20,000 SKUs)
+python -m pytest -q cart/tests         # 81 tests, about 3 seconds, including real concurrency
+python cart/loadtest.py                # 1 lakh SKUs and 10,000 orders at once (about 2 minutes)
+python cart/dev_server.py --size 100000   # the page on a catalog of 1 lakh SKUs
+```
+
+Coupons to try on the page: **BREW15** (15% off above ₹499, once per customer, not with other offers),
+**FLAT100** (₹100 off above ₹999), **BUNDLE10** (10% off packages, up to ₹300), **BEANS20** (20% off
+beans), **LAUNCH50** (₹50 off, limited uses), **DIWALI10** (expired: shows the error). Three 100 g
+instant jars trigger **buy 2 get 1 free** automatically.
+
+## What it handles
+
+| Thing | Rules |
+|---|---|
+| SKUs | Products by SKU (`CB-CLS-6`, `IN-000123`); price and MRP; stock; active or retired |
+| Packages | Several SKUs sold together at one price (`PK-STARTER` = beans + instant + a Classic 6-pack). No stock of their own: buying one takes stock from each component, so a package and a single item can never both sell the last unit |
+| Automatic offers | Buy X get Y free across a set of SKUs; the cheapest units of each set are free; packages are excluded (their price is already a deal) |
+| Coupon codes | Percent (with a cap) or flat; order must be above a minimum; applies to everything, a category, listed SKUs or packages only; start and end dates; total uses; uses per customer; combinable with offers or not (BREW15 is not: it skips items already on offer) |
+| Money | Whole paise everywhere; percentages round half up; a coupon spread over lines adds up to the exact paise |
+| Shipping and payment | Free above ₹499, else ₹49; cash on delivery up to ₹2,000 for ₹40 (from the Daily Brew knowledge base) |
+| Limits | Up to 50 different items, 99 of each, 16 KB requests, per-visitor rate limits (checkout stricter) |
+
+## Results
+
+<!-- LOADTEST:START -->
+_Not measured yet._
+<!-- LOADTEST:END -->
+
+## How it stays correct when many people order at once
+
+These are the rules that stop overselling and coupon abuse; each one has a test with real threads.
+
+1. **The server prices the order again.** The page shows a live quote, but checkout recomputes it
+   from the database. The page sends the total it showed; if it differs, the answer is
+   `409 price_changed` with the new quote, never a silent charge.
+2. **Check and change in one statement, inside one transaction.**
+   `UPDATE products SET stock = stock - 2 WHERE sku = ? AND stock >= 2` either matches or does not. If
+   two customers want the last unit, exactly one update succeeds. Coupons work the same way
+   (`used_count < max_uses`). Stock, coupon and order are written together or not at all.
+3. **SKUs are updated in sorted order,** so on a database with row locks two orders can never lock the
+   same rows in opposite orders (no deadlocks).
+4. **Every checkout carries an idempotency key.** A double click, a retry after a timeout or a flaky
+   network returns the order that was already created, not a second one. The same key with a different
+   cart is refused.
+5. **The database checks it too:** `CHECK (stock >= 0)`, `CHECK (used_count <= max_uses)`, a unique
+   key per checkout. If the code ever had a bug, the database would refuse the bad write.
+
+## How it stays fast
+
+| Where | What | Why it matters |
+|---|---|---|
+| Catalog | SKU lookups by primary key, the whole cart in one query (`WHERE sku IN (...)`), never one query per line | A 20-item cart costs one round trip |
+| Catalog | Product details cached for 30 s in a bounded LRU; checkout always reads fresh | Live cart updates do not touch the disk; stock and prices at checkout are exact |
+| Search | Full-text index (FTS5) on name and SKU; SKU prefixes as a range on the primary key | Fast at 1 lakh SKUs, no table scans |
+| Listing | Keyset pagination (`WHERE sku > last ORDER BY sku LIMIT 24`) | Page 1,000 is as fast as page 1; `OFFSET` would read every row before it |
+| Checkout | Short transactions: everything slow (pricing, validation) happens before the lock | The lock is held for the writes only |
+| Checkout | One writer per process queues in order, and the database lock is retried every fraction of a millisecond | SQLite's own wait backs off to 100 ms sleeps, which made the slowest orders wait seconds (see notes) |
+| Servers | Several server processes on one database, like app servers behind a load balancer | One Python process tops out early; four served about ten times as many cart quotes |
+| Page | Searches and price checks wait for a pause in typing (150–200 ms) and cancel the older request | Typing never queues up requests, and a slow answer never overwrites a newer one |
+| Page | The cart lives in the browser; the API is stateless | Any server can answer any request; nothing to sync |
+
+## API
+
+| Request | Purpose |
+|---|---|
+| `GET /api/products?q=&after=&limit=` | Search by name or SKU prefix, or list; `after` = last SKU of the previous page |
+| `GET /api/products?sku=PK-STARTER` | One product or package, with components |
+| `GET /api/bundles` | Packages |
+| `POST /api/price` `{lines, coupon, customer_id, payment}` | Live cart quote: lines, offers, coupon, shipping, fees, problems. No side effects |
+| `POST /api/orders` `{lines, coupon, customer_id, payment, idempotency_key, expected_total_paise}` | Place the order. 20
+... [cut, 4065 more characters]
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\CLAUDE.md",
+ "content": "# Daily Brew cart: instructions for the AI tool
+
+A cart and checkout with SKUs, packages (bundles), automatic offers and coupon codes, built for many
+orders at once. Independent of Part B (the chatbot in the repo root): never edit Part B files from here.
+
+## Structure
+
+- `shop/pricing.py`: pure pricing engine (no I/O). `shop/orders.py`: checkout transaction.
+- `shop/catalog.py`: lookups, cache, search. `shop/db.py` + `shop/schema.sql`: SQLite, WAL, writer queue.
+- `shop/http.py`: API and HTTP handler, shared by `dev_server.py` and `api/index.py` (Vercel).
+- `shop/seed.py`: real Daily Brew catalog plus generated SKUs. `loadtest.py`: speed and correctness.
+
+## Commands
+
+- Tests: `python -m pytest -q cart/tests`
+- Demo: `python cart/dev_server.py` (http://localhost:8001)
+- Load test: `python cart/loadtest.py` (writes `results/loadtest.json` and the README results block)
+
+## Rules
+
+- Money is integer paise. Never floats.
+- Checkout never trusts the client's price: recompute, compare `expected_total_paise`.
+- Anything that can be oversold changes with a conditional write inside the transaction
+  (`... WHERE stock >= ?`, `... used_count < max_uses`), in sorted SKU order.
+- Every checkout needs an idempotency key; a repeated key returns the same order.
+- Keep transactions short: price and validate before `db.transaction()`.
+- Standard SQL only (Postgres-ready), apart from the FTS5 search table.
+- A behaviour change needs a test; anything about concurrency needs a test with real threads.
+- Do not type numbers into the README results block; `loadtest.py` writes it.
+- Standard library only. Ask before adding a dependency.
+- No inline scripts or styles in `public/` (strict CSP); text goes in with textContent, never HTML.
+- Do not write edit scripts that contain backslashes. Use the edit tool.
+"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\README.md has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\CLAUDE.md (file state is current in your context — no need to Read it back)
+````
+
+## Claude
+
+The full-size run finished. I'll check its output, and whether its results landed in the README. I rewrote that file while the test was running, so one could have overwritten the other.
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && cat \"~/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/tasks/b61gjfro7.output\" | python -c \"
+import sys, json
+for line in sys.stdin:
+    line = line.rstrip()
+    if ':' in line and line.split(':')[0] in ('steady cart quotes','steady checkouts','cart quotes','checkouts'):
+        name, body = line.split(':', 1); d = json.loads(body)
+        print(f'  {name:19} {d[\\\"requests\\\"]:>6} req {d[\\\"per_second\\\"]:>5}/s  wait p50 {d[\\\"latency\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"latency\\\"][\\\"p95_ms\\\"]} p99 {d[\\\"latency\\\"][\\\"p99_ms\\\"]} ms | server p50 {d[\\\"server_time\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"server_time\\\"][\\\"p95_ms\\\"]}')
+    else: print(' ', line)
+\"; grep -c \"Not measured yet\" cart/README.md; python -c \"
+import json; r = json.load(open('cart/results/loadtest.json', encoding='utf-8')); c = r['big_catalog']
+print('catalog:', c['products'], 'SKUs', c['packages'], 'packages', c['coupons'], 'coupons, built', c['build_seconds'], 's,', c['database_mb'], 'MB')
+for k in ('sku_lookup', 'search', 'cart_quote_1_to_20_lines'): print(' ', k, c[k])
+print('checks:', r['checks'])
+print('checkout outcomes:', r['checkouts_under_load']['outcomes'])\"",
+ "description": "Show the full load test results and check the README block"
+}
+````
+
+**Tool output**
+
+````
+phase 1: building 100,000 SKUs and timing lookups, searches and quotes...
+   "products": 100000,
+   "build_seconds": 1.11,
+   "database_mb": 41.6,
+  phase 2: 4 server processes on one database, 200 clients in 4 processes...
+  steady cart quotes    3000 req   300/s  wait p50 3.43 p95 3183.46 p99 4083.98 ms | server p50 1.7 p95 15.2
+  steady checkouts      1050 req   100/s  wait p50 4.19 p95 12.34 p99 18.93 ms | server p50 2.8 p95 10.8
+  cart quotes          10000 req  4094/s  wait p50 20.1 p95 79.29 p99 119.8 ms | server p50 1.8 p95 10.2
+  checkouts            10500 req   776/s  wait p50 181.91 p95 438.07 p99 3261.07 ms | server p50 181.1 p95 437.5
+  ALL CHECKS PASSED
+  
+  [exited with code 0]
+1
+catalog: 100000 SKUs 1003 packages 506 coupons, built 1.11 s, 41.6 MB
+  sku_lookup {'count': 10000, 'p50_ms': 0.03, 'p95_ms': 0.05, 'p99_ms': 0.09, 'max_ms': 8.35}
+  search {'count': 2000, 'p50_ms': 3.57, 'p95_ms': 18.72, 'p99_ms': 21.73, 'max_ms': 52.13}
+  cart_quote_1_to_20_lines {'count': 5000, 'p50_ms': 0.23, 'p95_ms': 0.46, 'p99_ms': 0.73, 'max_ms': 16.36}
+checks: {'negative_stock': 0, 'skus_where_sold_units_do_not_match_stock_change': 0, 'coupons_used_beyond_their_limit': 0, 'coupons_whose_count_differs_from_redemptions': 0, 'once_per_customer_coupons_used_twice': 0, 'orders_whose_total_does_not_add_up': 0, 'retried_keys_with_more_than_one_order': 0, 'orders_in_database': 7367, 'distinct_successful_keys': 7367, 'hot_skus_sold_out': 20}
+checkout outcomes: {'200': 347, '201': 6590, '409 coupon_used_up': 871, '409 out_of_stock': 408, '422 cod_limit': 1272, '422 coupon_already_used': 513, '422 coupon_minimum': 21, '422 coupon_not_applicable': 478}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && cp cart/results/loadtest.json \"$TEMP/loadtest_full.json\" && cp cart/README.md \"$TEMP/cart_readme_full.md\" && for w in 100 200; do echo \"== $w clients\"; PYTHONIOENCODING=utf-8 timeout 300 python cart/loadtest.py --size 20000 --quotes 400 --orders 400 --workers $w --steady-seconds 6 2>&1 | grep -E \"^steady\" | python -c \"
+import sys, json
+for line in sys.stdin:
+    name, body = line.split(':', 1); d = json.loads(body)
+    print(f'  {name:19} wait p50 {d[\\\"latency\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"latency\\\"][\\\"p95_ms\\\"]} p99 {d[\\\"latency\\\"][\\\"p99_ms\\\"]} | server p95 {d[\\\"server_time\\\"][\\\"p95_ms\\\"]} | first connection p50 {d[\\\"first_connection\\\"][\\\"p50_ms\\\"]} max {d[\\\"first_connection\\\"][\\\"max_ms\\\"]}')
+\"; done",
+ "description": "Compare the steady phase with 100 and 200 clients to find the 3-second delays",
+ "timeout": 620000
+}
+````
+
+**Tool output**
+
+````
+== 100 clients
+  steady cart quotes  wait p50 3.36 p95 5.13 p99 8.0 | server p95 3.2 | first connection p50 11.05 max 16.32
+  steady checkouts    wait p50 4.52 p95 13.69 p99 18.59 | server p95 11.7 | first connection p50 11.54 max 16.57
+== 200 clients
+  steady cart quotes  wait p50 3.38 p95 5.49 p99 10.7 | server p95 3.4 | first connection p50 5.78 max 17.4
+  steady checkouts    wait p50 5.42 p95 15.04 p99 25.8 | server p95 13.3 | first connection p50 9.05 max 19.38
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "        conn = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=60)
+        conn.request(\"GET\", \"/api/health\")
+        conn.getresponse().read()
+        connected = time.perf_counter() - began
+        gate.wait()",
+ "new_string": "        conn = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=60)
+        conn.request(\"GET\", \"/api/health\")
+        conn.getresponse().read()
+        connected = time.perf_counter() - began
+        if jobs:  # one untimed quote warms this server's cache and the database file, as on a live server
+            conn, _ = send(conn, port, \"/api/price\", {\"lines\": jobs[i % len(jobs)][\"lines\"]})
+        gate.wait()"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && sed -i 's/        \"opened before the clock starts.\", \"\",/        \"opened, and every server warmed with one untimed quote per client, before the clock starts.\", \"\",/' cart/loadtest.py && grep -n \"warmed with one untimed\" cart/loadtest.py && python -m py_compile cart/loadtest.py && python -m pytest -q cart/tests 2>&1 | tail -1",
+ "description": "State the warm-up in the README text, compile, run the cart tests"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+327:        "opened, and every server warmed with one untimed quote per client, before the clock starts.", "",
+81 passed, 1 warning in 2.30s
+[This command modified 1 file you've previously read: cart\loadtest.py. Call Read before editing.]
+````
+
+## Claude
+
+Now the final full-size run in the background. Meanwhile I'll test the cart page in a real browser.
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && PYTHONIOENCODING=utf-8 python cart/loadtest.py 2>&1 | grep -E \"^phase|^steady|^cart quotes|^checkouts|CHECKS|Error|Traceback\"",
+ "description": "Final full load test with warm-up",
+ "run_in_background": true
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python cart/dev_server.py --db cart/data/demo.db --port 8001",
+ "description": "Start the cart page server for the browser test",
+ "run_in_background": true
+}
+````
+
+**Tool output**
+
+````
+Command running in background with ID: b2o20pkzy. Output is being written to: ~\AppData\Local\Temp\claude\b5019ee8f7d282d6\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\tasks\b2o20pkzy.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains e:\gutbasket assignment; directory changes made by the backgrounded command do not apply to subsequent commands.
+````
+
+**Tool output**
+
+````
+Command running in background with ID: bojsrywl4. Output is being written to: ~\AppData\Local\Temp\claude\b5019ee8f7d282d6\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\tasks\bojsrywl4.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains e:\gutbasket assignment; directory changes made by the backgrounded command do not apply to subsequent commands.
+````
+
+**Tool call: Write**
+
+````
+{
+ "file_path": "e:\\gutbasket assignment\\cart\\AI_NOTES.md",
+ "content": "# AI notes: the cart task
+
+Built with Claude Code. What the AI got wrong or sub-optimal, and how each was caught. The session
+log is in `../ai-logs/`.
+
+## 1. The first load test measured a network storm, not the cart
+
+The first run had 100 clients open their connections in the same instant. The slowest 5% of requests
+took over a second and the slowest 1% over 4 seconds, which looked like a slow backend. The pattern
+(steps at 1 s and 3 s, exactly 5% of requests = the first request of each of the 100 clients) is TCP
+connection retries when too many connections arrive at once. **Fix:** connections are opened before
+the clock starts, and their time is reported separately (about 10–20 ms each). The in-process timings
+showed the cart code itself takes a fraction of a millisecond.
+
+## 2. SQLite's waiting made a few checkouts wait seconds
+
+With several threads writing, the slowest 1% of checkouts took 2.5 s while the typical one took 1.5 ms,
+all of it inside the server. SQLite's busy handler backs off to 100 ms sleeps, so waiting threads
+sleep through a free lock and unlucky ones starve. **Fix, in two steps, each measured:** writers inside
+a process now queue in order behind a lock (only one per process competes), and the database lock is
+retried every fraction of a millisecond instead of with SQLite's long sleeps. At a steady busy load the
+slowest 1% of checkouts now take tens of milliseconds. At full saturation a tail remains: that is
+SQLite allowing one writer at a time, and the reason the README recommends Postgres for production.
+
+## 3. One process was assumed to be enough
+
+The first design ran one server process. Measured, it tops out at a few hundred requests a second
+(Python's standard HTTP server and the GIL), with multi-second tails. **Fix:** several server
+processes share one database file, like app servers behind a load balancer; cart quotes went from
+about 360 to several thousand a second. The client side was split into processes too, so the test
+machine is not the bottleneck being measured.
+
+## 4. Smaller ones
+
+- The \"capacity\" numbers alone made checkouts look slow (a typical wait over 100 ms) because every
+  client sends without pause, so each waits about clients ÷ throughput. A steady-pace phase was added,
+  timed from when each request was due, which is what a real busy shop looks like.
+- The first full run at 1 lakh SKUs showed 3-second stalls in the first phase only, on a freshly built
+  42 MB database, while the server's own time stayed at milliseconds. Each client now sends one
+  untimed quote first, as a live server would already be warm; this is stated in the README.
+- The load test first used a global list to pass the hot SKUs to the checks. Rewritten as a parameter.
+- A test passed one file at a time but leaked state when the suites ran together (in Part B); the cart
+  tests each get their own database file from the start.
+
+## A decision made against the AI's suggestion
+
+_To be written by the candidate._
+"
+}
+````
+
+**Tool output**
+
+````
+File created successfully at: e:\gutbasket assignment\cart\AI_NOTES.md (file state is current in your context — no need to Read it back)
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && grep -n '        \"Checkout outcomes: \" + ' cart/loadtest.py && grep -n '    parser.add_argument(\"--steady-seconds\", type=int, default=10)' cart/loadtest.py && grep -n \"    args = parser.parse_args()\" cart/loadtest.py",
+ "description": "Find where to add the note and the new option"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "        \"Checkout outcomes: \" + ",
+ "new_string": "        f\"At full saturation the slowest checkouts (p99 {o['latency']['p99_ms']} ms) also wait for the database: SQLite \"
+        \"lets one process write at a time, so with every client writing without pause some wait several turns. At the \"
+        \"steady busy pace above that never builds up. On Postgres, orders for different SKUs write in parallel.\", \"\",
+        \"Checkout outcomes: \" +"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    parser.add_argument(\"--steady-seconds\", type=int, default=10)
+    args = parser.parse_args()",
+ "new_string": "    parser.add_argument(\"--steady-seconds\", type=int, default=10)
+    parser.add_argument(\"--readme-only\", action=\"store_true\", help=\"rewrite the README block from results/loadtest.json\")
+    args = parser.parse_args()
+    if args.readme_only:
+        return write_readme(json.loads((HERE / \"results\" / \"loadtest.json\").read_text(encoding=\"utf-8\")))"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m py_compile cart/loadtest.py && echo compiled",
+ "description": "Check the load test still compiles"
+}
+````
+
+**Tool output**
+
+````
+344:        "Checkout outcomes: " + ", ".join(f"{n:,} × {code}" for code, n in o["outcomes"].items()) +
+254:    parser.add_argument("--steady-seconds", type=int, default=10)
+256:    args = parser.parse_args()
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+<tool_use_error>String to replace not found in file.
+String:     parser.add_argument("--steady-seconds", type=int, default=10)
+    args = parser.parse_args()</tool_use_error>
+````
+
+**Tool output**
+
+````
+compiled
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && sed -n 250,262p cart/loadtest.py",
+ "description": "Show the argument lines"
+}
+````
+
+**Tool output**
+
+````
+parser.add_argument("--servers", type=int, default=4, help="server processes sharing one database")
+    parser.add_argument("--client-processes", type=int, default=4)
+    parser.add_argument("--quote-rate", type=int, default=300, help="steady phase: cart quotes per second")
+    parser.add_argument("--order-rate", type=int, default=100, help="steady phase: checkouts per second")
+    parser.add_argument("--steady-seconds", type=int, default=10)
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    threads = max(1, args.workers // args.client_processes)
+    rng = random.Random(42)
+    db_path = HERE / "data" / "loadtest.db"
+    db_path.parent.mkdir(exist_ok=True)
+
+    print(f"phase 1: building {args.size:,} SKUs and timing lookups, searches and quotes...", flush=True)
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\loadtest.py",
+ "old_string": "    parser.add_argument(\"--port\", type=int, default=8765)
+    args = parser.parse_args()
+    threads = max(1, args.workers // args.client_processes)",
+ "new_string": "    parser.add_argument(\"--port\", type=int, default=8765)
+    parser.add_argument(\"--readme-only\", action=\"store_true\", help=\"rewrite the README block from results/loadtest.json\")
+    args = parser.parse_args()
+    if args.readme_only:
+        return write_readme(json.loads((HERE / \"results\" / \"loadtest.json\").read_text(encoding=\"utf-8\")))
+    threads = max(1, args.workers // args.client_processes)"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m py_compile cart/loadtest.py && echo compiled",
+ "description": "Check the load test compiles"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\loadtest.py has been updated successfully.
+````
+
+**Tool output**
+
+````
+compiled
+````
+
+## Claude
+
+I've added the saturation note and the `--readme-only` option. The full-size load test is still running; when it finishes I'll rebuild the README from its results, then test the cart page in a real browser.
+
+## User
+
+<task-notification>
+<task-id>b2o20pkzy</task-id>
+<tool-use-id>toolu_01Stsb4jQxchHYLhCY9es8mg</tool-use-id>
+<output-file>~\AppData\Local\Temp\claude\b5019ee8f7d282d6\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\tasks\b2o20pkzy.output</output-file>
+<status>completed</status>
+<summary>Background command "Final full load test with warm-up" completed (exit code 0)</summary>
+</task-notification>
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && cat \"~/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/tasks/b2o20pkzy.output\" | python -c \"
+import sys, json
+for line in sys.stdin:
+    line = line.rstrip()
+    if ':' in line and line.split(':')[0] in ('steady cart quotes','steady checkouts','cart quotes','checkouts'):
+        name, body = line.split(':', 1); d = json.loads(body)
+        print(f'  {name:19} {d[\\\"requests\\\"]:>6} req {d[\\\"per_second\\\"]:>5}/s  wait p50 {d[\\\"latency\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"latency\\\"][\\\"p95_ms\\\"]} p99 {d[\\\"latency\\\"][\\\"p99_ms\\\"]} ms | server p50 {d[\\\"server_time\\\"][\\\"p50_ms\\\"]} p95 {d[\\\"server_time\\\"][\\\"p95_ms\\\"]}')
+    else: print(' ', line)
+\"; python cart/loadtest.py --readme-only && sed -n '/LOADTEST:START/,/LOADTEST:END/p' cart/README.md",
+ "description": "Show the final load test results and rebuild the README block"
+}
+````
+
+**Tool output**
+
+````
+phase 1: building 100,000 SKUs and timing lookups, searches and quotes...
+  phase 2: 4 server processes on one database, 200 clients in 4 processes...
+  steady cart quotes    3000 req   300/s  wait p50 3.24 p95 4.98 p99 6.98 ms | server p50 1.7 p95 3.2
+  steady checkouts      1050 req   100/s  wait p50 4.59 p95 8.63 p99 19.62 ms | server p50 2.8 p95 6.0
+  cart quotes          10000 req  4295/s  wait p50 21.16 p95 81.29 p99 116.63 ms | server p50 1.7 p95 9.4
+  checkouts            10500 req   810/s  wait p50 202.65 p95 492.37 p99 1218.83 ms | server p50 201.8 p95 491.7
+  ALL CHECKS PASSED
+  
+  [exited with code 0]
+<!-- LOADTEST:START -->
+Measured 2026-12-03 on 8 CPU threads, Python 3.13.7, SQLite 3.50.4. Generated by `python cart/loadtest.py`; raw numbers in `results/loadtest.json`.
+
+**Big catalog:** 100,000 SKUs, 1,003 packages and 506 coupons, built in 1.15 s (41.6 MB on disk).
+
+| Operation (in process) | Count | Typical (p50) | p95 | p99 |
+|---|---|---|---|---|
+| Look up a SKU (no cache) | 10,000 | 0.03 ms | 0.06 ms | 0.09 ms |
+| Search by name or SKU prefix | 2,000 | 3.57 ms | 18.79 ms | 21.19 ms |
+| Price a cart of 1-20 items with packages and coupons | 5,000 | 0.23 ms | 0.48 ms | 0.75 ms |
+
+**Many orders at once,** over HTTP: 4 server processes share one database file (like app servers behind a load balancer) and 200 clients send from 4 processes. Connections are opened, and every server warmed with one untimed quote per client, before the clock starts.
+
+*A busy shop, at a steady pace* (300 cart updates and 100 checkouts a second, for 10 s each; time counted from when each request was due, so falling behind would show):
+
+| Steady load | Requests | Response time p50 | p95 | p99 |
+|---|---|---|---|---|
+| Live cart quotes | 3,000 | 3.24 ms | 4.98 ms | 6.98 ms |
+| Checkouts | 1,050 | 4.59 ms | 8.63 ms | 19.62 ms |
+
+*Capacity: all 200 clients send without pause* (the waits here are mostly queueing: with every client always waiting, each one waits about clients ÷ throughput):
+
+| Capacity | Requests | Per second | Response time p50 | p95 | p99 | Server work p50 | p95 |
+|---|---|---|---|---|---|---|---|
+| Live cart quotes | 10,000 | 4,295 | 21.16 ms | 81.29 ms | 116.63 ms | 1.7 ms | 9.4 ms |
+| Checkouts (stock, coupons, retries) | 10,500 | 810 | 202.65 ms | 492.37 ms | 1218.83 ms | 201.8 ms | 491.7 ms |
+
+Response time is what a client waits, including queueing while every client sends at once; server work is the time the request spent in the cart code. A real shopper sends a request every few seconds, not continuously, so 200 non-stop clients stand for thousands of shoppers.
+
+At full saturation the slowest checkouts (p99 1218.83 ms) also wait for the database: SQLite lets one process write at a time, so with every client writing without pause some wait several turns. At the steady busy pace above that never builds up. On Postgres, orders for different SKUs write in parallel.
+
+Checkout outcomes: 346 × 200, 6,583 × 201, 866 × 409 coupon_used_up, 415 × 409 out_of_stock, 1,277 × 422 cod_limit, 513 × 422 coupon_already_used, 22 × 422 coupon_minimum, 478 × 422 coupon_not_applicable. The refusals are the point: 20 hot SKUs had 50 units each, LAUNCH50 had 200 uses, BREW15 is once per customer, and 5% of checkouts were sent twice.
+
+**Correctness after the run, checked in the database:**
+
+- Stock below zero: **0**. SKUs where units sold ≠ stock taken: **0**.
+- Coupons used beyond their limit: **0**. Once-per-customer coupons used twice: **0**. Coupon counts that differ from redemptions: **0**.
+- Checkout keys that produced more than one order: **0** (7,360 orders for 7,360 successful keys).
+- Orders whose total does not add up: **0**. Hot SKUs sold out exactly: 20 of 20.
+<!-- LOADTEST:END -->
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/c/Users/user/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/scratchpad\" && python - <<'EOF'
+from pathlib import Path
+s = Path(\"chat_check.mjs\").read_text(encoding=\"utf-8\")
+a = s.index('  await send(\"Page.navigate\"')
+b = s.index('  console.log(\"console errors:\"')
+body = '''  await send(\"Page.navigate\", { url: \"http://localhost:8001/\" });
+  await sleep(2500);
+  const typeSearch = async q => { await js(`(() => { const i = document.getElementById(\"q\"); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event(\"input\")); return true; })()`); await sleep(900); };
+  await typeSearch(\"hazelnut cold brew\");
+  console.log(\"search status:\", await js(`document.getElementById(\"status\").textContent`), \"| results:\", await js(`document.querySelectorAll(\"#results .card\").length`));
+  await js(`document.querySelector(\"#results .card .add:not([disabled])\").click(); true`);
+  await js(`document.querySelector(\"#bundles .card .add:not([disabled])\").click(); true`);
+  await typeSearch(\"IN-100\");
+  await js(`(() => { const b = [...document.querySelectorAll(\"#results .card\")].find(c => c.querySelector(\".sku\").textContent === \"IN-100\"); const add = b.querySelector(\".add\"); add.click(); add.click(); add.click(); return true; })()`);
+  await js(`document.getElementById(\"coupon\").value = \"brew15\"; document.getElementById(\"coupon-form\").requestSubmit(); true`);
+  await sleep(1200);
+  console.log(\"cart lines:\", await js(`[...document.querySelectorAll(\"#lines li\")].map(l => l.querySelector(\".lname\").textContent + \" = \" + l.querySelector(\".ltotal\").textContent + (l.querySelector(\".lnote\") ? \" [\" + l.querySelector(\".lnote\").textContent + \"]\" : \"\"))`));
+  console.log(\"totals:\", await js(`[...document.querySelectorAll(\"#totals dt\")].map((d, i) => d.textContent + \": \" + document.querySelectorAll(\"#totals dd\")[i].textContent).join(\" | \")`));
+  console.log(\"problems:\", await js(`[...document.querySelectorAll(\"#problems li\")].map(l => l.textContent)`));
+  console.log(\"timing:\", await js(`document.getElementById(\"timing\").textContent`));
+  await shot(\"cart_desktop.png\", 1280, 1000);
+  await js(`document.getElementById(\"customer\").value = \"[redacted email]\"; document.getElementById(\"buy\").click(); true`);
+  await sleep(1500);
+  console.log(\"order result:\", await js(`document.getElementById(\"result\").textContent`));
+  await shot(\"cart_mobile.png\", 375, 900);
+'''
+s = s[:a] + body + s[b:]
+Path(\"cart_check.mjs\").write_text(s, encoding=\"utf-8\")
+EOF
+curl -s -o /dev/null -w \"cart page: %{http_code}\
+\" http://localhost:8001/ && timeout 120 node cart_check.mjs \"~/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/scratchpad\"",
+ "description": "Drive the cart page in headless Chrome: search, add, coupon, checkout",
+ "timeout": 180000
+}
+````
+
+**Tool output**
+
+````
+cart page: 200
+search status: Found in 19 ms | results: 24
+cart lines: [
+  'Hazelnut Cold Brew 200 ml x 24 batch 99 = ₹1,836 [BREW15]',
+  'Value Pack 1: Nilgiris Light Roast Beans 1 k + Pulney French Roast Beans 500  + Shevaroy Dark Roast Beans 250  + Caramel Instant Coffee 100 g j = ₹4,072',
+  'Instant Coffee 100 g jar = ₹498 [Buy 2 get 1 free on 100 g instant jars]'
+]
+totals: Subtotal: ₹6,979 | Offers: −₹249 | Coupon BREW15: −₹324 | Shipping: Free | Total: ₹6,406
+problems: []
+timing: Last price request: server work 0.3 ms
+order result: Order ORD-1EBE4798A0F7 placed: ₹6,406.
+console errors: none
+Shell cwd was reset to e:\gutbasket assignment
+````
+
+**Tool call: Read**
+
+````
+{
+ "file_path": "~\\AppData\\Local\\Temp\\claude\\b5019ee8f7d282d6\\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\\scratchpad\\cart_desktop.png"
+}
+````
+
+**Tool output**
+
+````
+[image]
+````
+
+**Tool call: Read**
+
+````
+{
+ "file_path": "~\\AppData\\Local\\Temp\\claude\\b5019ee8f7d282d6\\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\\scratchpad\\cart_mobile.png"
+}
+````
+
+**Tool output**
+
+````
+[image]
+````
+
+## User
+
+[Image: original 375x2550, displayed at 294x2000. Multiply coordinates by 1.28 to map to original image.]
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\seed.py",
+ "old_string": "        bundles.append((f\"PK-{n:05d}\", f\"Value Pack {n}: \" + \" + \".join(p[1].split(\" lot \")[0][:30] for p, _ in parts.values()),
+                        price, [(sku, qty) for sku, (_, qty) in parts.items()]))",
+ "new_string": "        bundles.append((f\"PK-{n:05d}\", f\"Value Pack {n} ({sum(qty for _, qty in parts.values())} items)\",
+                        price, [(sku, qty) for sku, (_, qty) in parts.items()]))"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\catalog.py",
+ "old_string": "        skus = [r[0] for r in self.db.conn().execute(\"SELECT sku FROM bundles WHERE active = 1 ORDER BY sku LIMIT ?\",
+                                                     (max(1, min(int(limit), MAX_PAGE)),))]",
+ "new_string": "        # Named packages (PK-STARTER) before numbered ones (PK-00001).
+        skus = [r[0] for r in self.db.conn().execute(
+            \"SELECT sku FROM bundles WHERE active = 1 ORDER BY sku GLOB 'PK-[0-9]*', sku LIMIT ?\",
+            (max(1, min(int(limit), MAX_PAGE)),))]"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\public\\index.html",
+ "old_string": "  <aside class=\"cart\" aria-label=\"Your cart\">",
+ "new_string": "  <a class=\"cart-jump\" id=\"jump\" href=\"#cart\" hidden>View cart</a>
+  <aside class=\"cart\" id=\"cart\" aria-label=\"Your cart\">"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && cat >> cart/public/style.css <<'EOF'
+.cart-jump { display: none; }
+@media (max-width: 919px) {
+  .cart-jump:not([hidden]) { display: block; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 5; text-align: center;
+    padding: 12px; border-radius: 10px; background: var(--brew); color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
+  footer { padding-bottom: 80px; }
+}
+EOF
+grep -n 'function drawTotals() {' cart/public/app.js && grep -n '  row(\"Total\", rupees(quote.total_paise), \"grand\");' cart/public/app.js",
+ "description": "Add the phone cart bar style and find where to update it"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\seed.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\catalog.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\public\index.html has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+95:function drawTotals() {
+105:  row("Total", rupees(quote.total_paise), "grand");
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\public\\app.js",
+ "old_string": "function drawTotals() {
+  const t = $(\"totals\"); t.textContent = \"\";
+  $(\"problems\").textContent = \"\";
+  if (!quote) return;",
+ "new_string": "function drawJump() {  // phones: a bar at the bottom with the cart's size and total
+  const items = Object.values(cart).reduce((n, l) => n + l.qty, 0);
+  $(\"jump\").hidden = !items;
+  $(\"jump\").textContent = `View cart · ${items} item${items === 1 ? \"\" : \"s\"}` + (quote ? ` · ${rupees(quote.total_paise)}` : \"\");
+}
+
+function drawTotals() {
+  const t = $(\"totals\"); t.textContent = \"\";
+  $(\"problems\").textContent = \"\";
+  drawJump();
+  if (!quote) return;"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && node --check cart/public/app.js && echo \"js ok\" && python -m pytest -q cart/tests 2>&1 | tail -1",
+ "description": "Syntax-check the page and run the cart tests"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\public\app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+js ok
+81 passed, 1 warning in 2.21s
+````
+
+## Claude
+
+81 tests still pass. Restarting the demo with a fresh database for the new package names, then re-checking both layouts:
+
+**Tool call: TaskStop**
+
+````
+{
+ "task_id": "bojsrywl4"
+}
+````
+
+**Tool output**
+
+````
+{"message":"Successfully stopped task: bojsrywl4 (cd \"/e/gutbasket assignment\" && python cart/dev_server.py --db cart/data/demo.db --port 8001)","task_id":"bojsrywl4","task_type":"local_bash","command":"cd \"/e/gutbasket assignment\" && python cart/dev_server.py --db cart/data/demo.db --port 8001"}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && rm -f cart/data/demo.db cart/data/demo.db-wal cart/data/demo.db-shm && python cart/dev_server.py --db cart/data/demo.db --port 8001",
+ "description": "Restart the cart demo with a freshly seeded database",
+ "run_in_background": true
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "sleep 3; cd \"/c/Users/user/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/scratchpad\" && timeout 120 node cart_check.mjs \"~/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/scratchpad\" 2>&1 | grep -E \"cart lines|order result|console errors|totals\" -A 4 | head -14",
+ "description": "Re-run the browser check on the fresh demo",
+ "timeout": 180000
+}
+````
+
+**Tool output**
+
+````
+Command running in background with ID: bcmmom0lx. Output is being written to: ~\AppData\Local\Temp\claude\b5019ee8f7d282d6\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\tasks\bcmmom0lx.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains e:\gutbasket assignment; directory changes made by the backgrounded command do not apply to subsequent commands.
+````
+
+**Tool output**
+
+````
+cart lines: [
+  'Hazelnut Cold Brew 200 ml x 24 batch 99 = ₹1,836 [BREW15]',
+  'Cold Brew Party Pack: two Classic 6-packs = ₹999',
+  'Instant Coffee 100 g jar = ₹498 [Buy 2 get 1 free on 100 g instant jars]'
+]
+totals: Subtotal: ₹3,906 | Offers: −₹249 | Coupon BREW15: −₹324 | Shipping: Free | Total: ₹3,333
+problems: []
+timing: Last price request: server work 0.7 ms
+order result: Order ORD-C836D41BAD2A placed: ₹3,333.
+console errors: none
+Shell cwd was reset to e:\gutbasket assignment
+````
+
+## Claude
+
+Real packages now come first: the order used the brand's **Cold Brew Party Pack**. Checkout worked and there were no console errors. One more check: the phone bar with items in the cart.
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/c/Users/user/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/scratchpad\" && python - <<'EOF'
+from pathlib import Path
+s = Path(\"cart_check.mjs\").read_text(encoding=\"utf-8\")
+a = s.index('  await send(\"Page.navigate\"'); b = s.index('  console.log(\"console errors:\"')
+s = s[:a] + '''  await send(\"Emulation.setDeviceMetricsOverride\", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
+  await send(\"Page.navigate\", { url: \"http://localhost:8001/\" });
+  await sleep(2500);
+  await js(`document.querySelector(\"#bundles .card .add\").click(); document.querySelector(\"#bundles .card .add\").click(); true`);
+  await sleep(1000);
+  console.log(\"phone bar:\", await js(`document.getElementById(\"jump\").textContent`), \"| visible:\", await js(`getComputedStyle(document.getElementById(\"jump\")).position`));
+  const r = await send(\"Page.captureScreenshot\", { format: \"png\" });
+  (await import(\"node:fs\")).writeFileSync(join(OUT, \"cart_phone_bar.png\"), Buffer.from(r.data, \"base64\"));
+''' + s[b:]
+Path(\"cart_phone.mjs\").write_text(s, encoding=\"utf-8\")
+EOF
+timeout 90 node cart_phone.mjs \"~/AppData/Local/Temp/claude/b5019ee8f7d282d6/b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a/scratchpad\"",
+ "description": "Check the phone cart bar with items in the cart",
+ "timeout": 120000
+}
+````
+
+**Tool call: Read**
+
+````
+{
+ "file_path": "~\\AppData\\Local\\Temp\\claude\\b5019ee8f7d282d6\\b6d28aed-0a7b-4d78-a1ef-f0c3efd8004a\\scratchpad\\cart_phone_bar.png"
+}
+````
+
+**Tool output**
+
+````
+phone bar: View cart · 2 items · ₹1,998 | visible: fixed
+console errors: none
+Shell cwd was reset to e:\gutbasket assignment
+````
+
+**Tool output**
+
+````
+[image]
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q 2>&1 | tail -1 && python -m pytest -q cart/tests tests 2>&1 | tail -1 && git status --short | head -30",
+ "description": "Run every test in the repo, in two orders, and list new files",
+ "timeout": 300000
+}
+````
+
+**Tool output**
+
+````
+1 failed, 402 passed, 1 warning in 4.08s
+403 passed, 1 warning in 3.57s
+?? cart/
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q 2>&1 | grep -E \"^FAILED|^E \" | head -10",
+ "description": "Show the failing test",
+ "timeout": 300000
+}
+````
+
+**Tool output**
+
+````
+(Bash completed with no output)
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && for i in 1 2 3; do python -m pytest -q -p no:cacheprovider 2>&1 | grep -E \"passed|failed|^FAILED\" | tail -2; done",
+ "description": "Run the full suite three times to see whether the failure repeats",
+ "timeout": 300000
+}
+````
+
+**Tool output**
+
+````
+403 passed, 1 warning in 3.64s
+403 passed, 1 warning in 3.65s
+403 passed, 1 warning in 3.58s
+````
+
+## Claude
+
+The single failure didn't come back in three runs, so one test is flaky. A senior QA pass shouldn't ignore that. Running the suite repeatedly to catch which one:
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && for i in $(seq 1 12); do python -m pytest -q -p no:cacheprovider 2>&1 | grep -E \"^FAILED|^E  \" | head -4; done; echo \"done\"",
+ "description": "Run the suite 12 times and print any failure",
+ "timeout": 600000
+}
+````
+
+**Tool output**
+
+````
+E           ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
+FAILED cart/tests/test_api.py::test_http_refuses_non_json_and_huge_bodies - C...
+E           ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
+FAILED cart/tests/test_api.py::test_http_refuses_non_json_and_huge_bodies - C...
+done
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\http.py",
+ "old_string": "            length = int(self.headers.get(\"content-length\") or 0)
+            if length > MAX_BODY:
+                self._send(413, error(\"too_large\", \"Request too large.\"), 0)
+                self.close_connection = True
+                return",
+ "new_string": "            length = int(self.headers.get(\"content-length\") or 0)
+            if length > MAX_BODY:
+                if length <= DRAIN_LIMIT:  # read it first, or the client sees a reset instead of the 413
+                    self.rfile.read(length)
+                self._send(413, error(\"too_large\", \"Request too large.\"), 0)
+                self.close_connection = True
+                return"
+}
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\shop\\http.py",
+ "old_string": "MAX_BODY = 16_000",
+ "new_string": "MAX_BODY = 16_000
+DRAIN_LIMIT = 1_000_000  # an oversized body up to this size is read and discarded before the 413"
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && for i in $(seq 1 15); do python -m pytest -q -p no:cacheprovider cart/tests/test_api.py 2>&1 | grep -E \"^FAILED|passed|failed\" | tail -1; done | sort | uniq -c && python -m pytest -q 2>&1 | tail -1",
+ "description": "Run the API tests 15 times, then the full suite",
+ "timeout": 600000
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\http.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\shop\http.py has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+1 17 passed, 1 warning in 1.45s
+      2 17 passed, 1 warning in 1.46s
+      1 17 passed, 1 warning in 1.47s
+      4 17 passed, 1 warning in 1.48s
+      2 17 passed, 1 warning in 1.49s
+      3 17 passed, 1 warning in 1.50s
+      1 17 passed, 1 warning in 1.52s
+      1 17 passed, 1 warning in 1.54s
+403 passed, 1 warning in 3.61s
+````
+
+## Claude
+
+15 runs out of 15 pass now, and the full repo passes (403 tests). I'll record that finding in the cart's AI notes, and add one line at the top of the main README so reviewers can find the cart:
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\cart\\AI_NOTES.md",
+ "old_string": "- The load test first used a global list to pass the hot SKUs to the checks. Rewritten as a parameter.",
+ "new_string": "- The load test first used a global list to pass the hot SKUs to the checks. Rewritten as a parameter.
+- One HTTP test failed about once in six full runs. The server answered 413 to an oversized request and
+  closed the connection without reading the body; on Windows the client, still sending, saw a connection
+  reset instead of the 413. A real browser would have shown a network error. The server now reads and
+  discards bodies up to 1 MB before answering; 15 runs in a row pass."
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && sed -n 1,6p README.md",
+ "description": "Show the top of the main README"
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\cart\AI_NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+**Tool output**
+
+````
+# Daily Brew: a cheaper Brew Buddy
+
+Part B of the take-home. The original assistant pastes the whole knowledge base into every prompt
+and always uses a big model. This version first asks whether a model is needed at all, then how
+little it can send, and to which model.
+````
+
+**Tool call: Edit**
+
+````
+{
+ "replace_all": false,
+ "file_path": "e:\\gutbasket assignment\\README.md",
+ "old_string": "# Daily Brew: a cheaper Brew Buddy
+
+Part B of the take-home.",
+ "new_string": "# Daily Brew: a cheaper Brew Buddy
+
+> **Also in this repo:** [`cart/`](cart/), the second task from the interview: a cart and checkout for
+> SKUs, packages and coupon codes, tested with 1 lakh SKUs and thousands of orders at once.
+
+Part B of the take-home."
+}
+````
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q 2>&1 | tail -1 && git add cart README.md && git status --short | head -30 && git diff --cached | grep -cE \"vck_[A-Za-z0-9]{10}|sm_(live|test)_[a-f0-9]{10}\"; git diff --cached --name-only | grep -cE \"\\.db$|data/\"",
+ "description": "Run all tests, stage the cart, check for secrets and database files",
+ "timeout": 300000
+}
+````
+
+**Tool output**
+
+````
+The file e:\gutbasket assignment\README.md has been updated successfully.
+````
+
+**Tool output**
+
+````
+403 passed, 1 warning in 3.68s
+M  README.md
+A  cart/.gitignore
+A  cart/AI_NOTES.md
+A  cart/CLAUDE.md
+A  cart/README.md
+A  cart/api/index.py
+A  cart/dev_server.py
+A  cart/loadtest.py
+A  cart/public/app.js
+A  cart/public/index.html
+A  cart/public/style.css
+A  cart/results/loadtest.json
+A  cart/shop/__init__.py
+A  cart/shop/catalog.py
+A  cart/shop/db.py
+A  cart/shop/http.py
+A  cart/shop/money.py
+A  cart/shop/orders.py
+A  cart/shop/pricing.py
+A  cart/shop/schema.sql
+A  cart/shop/seed.py
+A  cart/tests/conftest.py
+A  cart/tests/test_api.py
+A  cart/tests/test_orders.py
+A  cart/tests/test_pricing.py
+A  cart/vercel.json
+0
+0
+````
+
+## Claude
+
+Nothing secret and no database files are staged. One more check now that the cart files are tracked: the repo-wide scan for keys and hidden control characters. Then I'll refresh the AI log and push.
+
+**Tool call: Bash**
+
+````
+{
+ "command": "cd \"/e/gutbasket assignment\" && python -m pytest -q tests/test_security.py -k \"secrets or control\" 2>&1 | tail -1 && python tools/export_ai_log.py && python - <<'EOF'
+import re
+from pathlib import Path
+t = Path(\"ai-logs/claude-code-b6d28aed.md\").read_text(encoding=\"utf-8\")
+keys = [l.partition(\"=\")[2].strip() for l in Path(\".env\").read_text(encoding=\"utf-8\").splitlines() if \"=\" in l and not l.startswith(\"#\") and len(l.partition(\"=\")[2].strip()) >= 16]
+words = [w for w in Path(\".redact\").read_text(encoding=\"utf-8\").splitlines() if w and not w.startswith(\"#\")]
+print(\"log check -> key fragments:\", sum(k[i:i+12] in t for k in keys for i in range(0, len(k) - 12, 4)),
+      \"| key patterns:\", len(re.findall(r\"(gsk_|sk-ant-|vck_|sm_live_|sm_test_|AIza|gh[pousr]_)[A-Za-z0-9_-]{12,}\", t)),
+      \"| private words:\", sum(len(re.findall(re.escape(w), t, re.I)) for w in words),
+      \"| account labels:\", len(re.findall(r\"key\\.label\\s*=\\s*(?!\\[redacted\\])\\S\", t)),
+      \"| personal emails:\", len(re.findall(r\"[\\w.+-]+@(gmail|outlook|yahoo|hotmail)\\.\", t)))
+EOF
+git add ai-logs && git commit -q -F - <<'EOF'
+Cart and checkout for the interview task: SKUs, packages, coupon codes, many orders at once
+
+- pricing engine in integer paise: automatic offers (buy 2 get 1), coupons (percent with cap, flat,
+  minimum order, category, SKUs, packages only, dates, total and per-customer limits, combinable or not),
+  packages that take stock from their components, shipping and cash-on-delivery rules from the KB
+- checkout safe under concurrency: one transaction, conditional writes for stock and coupons in sorted
+  SKU order, idempotency keys, database checks; server recomputes the price and detects changes
+- fast at scale: indexed lookups, FTS5 search, keyset paging, bounded cache, writer queue and fine-grained
+  lock retry for SQLite, several server processes on one database
+- cart page without lag: debounced, self-cancelling requests; phone cart bar; strict CSP
+- 81 tests including real-thread concurrency; load test with 1 lakh SKUs, steady load and capacity, and
+  database checks (no oversell, no coupon over-use, no duplicate orders, totals add up)
+- separate Vercel project (root directory cart), README, CLAUDE.md and AI notes for this part
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git push origin main 2>&1 | tail -1 && git status -sb | head -1",
+ "description": "Check the scans, refresh the AI log, commit and push",
+ "timeout": 300000
+}
+````

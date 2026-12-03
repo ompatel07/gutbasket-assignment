@@ -1,0 +1,32 @@
+# Daily Brew cart: instructions for the AI tool
+
+A cart and checkout with SKUs, packages (bundles), automatic offers and coupon codes, built for many
+orders at once. Independent of Part B (the chatbot in the repo root): never edit Part B files from here.
+
+## Structure
+
+- `shop/pricing.py`: pure pricing engine (no I/O). `shop/orders.py`: checkout transaction.
+- `shop/catalog.py`: lookups, cache, search. `shop/db.py` + `shop/schema.sql`: SQLite, WAL, writer queue.
+- `shop/http.py`: API and HTTP handler, shared by `dev_server.py` and `api/index.py` (Vercel).
+- `shop/seed.py`: real Daily Brew catalog plus generated SKUs. `loadtest.py`: speed and correctness.
+
+## Commands
+
+- Tests: `python -m pytest -q cart/tests`
+- Demo: `python cart/dev_server.py` (http://localhost:8001)
+- Load test: `python cart/loadtest.py` (writes `results/loadtest.json` and the README results block)
+
+## Rules
+
+- Money is integer paise. Never floats.
+- Checkout never trusts the client's price: recompute, compare `expected_total_paise`.
+- Anything that can be oversold changes with a conditional write inside the transaction
+  (`... WHERE stock >= ?`, `... used_count < max_uses`), in sorted SKU order.
+- Every checkout needs an idempotency key; a repeated key returns the same order.
+- Keep transactions short: price and validate before `db.transaction()`.
+- Standard SQL only (Postgres-ready), apart from the FTS5 search table.
+- A behaviour change needs a test; anything about concurrency needs a test with real threads.
+- Do not type numbers into the README results block; `loadtest.py` writes it.
+- Standard library only. Ask before adding a dependency.
+- No inline scripts or styles in `public/` (strict CSP); text goes in with textContent, never HTML.
+- Do not write edit scripts that contain backslashes. Use the edit tool.

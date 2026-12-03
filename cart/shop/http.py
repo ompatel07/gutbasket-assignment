@@ -1,0 +1,183 @@
+"""The JSON API, shared by the local server and Vercel.
+
+    GET  /api/health
+    GET  /api/products?q=&after=&limit=     search or list, one page at a time
+    GET  /api/products?sku=CB-CLS-6         one product or package
+    GET  /api/bundles                        packages
+    POST /api/price   {lines, coupon, customer_id, payment}                                  live cart quote
+    POST /api/orders  {lines, coupon, customer_id, payment, idempotency_key, expected_total_paise}
+    GET  /api/orders?id=ORD-...
+
+Errors are {"error": {"code", "message", ...}} with a stable code the page can act on.
+"""
+import json
+import time
+from collections import OrderedDict, deque
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler
+from urllib.parse import parse_qs, urlsplit
+
+from shop.catalog import Catalog
+from shop.db import Database
+from shop.orders import Orders
+from shop.pricing import CartError
+from shop.seed import seed
+
+MAX_BODY = 16_000
+DRAIN_LIMIT = 1_000_000  # an oversized body up to this size is read and discarded before the 413
+LIMITS = {"orders": 30, "default": 240}  # requests per minute per visitor
+MAX_VISITORS = 10_000
+
+
+class RateLimiter:
+    """Sliding one-minute window per visitor and bucket, bounded in memory (oldest visitor forgotten)."""
+
+    def __init__(self):
+        self.seen = OrderedDict()
+
+    def allow(self, ip, bucket):
+        now, key = time.monotonic(), (ip, bucket)
+        times = self.seen.setdefault(key, deque())
+        self.seen.move_to_end(key)
+        while len(self.seen) > MAX_VISITORS:
+            self.seen.popitem(last=False)
+        while times and now - times[0] > 60:
+            times.popleft()
+        if len(times) >= LIMITS.get(bucket, LIMITS["default"]):
+            return False
+        times.append(now)
+        return True
+
+
+class App:
+    def __init__(self, db_path, seed_size=None, limit=True):
+        self.db = Database(db_path)
+        if seed_size:
+            seed(self.db, seed_size)
+        self.catalog = Catalog(self.db)
+        self.orders = Orders(self.db, self.catalog)
+        self.limiter = RateLimiter() if limit else None
+
+    def handle(self, method, url, body=b"", ip="local"):
+        """(status, payload) for one request. Never raises: unexpected errors become a 500 without details."""
+        parts = urlsplit(url)
+        query = {k: v[0] for k, v in parse_qs(parts.query).items()}
+        route = query.pop("route", None) or parts.path.removeprefix("/api/").strip("/")
+        bucket = "orders" if route == "orders" and method == "POST" else "default"
+        if self.limiter and not self.limiter.allow(ip, bucket):
+            return 429, error("rate_limited", "Too many requests. Please wait a moment.")
+        try:
+            data = parse_body(body) if method == "POST" else {}
+            return self.route(method, route, query, data)
+        except CartError as e:
+            status = 409 if e.code in CONFLICTS else 422 if e.code.startswith("coupon") or e.code == "cod_limit" else 400
+            return status, error(e.code, e.message, **e.details)
+        except Exception:
+            return 500, error("server_error", "Something went wrong. Please try again.")
+
+    def route(self, method, route, query, data):
+        if (method, route) == ("GET", "health"):
+            return 200, {"ok": True}
+        if (method, route) == ("GET", "products"):
+            if query.get("sku"):
+                item = self.catalog.items([query["sku"].strip().upper()]).get(query["sku"].strip().upper())
+                return (200, item_json(item)) if item else (404, error("unknown_sku", "No such product."))
+            items = self.catalog.search(query.get("q", ""), query.get("after", ""), int_or(query.get("limit"), 20))
+            return 200, {"items": [item_json(i) for i in items], "next": items[-1].sku if items else None}
+        if (method, route) == ("GET", "bundles"):
+            return 200, {"items": [item_json(i) for i in self.catalog.bundles(int_or(query.get("limit"), 20))]}
+        if (method, route) == ("POST", "price"):
+            q, _ = self.orders.price(data.get("lines"), data.get("coupon"), data.get("customer_id"),
+                                     data.get("payment", "prepaid"))
+            return 200, q.as_dict()
+        if (method, route) == ("POST", "orders"):
+            order, replayed = self.orders.place(data.get("customer_id"), data.get("lines"), data.get("coupon"),
+                                                data.get("payment", "prepaid"), data.get("idempotency_key", ""),
+                                                data.get("expected_total_paise"))
+            return (200 if replayed else 201), {"order": order, "replayed": replayed}
+        if (method, route) == ("GET", "orders"):
+            order = self.orders.get(query.get("id", ""))
+            return (200, {"order": order}) if order else (404, error("unknown_order", "No such order."))
+        return 404, error("not_found", "No such endpoint.")
+
+
+CONFLICTS = {"out_of_stock", "price_changed", "coupon_used_up", "idempotency_key_reused"}
+
+
+def parse_body(body):
+    if len(body) > MAX_BODY:
+        raise CartError("too_large", "Request too large.")
+    try:
+        data = json.loads(body or b"{}")
+    except ValueError:
+        raise CartError("bad_json", "The request is not valid JSON.") from None
+    if not isinstance(data, dict):
+        raise CartError("bad_json", "The request must be a JSON object.")
+    return data
+
+
+def int_or(value, default):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def item_json(item):
+    data = asdict(item)
+    data["components"] = [{"sku": s, "qty": q} for s, q in item.components]
+    data["in_stock"] = (item.stock or 0) > 0
+    data["low_stock"] = 0 < (item.stock or 0) <= 10
+    data.pop("stock")  # exact stock levels are not shown to the public
+    return data
+
+
+def error(code, message, **details):
+    return {"error": {"code": code, "message": message, **details}}
+
+
+def make_handler(app, extra_headers=()):
+    """A BaseHTTPRequestHandler class for http.server and for Vercel's Python runtime."""
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"  # keep-alive, so a busy client does not open a connection per request
+        server_version, sys_version = "daily-brew-cart", ""
+
+        def do_GET(self):
+            self._serve("GET", b"")
+
+        def do_POST(self):
+            length = int(self.headers.get("content-length") or 0)
+            if length > MAX_BODY:
+                if length <= DRAIN_LIMIT:  # read it first, or the client sees a reset instead of the 413
+                    self.rfile.read(length)
+                self._send(413, error("too_large", "Request too large."), 0)
+                self.close_connection = True
+                return
+            if (self.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
+                self.rfile.read(length)
+                return self._send(415, error("json_only", "Send JSON."), 0)
+            self._serve("POST", self.rfile.read(length))
+
+        def _serve(self, method, body):
+            started = time.perf_counter()
+            ip = (self.headers.get("x-forwarded-for") or self.client_address[0]).split(",")[0].strip()
+            status, payload = app.handle(method, self.path, body, ip)
+            self._send(status, payload, time.perf_counter() - started)
+
+        def _send(self, status, payload, seconds):
+            data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            self.send_response(status)
+            self.send_header("content-type", "application/json; charset=utf-8")
+            self.send_header("content-length", str(len(data)))
+            self.send_header("cache-control", "no-store")
+            self.send_header("server-timing", f"app;dur={seconds * 1000:.1f}")
+            for key, value in extra_headers:
+                self.send_header(key, value)
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):  # one line per request would slow a load test; errors still surface
+            pass
+
+    return Handler

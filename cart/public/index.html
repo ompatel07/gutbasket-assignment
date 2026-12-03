@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Brew: cart and checkout</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Daily Brew cart</h1>
+  <p>Search a catalog of thousands of SKUs, add products and packages, try coupon codes such as BREW15,
+     FLAT100 or BUNDLE10, and check out. Prices are worked out on the server in paise; every number is live.</p>
+</div></header>
+
+<main class="wrap layout">
+  <section class="shop" aria-label="Products">
+    <label class="search">
+      <span class="sr">Search products</span>
+      <input type="search" id="q" placeholder="Search by name or SKU, e.g. hazelnut or IN-000" autocomplete="off">
+    </label>
+    <p class="muted small" id="status">Loading…</p>
+    <h2>Packages</h2>
+    <ul class="grid" id="bundles"></ul>
+    <h2 id="results-title">Products</h2>
+    <ul class="grid" id="results"></ul>
+    <button type="button" class="ghost" id="more" hidden>Load more</button>
+  </section>
+
+  <a class="cart-jump" id="jump" href="#cart" hidden>View cart</a>
+  <aside class="cart" id="cart" aria-label="Your cart">
+    <h2>Your cart <span class="muted small" id="count"></span></h2>
+    <ul class="lines" id="lines"></ul>
+    <p class="muted" id="empty">Your cart is empty.</p>
+
+    <form id="coupon-form" class="row">
+      <input type="text" id="coupon" placeholder="Coupon code" maxlength="30" autocomplete="off" aria-label="Coupon code">
+      <button class="ghost" type="submit">Apply</button>
+    </form>
+    <fieldset class="row payment">
+      <legend class="sr">Payment</legend>
+      <label><input type="radio" name="payment" value="prepaid" checked> Pay online</label>
+      <label><input type="radio" name="payment" value="cod"> Cash on delivery</label>
+    </fieldset>
+
+    <dl class="totals" id="totals"></dl>
+    <ul class="problems" id="problems"></ul>
+
+    <label class="customer">Email or phone
+      <input type="text" id="customer" maxlength="64" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <button type="button" class="buy" id="buy" disabled>Place order</button>
+    <p class="note" id="result" aria-live="polite"></p>
+    <p class="muted small" id="timing"></p>
+  </aside>
+</main>
+<footer class="wrap muted small">Daily Brew is a made-up brand. This is a demo shop: no payment is taken.</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-03",
+  "machine": "8 CPU threads, Python 3.13.7, SQLite 3.50.4",
+  "workers": 200,
+  "servers": 4,
+  "client_processes": 4,
+  "hot_skus": 20,
+  "hot_stock_each": 50,
+  "limited_coupon_uses": 200,
+  "big_catalog": {
+    "products": 100000,
+    "packages": 1003,
+    "coupons": 506,
+    "build_seconds": 1.15,
+    "database_mb": 41.6,
+    "sku_lookup": {
+      "count": 10000,
+      "p50_ms": 0.03,
+      "p95_ms": 0.06,
+      "p99_ms": 0.09,
+      "max_ms": 3.04
+    },
+    "search": {
+      "count": 2000,
+      "p50_ms": 3.57,
+      "p95_ms": 18.79,
+      "p99_ms": 21.19,
+      "max_ms": 45.49
+    },
+    "cart_quote_1_to_20_lines": {
+      "count": 5000,
+      "p50_ms": 0.23,
+      "p95_ms": 0.48,
+      "p99_ms": 0.75,
+      "max_ms": 15.74
+    }
+  },
+  "quote_rate": 300,
+  "order_rate": 100,
+  "steady_seconds": 10,
+  "steady_cart_quotes": {
+    "requests": 3000,
+    "seconds": 9.99,
+    "per_second": 300,
+    "latency": {
+      "count": 3000,
+      "p50_ms": 3.24,
+      "p95_ms": 4.98,
+      "p99_ms": 6.98,
+      "max_ms": 25.7
+    },
+    "server_time": {
+      "count": 3000,
+      "p50_ms": 1.7,
+      "p95_ms": 3.2,
+      "p99_ms": 4.2,
+      "max_ms": 11.0
+    },
+    "first_connection": {
+      "count": 200,
+      "p50_ms": 8.34,
+      "p95_ms": 56.45,
+      "p99_ms": 127.35,
+      "max_ms": 182.81
+    },
+    "outcomes": {
+      "200": 3000
+    }
+  },
+  "steady_checkouts": {
+    "requests": 1050,
+    "seconds": 10.49,
+    "per_second": 100,
+    "latency": {
+      "count": 1050,
+      "p50_ms": 4.59,
+      "p95_ms": 8.63,
+      "p99_ms": 19.62,
+      "max_ms": 26.99
+    },
+    "server_time": {
+      "count": 1050,
+      "p50_ms": 2.8,
+      "p95_ms": 6.0,
+      "p99_ms": 16.3,
+      "max_ms": 24.8
+    },
+    "first_connection": {
+      "count": 200,
+      "p50_ms": 12.57,
+      "p95_ms": 27.66,
+      "p99_ms": 29.1,
+      "max_ms": 29.36
+    },
+    "outcomes": {
+      "200": 44,
+      "201": 777,
+      "422 cod_limit": 144,
+      "422 coupon_already_used": 47,
+      "422 coupon_minimum": 4,
+      "422 coupon_not_applicable": 34
+    }
+  },
+  "cart_quotes_under_load": {
+    "requests": 10000,
+    "seconds": 2.33,
+    "per_second": 4295,
+    "latency": {
+      "count": 10000,
+      "p50_ms": 21.16,
+      "p95_ms": 81.29,
+      "p99_ms": 116.63,
+      "max_ms": 229.73
+    },
+    "server_time": {
+      "count": 10000,
+      "p50_ms": 1.7,
+      "p95_ms": 9.4,
+      "p99_ms": 18.4,
+      "max_ms": 81.8
+    },
+    "first_connection": {
+      "count": 200,
+      "p50_ms": 9.09,
+      "p95_ms": 24.41,
+      "p99_ms": 38.1,
+      "max_ms": 38.78
+    },
+    "outcomes": {
+      "200": 10000
+    }
+  },
+  "checkouts_under_load": {
+    "requests": 10500,
+    "seconds": 12.97,
+    "per_second": 810,
+    "latency": {
+      "count": 10500,
+      "p50_ms": 202.65,
+      "p95_ms": 492.37,
+      "p99_ms": 1218.83,
+      "max_ms": 6135.99
+    },
+    "server_time": {
+      "count": 10500,
+      "p50_ms": 201.8,
+      "p95_ms": 491.7,
+      "p99_ms": 1217.9,
+      "max_ms": 6135.1
+    },
+    "first_connection": {
+      "count": 200,
+      "p50_ms": 10.75,
+      "p95_ms": 51.1,
+      "p99_ms": 69.79,
+      "max_ms": 69.94
+    },
+    "outcomes": {
+      "200": 346,
+      "201": 6583,
+      "409 coupon_used_up": 866,
+      "409 out_of_stock": 415,
+      "422 cod_limit": 1277,
+      "422 coupon_already_used": 513,
+      "422 coupon_minimum": 22,
+      "422 coupon_not_applicable": 478
+    }
+  },
+  "checks": {
+    "negative_stock": 0,
+    "skus_where_sold_units_do_not_match_stock_change": 0,
+    "coupons_used_beyond_their_limit": 0,
+    "coupons_whose_count_differs_from_redemptions": 0,
+    "once_per_customer_coupons_used_twice": 0,
+    "orders_whose_total_does_not_add_up": 0,
+    "retried_keys_with_more_than_one_order": 0,
+    "orders_in_database": 7360,
+    "distinct_successful_keys": 7360,
+    "hot_skus_sold_out": 20
+  }
+}

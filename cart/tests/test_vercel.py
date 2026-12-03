@@ -70,6 +70,12 @@ def test_wsgi_prices_and_places_orders(server):
     assert (first[0], again[0]) == (201, 200) and first[2]["order"]["id"] == again[2]["order"]["id"]
 
 
+def test_every_answer_names_the_server_copy(server, app):
+    """On Vercel each copy has its own demo database; the test page uses this to explain results."""
+    assert request(server, "GET", "/api/health")[1].getheader("x-shop-copy") == app.copy
+    assert len(app.copy) == 8 and App.__init__  # a fresh random id per running copy
+
+
 def test_wsgi_refuses_bad_requests(server):
     assert request(server, "POST", "/api/price", "lines=1", kind="text/plain")[0] == 415
     assert request(server, "POST", "/api/price", "x" * (api.MAX_BODY + 1))[0] == 413

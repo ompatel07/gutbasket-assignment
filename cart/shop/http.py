@@ -18,6 +18,7 @@ Errors are {"error": {"code", "message", ...}} with a stable code the page can a
 import json
 import threading
 import time
+import uuid
 from collections import OrderedDict, deque
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler
@@ -74,6 +75,9 @@ class App:
         self.orders = Orders(self.db, self.catalog)
         self.limiter = RateLimiter() if limit else None
         self._checked = (0, None)  # (expires_at, the last package check)
+        # Which running copy answered (sent as X-Shop-Copy). On Vercel each copy has its own demo
+        # database, so the test page uses this to explain results that need one shared database.
+        self.copy = uuid.uuid4().hex[:8]
 
     def handle(self, method, url, body=b"", ip="local"):
         """(status, payload) for one request. Never raises: unexpected errors become a 500 without details."""
@@ -300,6 +304,7 @@ def make_handler(app, extra_headers=(), trust_proxy=False, workers=WORKERS, queu
             if status == 503:
                 self.send_header("retry-after", "1")
             self.send_header("server-timing", f"app;dur={seconds * 1000:.1f}")
+            self.send_header("x-shop-copy", app.copy)
             for key, value in extra_headers:
                 self.send_header(key, value)
             self.end_headers()
@@ -346,7 +351,7 @@ def wsgi(app, trust_proxy=True):
         start_response(f"{status} {REASONS.get(status, 'OK')}", [
             ("content-type", "application/json; charset=utf-8"), ("content-length", str(len(data))),
             ("cache-control", cache_control(method, url, status)),
-            ("server-timing", f"app;dur={(time.perf_counter() - started) * 1000:.1f}")])
+            ("server-timing", f"app;dur={(time.perf_counter() - started) * 1000:.1f}"), ("x-shop-copy", app.copy)])
         return [data]
 
     return application

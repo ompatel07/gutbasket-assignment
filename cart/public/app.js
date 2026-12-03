@@ -58,7 +58,7 @@ async function api(name, path, body) {
   let data;
   try { data = await res.json(); }
   catch (e) { if (e.name === "AbortError") throw e; throw new ServerDown(res.status); }   // an error page, not the API
-  return { status: res.status, data, ms: timing ? parseFloat(timing.split("dur=")[1]) : null };
+  return { status: res.status, data, ms: timing ? parseFloat(timing.split("dur=")[1]) : null, copy: res.headers.get("x-shop-copy") };
 }
 
 class ServerDown extends Error {
@@ -501,6 +501,7 @@ async function placeOrder(button, result) {
       customer_id: state.customer, idempotency_key: state.checkoutKey, expected_total_paise: state.quote?.total_paise });
     if (status === 201 || status === 200) {
       state.cart = {}; state.checkoutKey = null; state.quote = null; state.coupon = ""; save(); drawCount();
+      state.lastOrder = data.order;   // the receipt shows this, so it never depends on which server copy answers next
       location.hash = `#/order/${data.order.id}`;
       return;
     }
@@ -518,10 +519,13 @@ async function placeOrder(button, result) {
 async function orderPage(token, id) {
   const v = page("Thank you");
   try {
-    const { status, data } = await api("receipt", `/api/orders?id=${encodeURIComponent(id)}`);
-    if (token !== nav) return;
-    if (status !== 200) { v.append(el("p", "callout", "No such order on this server. On the hosted demo each server copy keeps its own orders.")); return; }
-    const o = data.order;
+    let o = state.lastOrder?.id === id ? state.lastOrder : null;
+    if (!o) {
+      const { status, data } = await api("receipt", `/api/orders?id=${encodeURIComponent(id)}`);
+      if (token !== nav) return;
+      if (status !== 200) { v.append(el("p", "callout", "No such order on this server. On the hosted demo each server copy keeps its own orders.")); return; }
+      o = data.order;
+    }
     v.append(el("p", "note ok", `Order ${o.id} is placed: ${rupees(o.total_paise)}, ${o.payment === "cod" ? "cash on delivery" : "paid online"}.`));
     const list = el("ul", "lines receipt");
     o.lines.forEach(l => {
@@ -609,24 +613,44 @@ async function runChecks(scenarios, report, button) {
   } catch (e) { rows.push({ ok: false, title: "Package checks", detail: String(e) }); }
   rows.push(await doubleClick());
   report.textContent = "";
-  const passed = rows.filter(r => r.ok).length;
+  const passed = rows.filter(r => r.ok === true).length, skipped = rows.filter(r => r.ok === null).length;
   const ms = rows.map(r => r.ms).filter(x => x != null).sort((a, b) => a - b);
-  report.append(el("p", passed === rows.length ? "note ok" : "note bad",
-    `${passed} of ${rows.length} checks passed in ${Math.round(performance.now() - started)} ms` + (ms.length ? ` (server work per cart: typically ${ms[Math.floor(ms.length / 2)]} ms).` : ".")));
+  report.append(el("p", passed + skipped === rows.length ? "note ok" : "note bad",
+    `${passed} of ${rows.length - skipped} checks passed` + (skipped ? ` (${skipped} not possible on this hosting, explained below)` : "") +
+    ` in ${Math.round(performance.now() - started)} ms` + (ms.length ? ` (server work per cart: typically ${ms[Math.floor(ms.length / 2)]} ms).` : ".")));
   const table = el("ul", "results");
-  rows.forEach(r => { const li = el("li", r.ok ? "pass" : "fail"); li.append(el("strong", "", (r.ok ? "✓ " : "✗ ") + r.title), el("span", "small", " " + r.detail)); table.append(li); });
+  rows.forEach(r => {
+    const li = el("li", r.ok === true ? "pass" : r.ok === null ? "skip" : "fail");
+    li.append(el("strong", "", (r.ok === true ? "✓ " : r.ok === null ? "– " : "✗ ") + r.title), el("span", "small", " " + r.detail));
+    table.append(li);
+  });
   report.append(table);
   button.disabled = false;
 }
 
 async function doubleClick() {
   // Two identical checkouts sent at the same moment with the same key must make one order.
+  const title = "A double-clicked checkout makes one order";
   const body = { lines: [{ sku: "CB-CLS-6", qty: 1 }], customer_id: "selfcheck@example.com", payment: "prepaid", idempotency_key: crypto.randomUUID() };
   try {
     const [a, b] = await Promise.all([api("dbl:1", "/api/orders", body), api("dbl:2", "/api/orders", body)]);
-    const ids = new Set([a.data.order?.id, b.data.order?.id]);
-    const ok = ids.size === 1 && !ids.has(undefined) && [a.status, b.status].sort().join() === "200,201";
-    return { ok, title: "A double-clicked checkout makes one order", detail: ok ? `both answers name ${[...ids][0]}; one created it (201), the other was told it already exists (200)` : `got ${a.status} and ${b.status}` };
+    const first = a.status === 201 ? a : b;
+    if (a.copy === b.copy) {
+      const ids = new Set([a.data.order?.id, b.data.order?.id]);
+      const ok = ids.size === 1 && !ids.has(undefined) && [a.status, b.status].sort().join() === "200,201";
+      return { ok, title, detail: ok ? `both answers name ${[...ids][0]}; one created it (201), the other was told it already exists (200)` : `got ${a.status} and ${b.status}` };
+    }
+    // The two clicks reached two copies of the demo server, and on this free hosting every copy has its
+    // own database. Send the same checkout again until it reaches the copy that took the order: that
+    // copy must answer "already placed" with the same order number.
+    for (let i = 0; i < 12; i++) {
+      const again = await api("dbl:again" + i, "/api/orders", body);
+      if (again.copy === first.copy) {
+        const ok = again.status === 200 && again.data.replayed && again.data.order?.id === first.data.order?.id;
+        return { ok, title, detail: ok ? `the two clicks reached two separate demo copies (each has its own database here; a real shop shares one), so the check was repeated on the copy that took order ${first.data.order.id}: it answered "already placed" with the same order` : `the copy that took the order answered ${again.status}` };
+      }
+    }
+    return { ok: null, title, detail: "the two clicks reached two separate demo copies, each with its own database on this hosting, and a repeat never reached the first copy again. With one shared database, as in production, this cannot happen; the automated tests prove it with real threads" };
   } catch (e) { return { ok: false, title: "Double-click check", detail: String(e) }; }
 }
 

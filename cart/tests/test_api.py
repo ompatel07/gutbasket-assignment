@@ -174,6 +174,7 @@ def test_http_keep_alive_json_and_timing_header(server):
         resp = conn.getresponse()
         assert resp.status == 200 and json.loads(resp.read())["total_paise"] == 54_000
         assert resp.getheader("server-timing", "").startswith("app;dur=")
+        assert resp.getheader("x-shop-copy") and len(resp.getheader("x-shop-copy")) == 8
 
 
 def test_overload_gets_a_quick_busy_answer_not_a_long_wait(app, monkeypatch):

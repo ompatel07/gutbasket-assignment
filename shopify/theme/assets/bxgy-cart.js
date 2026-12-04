@@ -1,0 +1,164 @@
+/**
+ * Daily Brew: free items for Buy X Get Y offers in Horizon's cart drawer.
+ *
+ * Shopify applies a Buy X Get Y discount only when the "get" item is already in the cart, so a customer
+ * who buys a French Press but never adds the mug never gets the free mug. This adds a FREE item by itself
+ * when the cart qualifies, and takes it out again when the cart no longer does. A half-price item is
+ * never added for the customer: the drawer shows a one-click button for it (snippets/bxgy-progress.liquid).
+ *
+ * Speed rules:
+ *   - It decides from the cart the theme already received with its own update: no extra fetch.
+ *   - It sends a request only when a free item has to change, and that request asks Shopify for the
+ *     redrawn cart at the same time (Section Rendering API), so there is no second round trip.
+ *   - One sync at a time, always from the newest cart: rapid taps cannot add a gift twice.
+ *   - It never blocks the drawer: it runs after the theme's own update has finished.
+ *
+ * The rules and the queue are in bxgy-core.js (tested in Node); this file connects them to the page.
+ * The offers come from snippets/bxgy-data.liquid, generated from shopify/catalog.py.
+ */
+import { CartLinesUpdateEvent, StandardEvents } from '@shopify/events';
+import { codesAfter, createSyncer, merge, refusedCode } from './bxgy-core.js'; // theme.py puts bxgy-core.js here on upload
+
+const SOURCE = 'bxgy-cart';
+const data = JSON.parse(document.getElementById('bxgy-data')?.textContent || '{}');
+let known = Array.isArray(data.cart) ? data.cart : []; // the latest cart lines seen, for the item count
+let announcing = false; // true while we tell the theme about our own change: that is not a new change
+
+/** /cart/add.js and so on, under the store's locale root (/en-in/ and so on). */
+function route(name) {
+  return `${window.Shopify?.routes?.root || '/'}cart/${name}.js`;
+}
+
+/** Every cart section on this page (the drawer, and the cart page's own list when it is open). */
+function sectionIds() {
+  const ids = [...document.querySelectorAll('cart-items-component[data-section-id]')].map((el) => el.dataset.sectionId);
+  return [...new Set(ids)].join(',') || 'cart-drawer-section';
+}
+
+async function post(name, body) {
+  const response = await fetch(route(name), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ ...body, sections: sectionIds(), sections_url: window.location.pathname }),
+  });
+  return { ok: response.ok, json: await response.json() };
+}
+
+async function read() {
+  const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart.js`, { headers: { Accept: 'application/json' } });
+  return (await response.json()).items;
+}
+
+/** Tells the theme about the change, the same way its own components do: it redraws the cart from the
+ * returned HTML (or fetches it, when there is none) and updates the cart bubble. */
+function announce(json, lines) {
+  const fullCart = json && Array.isArray(json.items) && 'item_count' in json ? json : null;
+  known = lines;
+  const itemCount = fullCart ? fullCart.item_count : lines.reduce((sum, line) => sum + line.quantity, 0);
+  announcing = true; // dispatchEvent runs the listeners right away, our own one included
+  try {
+    document.dispatchEvent(
+      new CartLinesUpdateEvent({
+        action: 'update',
+        context: 'cart',
+        lines: [],
+        promise: Promise.resolve({
+          cart: fullCart ? CartLinesUpdateEvent.createCartFromAjaxResponse(fullCart) : null,
+          detail: { sections: json?.sections, items: lines, itemCount, source: SOURCE, didError: false },
+        }),
+      })
+    );
+  } finally {
+    announcing = false;
+  }
+}
+
+const syncer = createSyncer({
+  offers: (data.offers || []).filter((offer) => offer.kind === 'gift'),
+  post,
+  read,
+  announce,
+  onError: (error) => console.error('bxgy-cart', error),
+});
+
+// The theme announces a cart change when its request starts and resolves it with the new cart.
+document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
+  if (announcing || !event.promise) return;
+  const ticket = syncer.begin();
+  event.promise.then(
+    (result) => {
+      syncer.finish();
+      const detail = result?.detail;
+      if (!detail || detail.didError || !Array.isArray(detail.items)) return;
+      known = detail.items;
+      syncer.schedule(detail.items, ticket);
+    },
+    () => syncer.finish()
+  );
+});
+
+// "Add at half price" buttons in the drawer (they survive the drawer being redrawn: one listener here).
+document.addEventListener('click', async (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-bxgy-add]') : null;
+  if (!button) return;
+  event.preventDefault();
+  button.disabled = true;
+  syncer.begin(); // a cart change like any other: carts read meanwhile are not trusted
+  let answer = { ok: false };
+  try {
+    answer = await post('add', { items: [{ id: Number(button.dataset.bxgyAdd), quantity: 1 }] });
+  } catch (error) {
+    console.error('bxgy-cart', error); // offline or a bad answer: let the shopper try again
+  } finally {
+    syncer.finish();
+  }
+  if (!answer.ok) {
+    button.disabled = false;
+    return;
+  }
+  announce(answer.json, merge(known, answer.json.items || []));
+  syncer.schedule(null); // the new item may earn another free item: check against the real cart
+});
+
+/** The codes in the cart now: from the cart itself, or from the drawer's pills if the cart does not list them. */
+async function currentCodes() {
+  const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart.js`, { headers: { Accept: 'application/json' } });
+  const cart = await response.json();
+  if (Array.isArray(cart.discount_codes)) return cart.discount_codes.map((d) => d.code);
+  return [...document.querySelectorAll('.cart-discount__pill[data-discount-code]')].map((el) => el.dataset.discountCode);
+}
+
+// "Apply BREW10" buttons in the drawer's coupon list. One request to apply; if Shopify refuses the code
+// (the cart changed meanwhile), a second one puts the codes back as they were.
+document.addEventListener('click', async (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-bxgy-code]') : null;
+  if (!button) return;
+  event.preventDefault();
+  const code = button.dataset.bxgyCode;
+  button.disabled = true;
+  syncer.begin(); // a cart change like any other
+  let answer = { ok: false };
+  let refused = false;
+  try {
+    const before = await currentCodes();
+    answer = await post('update', { discount: codesAfter(before, code, data.coupons || []).join(',') });
+    refused = answer.ok && refusedCode(answer.json, code);
+    if (refused) answer = await post('update', { discount: before.join(',') });
+  } catch (error) {
+    console.error('bxgy-cart', error); // offline or a bad answer: let the shopper try again
+  } finally {
+    syncer.finish();
+  }
+  if (!answer.ok) {
+    button.disabled = false;
+    return;
+  }
+  announce(answer.json, answer.json.items || known);
+  if (refused) {
+    const again = document.querySelector(`[data-bxgy-code="${code}"]`); // the redrawn button
+    if (again) again.textContent = 'Not for this cart yet';
+  }
+});
+
+// A cart kept from an earlier visit may already qualify: put it right once, without fetching anything.
+if (known.length) syncer.schedule(known, syncer.pageTicket());

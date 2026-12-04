@@ -1,0 +1,191 @@
+// Tests for the Buy X Get Y rules and the free-item queue (shopify/theme/assets/bxgy-core.js).
+// Offline, no store needed:  node --test "shopify/tests/*.test.mjs"
+// A longer run that saves its numbers: node shopify/tests/soak.mjs
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { codesAfter, createSyncer, giftOf, merge, plan, refusedCode, wanted } from '../theme/assets/bxgy-core.js';
+import { FakeShop, randomFrom } from './fake_shop.mjs';
+import { session, storeOffers, storeProducts, totals } from './shoppers.mjs';
+
+// Variant ids for the test, named after the real products.
+const V = { PRESS: 101, MUG: 102, HZL: 201, VAN: 202, CLS: 203, MOC: 204, OAT: 205, MOKA: 301, ESP: 302,
+  GRINDER: 401, SCALE: 402, SCOOP: 501, LOT1: 9001, LOT2: 9002, LOT3: 9003 };
+const LOTS = 'Single-origin lots';
+const TYPES = { [V.LOT1]: LOTS, [V.LOT2]: LOTS, [V.LOT3]: LOTS };
+const OFFERS = [
+  { id: 'press-mug', kind: 'gift', percent: 100, buy: { ids: [V.PRESS] }, buy_qty: 1, get: V.MUG, get_qty: 1, limit: 1 },
+  { id: 'cold-brew-3-classic', kind: 'gift', percent: 100, buy: { ids: [V.HZL, V.VAN, V.MOC, V.OAT] }, buy_qty: 3,
+    get: V.CLS, get_qty: 1, limit: 2 },
+  { id: 'hazelnut-2-vanilla', kind: 'gift', percent: 100, buy: { ids: [V.HZL] }, buy_qty: 2, get: V.VAN, get_qty: 1, limit: 1 },
+  { id: 'moka-espresso', kind: 'gift', percent: 50, buy: { ids: [V.MOKA] }, buy_qty: 1, get: V.ESP, get_qty: 1, limit: 1 },
+  { id: 'lots-2-scoop', kind: 'gift', percent: 100, buy: { type: LOTS }, buy_qty: 2, get: V.SCOOP, get_qty: 1, limit: 1 },
+  { id: 'grinder-scale', kind: 'gift', percent: 100, buy: { ids: [V.GRINDER] }, buy_qty: 1, get: V.SCALE, get_qty: 1, limit: 1 },
+];
+const SOLD_OUT = { [V.SCALE]: 0 };
+
+let keys = 0;
+function line(variant_id, quantity, gift = null) {
+  keys += 1;
+  return { key: `${variant_id}:${keys}`, variant_id, quantity, product_type: TYPES[variant_id] || '',
+    properties: gift ? { _bxgy_gift: gift } : {} };
+}
+
+// --- the rules -------------------------------------------------------------------------------------
+test('a French Press earns one free mug, added with the offer tag', () => {
+  assert.deepEqual(plan([line(V.PRESS, 1)], OFFERS).add,
+    [{ id: V.MUG, quantity: 1, properties: { _bxgy_gift: 'press-mug' } }]);
+});
+
+test('the free mug goes when the French Press goes', () => {
+  const mug = line(V.MUG, 1, 'press-mug');
+  assert.deepEqual(plan([mug], OFFERS), { add: [], update: { [mug.key]: 0 } });
+});
+
+test('a mug the customer added themselves already gets the discount: nothing is added', () => {
+  assert.deepEqual(plan([line(V.PRESS, 1), line(V.MUG, 1)], OFFERS), { add: [], update: {} });
+});
+
+test('the per-order limit caps free items', () => {
+  const lines = [line(V.HZL, 9)]; // 3 sets of 3, limit 2; plus 2 hazelnut earns 1 vanilla (limit 1)
+  const { add } = plan(lines, OFFERS);
+  assert.equal(add.find((a) => a.properties._bxgy_gift === 'cold-brew-3-classic').quantity, 2);
+  assert.equal(add.find((a) => a.properties._bxgy_gift === 'hazelnut-2-vanilla').quantity, 1);
+});
+
+test('half-price items are never added for the customer', () => {
+  assert.deepEqual(plan([line(V.MOKA, 1)], OFFERS), { add: [], update: {} });
+});
+
+test('free items never count towards another offer', () => {
+  // 2 paid Hazelnut and a free Vanilla: the free Vanilla must not complete "buy 3 cold brew".
+  const lines = [line(V.HZL, 2), line(V.VAN, 1, 'hazelnut-2-vanilla')];
+  assert.equal(wanted(lines, OFFERS[1]), 0);
+  assert.deepEqual(plan(lines, OFFERS), { add: [], update: {} });
+});
+
+test('a group offer matches every product of its type, whatever the product', () => {
+  assert.equal(wanted([line(V.LOT1, 1), line(V.LOT3, 1)], OFFERS[4]), 1);
+  assert.equal(wanted([line(V.LOT1, 1)], OFFERS[4]), 0);
+});
+
+test('two free lines for one offer are folded into one', () => {
+  const a = line(V.MUG, 1, 'press-mug');
+  const b = line(V.MUG, 1, 'press-mug');
+  assert.deepEqual(plan([line(V.PRESS, 1), a, b], OFFERS).update, { [a.key]: 1, [b.key]: 0 });
+});
+
+test('a sold-out free item is skipped instead of retried', () => {
+  assert.deepEqual(plan([line(V.GRINDER, 1)], OFFERS, new Set(['grinder-scale'])), { add: [], update: {} });
+});
+
+test('merge replaces lines /cart/add.js sent back and appends new ones', () => {
+  const press = line(V.PRESS, 1);
+  const mug = line(V.MUG, 1, 'press-mug');
+  const merged = merge([press, mug], [{ ...mug, quantity: 2 }, line(V.ESP, 1)]);
+  assert.deepEqual(merged.map((l) => [l.variant_id, l.quantity]), [[V.PRESS, 1], [V.MUG, 2], [V.ESP, 1]]);
+});
+
+test('giftOf reads the tag from cart lines and from the page data', () => {
+  assert.equal(giftOf({ properties: { _bxgy_gift: 'x' } }), 'x');
+  assert.equal(giftOf({ gift: 'y' }), 'y');
+  assert.equal(giftOf({ properties: {} }), null);
+});
+
+// --- the queue against a cart with random delays ---------------------------------------------------------
+const SESSIONS = 400;
+
+test(`${SESSIONS} fast shoppers with crossing requests: every free item is right at the end`, async () => {
+  const buyable = [V.PRESS, V.MUG, V.HZL, V.VAN, V.CLS, V.MOC, V.OAT, V.MOKA, V.ESP, V.GRINDER, V.LOT1, V.LOT2, V.LOT3];
+  const runs = await Promise.all(Array.from({ length: SESSIONS }, (_, i) =>
+    session(i + 1, { offers: OFFERS, types: TYPES, stock: SOLD_OUT, buyable })));
+  const failures = runs.map((r, i) => r.problems.length && `seed ${i + 1}: ${r.problems.join('; ')}`).filter(Boolean);
+  assert.deepEqual(failures.slice(0, 5), []);
+  const total = totals(runs);
+  const extra = (total.add + total.update + total.read) / total.customer;
+  console.log(`  ${SESSIONS} sessions, ${total.customer} shopper requests; ours: ${total.add} adds, ${total.update} updates, ` +
+    `${total.read} re-reads (${extra.toFixed(2)} per shopper request)`);
+  assert.ok(extra < 1, 'the queue must send fewer requests than the shopper');
+});
+
+test('a burst of 6 quick taps ends with exactly 2 free Classic and 1 free Vanilla', async () => {
+  const shop = new FakeShop({ latency: 15, random: randomFrom(42) });
+  const syncer = createSyncer({ offers: OFFERS, post: shop.post, read: shop.read, announce: () => {} });
+  const change = async (action) => {
+    const ticket = syncer.begin();
+    const lines = await action();
+    syncer.finish();
+    syncer.schedule(lines, ticket);
+  };
+  await change(() => shop.customerAdd(V.HZL, 1));
+  const key = shop.lines[0].key;
+  // Horizon sends the shopper's changes one after another; the queue's own requests run between them.
+  for (const quantity of [2, 3, 4, 5, 6]) await change(() => shop.customerSet(key, quantity));
+  await syncer.idle();
+  assert.equal(shop.units(V.HZL), 6); // the shopper's 6 Hazelnut packs (free items are other products)
+  const free = (offer) => shop.lines.filter((l) => giftOf(l) === offer).reduce((s, l) => s + l.quantity, 0);
+  assert.equal(free('cold-brew-3-classic'), 2);
+  assert.equal(free('hazelnut-2-vanilla'), 1);
+  assert.ok(shop.calls.add + shop.calls.update <= 4, `took ${shop.calls.add + shop.calls.update} writes`);
+});
+
+test('a sold-out free item is asked for once, then left alone', async () => {
+  const shop = new FakeShop({ stock: SOLD_OUT, latency: 2 });
+  const syncer = createSyncer({ offers: OFFERS, post: shop.post, read: shop.read, announce: () => {} });
+  const change = async (action) => {
+    const ticket = syncer.begin();
+    const lines = await action();
+    syncer.finish();
+    syncer.schedule(lines, ticket);
+    await syncer.idle();
+  };
+  await change(() => shop.customerAdd(V.GRINDER, 1));
+  for (let i = 0; i < 5; i += 1) await change(() => shop.customerAdd(V.PRESS, 1));
+  assert.equal(shop.calls.add, 2); // the scale once (refused), the mug once
+  assert.ok(syncer.unavailable.has('grinder-scale'));
+  assert.ok(shop.lines.some((l) => giftOf(l) === 'press-mug'));
+});
+
+// --- speed --------------------------------------------------------------------------------------------
+test('deciding stays far under a millisecond with 25 offers and a 100-line cart', () => {
+  const offers = Array.from({ length: 25 }, (_, i) => (i % 2
+    ? { id: `t${i}`, kind: 'gift', percent: 100, buy: { type: LOTS }, buy_qty: 2, get: 7000 + i, get_qty: 1, limit: 1 }
+    : { id: `i${i}`, kind: 'gift', percent: 100, buy: { ids: Array.from({ length: 6 }, (_, k) => 100 + i * 6 + k) },
+      buy_qty: 2, get: 7000 + i, get_qty: 1, limit: 1 }));
+  const types = {};
+  const lines = Array.from({ length: 100 }, (_, i) => {
+    const id = i % 3 ? 100 + i : 9000 + i;
+    if (!(i % 3)) types[id] = LOTS;
+    return { ...line(id, 1 + (i % 4)), product_type: types[id] || '' };
+  });
+  const rounds = 5000;
+  const start = performance.now();
+  for (let i = 0; i < rounds; i += 1) plan(lines, offers);
+  const each = (performance.now() - start) / rounds;
+  console.log(`  plan(): ${(each * 1000).toFixed(1)} microseconds for 100 lines x 25 offers`);
+  assert.ok(each < 1, `${each} ms`);
+});
+
+// --- coupon codes ------------------------------------------------------------------------------------------
+test('applying an order coupon replaces the other order coupon and keeps every other code', () => {
+  const order = ['SAVE5', 'BREW10', 'BREW15'];
+  assert.deepEqual(codesAfter([], 'BREW10', order), ['BREW10']);
+  assert.deepEqual(codesAfter(['FREESHIP', 'save5'], 'BREW10', order), ['FREESHIP', 'BREW10']);
+  assert.deepEqual(codesAfter(['BREW10', 'MYCODE'], 'BREW10', order), ['MYCODE', 'BREW10'], 'never twice');
+});
+
+test('a code is refused only when Shopify says it is not applicable', () => {
+  assert.equal(refusedCode({ discount_codes: [{ code: 'brew15', applicable: false }] }, 'BREW15'), true);
+  assert.equal(refusedCode({ discount_codes: [{ code: 'BREW15', applicable: true }] }, 'BREW15'), false);
+  assert.equal(refusedCode({}, 'BREW15'), false);
+});
+
+// --- the offers the store really runs (generated by shopify/theme.py) ---------------------------------
+test('every gift offer the store runs works with crossing requests', async () => {
+  const gifts = storeOffers();
+  assert.ok(gifts.length >= 10, `${gifts.length} gift offers in the page data`);
+  assert.ok(gifts.every((o) => (o.buy.ids || o.buy.type) && Number.isInteger(o.get)), 'offers in the current format');
+  const { types, buyable } = storeProducts(gifts);
+  const runs = await Promise.all(Array.from({ length: 150 }, (_, i) =>
+    session(1000 + i, { offers: gifts, types, buyable, actions: 30 })));
+  assert.deepEqual(runs.flatMap((r) => r.problems).slice(0, 5), []);
+});

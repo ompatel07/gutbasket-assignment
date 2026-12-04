@@ -1,0 +1,16 @@
+{
+  "products_sent": 10000,
+  "products_saved": 10000,
+  "product_errors": 0,
+  "published": 9947,
+  "publish_errors": null,
+  "seconds_to_save": 1554,
+  "seconds_to_publish": null,
+  "publishing": "stopped by hand once most products were live; the rest stay saved but hidden",
+  "by_type": {
+    "Single-origin lots": 3736,
+    "Cold brew batches": 2499,
+    "Instant range": 2480,
+    "Drip bags": 1285
+  }
+}

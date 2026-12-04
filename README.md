@@ -1,7 +1,9 @@
 # Daily Brew: a cheaper Brew Buddy
 
-> **Also in this repo:** [`cart/`](cart/), the second task from the interview: a cart and checkout for
-> SKUs, packages and coupon codes, tested with 1 lakh SKUs and thousands of orders at once.
+> **Also in this repo:** [`shopify/`](shopify/), Task 2 as asked: the cart drawer of a real Shopify store
+> with 25 Buy X Get Y offers, free items added by themselves, cart suggestions and coupon codes.
+> [`cart/`](cart/) is an earlier, stand-alone cart and checkout for SKUs, packages and coupon codes,
+> tested with 1 lakh SKUs and thousands of orders at once.
 
 Part B of the take-home. The original assistant pastes the whole knowledge base into every prompt
 and always uses a big model. This version first asks whether a model is needed at all, then how

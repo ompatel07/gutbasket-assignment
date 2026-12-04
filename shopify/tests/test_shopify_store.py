@@ -1,0 +1,257 @@
+"""Offline checks of the Shopify store setup: the catalogue, the 25 offers and the theme generator.
+No store and no network: `python -m pytest -q shopify/tests` (the JavaScript has its own tests:
+`node --test "shopify/tests/*.test.mjs"`)."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import catalog  # noqa: E402
+import theme  # noqa: E402
+
+PRODUCT_SKUS = {p["sku"] for p in catalog.products()}
+GROUP_TYPES = set(catalog.TYPES.values()) | set(catalog.BIG_TYPES.values())
+IDS = {sku: 1000 + n for n, sku in enumerate(sorted(PRODUCT_SKUS))}
+TITLES = {p["sku"]: p["title"] for p in catalog.products()}
+
+
+def test_the_store_runs_25_offers_the_most_shopify_allows():
+    assert len(catalog.OFFERS) == 25
+
+
+def test_offer_ids_and_titles_are_unique():
+    assert len({o["id"] for o in catalog.OFFERS}) == 25
+    assert len({o["title"] for o in catalog.OFFERS}) == 25  # offers.py finds existing discounts by title
+
+
+@pytest.mark.parametrize("offer", catalog.OFFERS, ids=lambda o: o["id"])
+def test_every_offer_names_real_products_or_types(offer):
+    for side in (offer["buy"], offer["get"]):
+        if isinstance(side, dict):
+            assert side["type"] in GROUP_TYPES
+        else:
+            assert side and set(side) <= PRODUCT_SKUS
+
+
+@pytest.mark.parametrize("offer", [o for o in catalog.OFFERS if o["kind"] == "gift"], ids=lambda o: o["id"])
+def test_a_gift_offer_gives_one_product_that_does_not_earn_itself(offer):
+    assert isinstance(offer["get"], list) and len(offer["get"]) == 1
+    assert offer["get"][0] not in catalog.skus(offer["buy"])
+    if isinstance(offer["buy"], dict):  # the gift is not a product of the type that earns it
+        gift_type = next(p["type"] for p in catalog.products() if p["sku"] == offer["get"][0])
+        assert gift_type != offer["buy"]["type"]
+
+
+def test_only_free_or_half_price_items():
+    assert {o["get_percent"] for o in catalog.OFFERS} <= {50, 100}
+
+
+def test_the_big_range_is_10000_products_the_same_every_time():
+    first, again = catalog.big_range(), catalog.big_range()
+    assert first == again
+    assert len(first) == 10_000 and len({p["sku"] for p in first}) == 10_000
+    assert {p["type"] for p in first} == set(catalog.BIG_TYPES.values())
+    assert all(p["price_inr"] > 0 for p in first)
+    assert not {p["sku"] for p in first} & PRODUCT_SKUS
+
+
+def test_the_big_range_has_sold_out_and_nearly_gone_items():
+    stock = [p["stock"] for p in catalog.big_range()]
+    assert 100 < stock.count(0) < 400
+    assert 300 < sum(1 for s in stock if 0 < s <= 10) < 800
+
+
+def data_offers(snippet):
+    start = snippet.index('{"offers": ') + len('{"offers": ')
+    return json.loads(snippet[start:snippet.index(',\n"cart"')])
+
+
+def test_the_page_data_carries_only_gift_offers_as_json():
+    offers = data_offers(theme.data_snippet(IDS))
+    gifts = [o for o in catalog.OFFERS if o["kind"] == "gift"]
+    assert [o["id"] for o in offers] == [o["id"] for o in gifts]
+    for sent, offer in zip(offers, gifts):
+        assert sent["get"] == IDS[offer["get"][0]]
+        if isinstance(offer["buy"], dict):
+            assert sent["buy"] == {"type": offer["buy"]["type"]}  # a type, never thousands of ids
+        else:
+            assert sent["buy"] == {"ids": [IDS[s] for s in offer["buy"]]}
+
+
+def test_the_page_data_lists_cart_lines_with_their_product_type():
+    snippet = theme.data_snippet(IDS)
+    assert "item.product.type | json" in snippet and "_bxgy_gift" in snippet
+
+
+def test_the_drawer_panel_reads_the_cart_once_for_all_25_offers():
+    snippet = theme.progress_snippet(IDS, TITLES)
+    assert snippet.count("for item in cart.items") == 1
+    for offer in catalog.OFFERS:
+        assert snippet.count(offer["title"]) == 2  # its row, and the list of all offers
+
+
+def fixed_add_buttons(snippet):
+    """The variant ids written into Add buttons (not the ones Liquid fills in: add one more, suggestions)."""
+    import re
+    return {int(v) for v in re.findall(r'data-bxgy-add="(\d+)"', snippet)}
+
+
+def test_half_price_offers_get_a_button_and_free_ones_do_not():
+    snippet = theme.progress_snippet(IDS, TITLES)
+    half = [o for o in catalog.OFFERS if o["get_percent"] == 50]
+    assert fixed_add_buttons(snippet) == {IDS[o["get"][0]] for o in half}  # a free gift is added by the script
+
+
+def test_every_offer_row_has_one_tap_to_add_one_more_of_what_the_shopper_has():
+    snippet = theme.progress_snippet(IDS, TITLES)
+    for n in range(len(catalog.OFFERS)):
+        assert f"assign v{n} = item.variant_id" in snippet
+        assert f'data-bxgy-add="{{{{ v{n} }}}}"' in snippet
+
+
+def test_the_drawer_suggests_up_to_3_products_that_each_earn_a_free_gift():
+    snippet = theme.progress_snippet(IDS, TITLES)
+    assert snippet.count("all_products['") == len(theme.SUGGEST) <= 20  # Shopify allows 20 lookups a page
+    assert f"bxgy_shown >= {theme.SUGGEST_SHOWN}" in snippet
+    free_starters = {s for o in catalog.OFFERS if o["kind"] == "gift" and o["get_percent"] == 100
+                     for s in catalog.skus(o["buy"])}
+    for sku, _ in theme.SUGGEST:
+        assert sku in free_starters
+        assert f"bxgy_in_cart contains ',{catalog.handle(sku)},'" in snippet  # not suggested once it is in the cart
+
+
+def test_the_drawer_lists_each_order_coupon_with_its_minimum_in_cents():
+    snippet = theme.progress_snippet(IDS, TITLES)
+    for coupon in theme.order_coupons():
+        assert f'data-bxgy-code="{coupon["code"]}"' in snippet
+        assert f"cart.items_subtotal_price >= {coupon['minimum'] * 100}" in snippet
+    assert "FREESHIP" in snippet and 'data-bxgy-code="FREESHIP"' not in snippet  # shipping is chosen at checkout
+
+
+def test_the_page_data_names_the_order_coupons_for_the_script():
+    snippet = theme.data_snippet(IDS)
+    coupons = json.loads(snippet[snippet.index('"coupons": ') + len('"coupons": '):snippet.rindex("}")])
+    assert coupons == ["SAVE5", "BREW10", "BREW15"]
+
+
+def test_the_uploaded_script_has_the_core_inside_and_no_import_of_it():
+    script = theme.cart_script()
+    assert "export function createSyncer" in script
+    assert "./bxgy-core.js" not in script.replace("// ---- bxgy-core.js ----", "").replace("// ---- end of bxgy-core.js ----", "")
+    assert "import { CartLinesUpdateEvent, StandardEvents } from '@shopify/events';" in script
+
+
+def horizon_like():
+    """The lines of Horizon's files that the patches anchor on."""
+    return {
+        "snippets/cart-drawer.liquid": '<div>\n  <scroll-hint class="cart-drawer__items">\n</div>',
+        "snippets/cart-products.liquid": ('<div class="cart-items__quantity-controls">\n'
+                                          "{% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}\n"
+                                          "{%- if item.line_level_discount_allocations.size > 0 -%}\n"),
+        "layout/theme.liquid": "<body>\n</body>",
+    }
+
+
+def test_the_patches_lock_free_items_label_them_and_load_the_script():
+    out = {name: theme.patched(name, text) for name, text in horizon_like().items()}
+    products = out["snippets/cart-products.liquid"]
+    assert "inert" in products and "bxgy-locked" in products
+    assert "{% assign can_remove = false %}" in products
+    assert "Free with your order" in products
+    assert "render 'bxgy-progress'" in out["snippets/cart-drawer.liquid"]
+    assert "bxgy-cart.js" in out["layout/theme.liquid"] and "render 'bxgy-data'" in out["layout/theme.liquid"]
+
+
+def test_the_patches_stop_if_horizon_changed():
+    with pytest.raises(SystemExit):
+        theme.patched("layout/theme.liquid", "<body></body></body>")  # the anchor twice
+    with pytest.raises(SystemExit):
+        theme.patched("snippets/cart-drawer.liquid", "no anchor here")
+
+
+def test_the_patches_stop_if_the_original_was_already_edited():
+    with pytest.raises(SystemExit):
+        theme.patched("layout/theme.liquid", "{% render 'bxgy-data' %}</body>")
+
+
+# --- the store's look (look.py): offline, with stand-ins for Horizon's JSON and the store's products --------
+import look  # noqa: E402
+
+SHOP = {p["sku"]: {"handle": catalog.handle(p["sku"]), "title": p["title"], "image": f"https://cdn.example/{p['sku']}.png",
+                   "variant": IDS[p["sku"]]} for p in catalog.products()}
+COLLECTIONS = {title: title.lower().replace(" ", "-") for title in GROUP_TYPES}
+
+
+def horizon_index():
+    text_block = {"type": "text", "settings": {"text": "<p>Browse our latest products</p>", "type_preset": "h2"}, "blocks": {}}
+    button = {"type": "button", "settings": {"label": "Shop all", "link": "shopify://collections/all", "style_class": "button-custom"}, "blocks": {}}
+    product_list = {"type": "product-list", "settings": {"collection": "all", "max_products": 8}, "blocks": {"static-header": {
+        "type": "_product-list-content", "blocks": {"t": {"type": "_product-list-text", "settings": {"text": "<h3>x</h3>"}}}}}}
+    return {"sections": {"hero_1": {"type": "hero", "blocks": {"text_1": text_block, "button_1": button},
+                                    "block_order": ["text_1", "button_1"], "settings": {}},
+                         "list_1": product_list}, "order": ["hero_1", "list_1"]}
+
+
+def test_the_home_page_shows_the_offers_right_under_the_banner():
+    index = look.home(horizon_index(), "shopify://shop_images/daily-brew-hero.png")
+    assert index["order"][:2] == ["hero_1", "bxgy_offers"]
+    assert index["sections"]["bxgy_offers"]["type"] == "bxgy-offers"
+    hero = index["sections"]["hero_1"]
+    assert hero["settings"]["image_1"] == "shopify://shop_images/daily-brew-hero.png"
+    assert hero["block_order"] == ["text_1", "bxgy_lead", "bxgy_offers_button", "button_1"]
+    assert hero["blocks"]["bxgy_offers_button"]["settings"]["link"] == "/#offers"
+    rows = [index["sections"][k] for k in index["order"][2:]]
+    assert rows and all(r["type"] == "product-list" for r in rows)
+    assert horizon_index()["sections"]["list_1"]["settings"]["collection"] == "all"  # the original is not changed
+
+
+def test_the_home_offers_section_has_a_card_for_every_offer_and_every_coupon():
+    section = look.offers_section(SHOP, COLLECTIONS, {p: f"https://cdn.example/range-{p}.png" for p in look.BIG_PREFIX})
+    for offer in catalog.OFFERS:
+        assert offer["title"] in section
+    for coupon in catalog.COUPONS:
+        assert f"<code>{coupon['code']}</code>" in section
+    assert 'id="offers"' in section and '{% schema %}' in section
+    assert section.count('loading="lazy"') == len(catalog.OFFERS)  # pictures below the banner load when seen
+
+
+def test_a_product_page_lists_the_offers_it_is_part_of_without_lookups():
+    block = look.product_offers_block(SHOP)
+    assert "all_products" not in block and "for " not in block
+    assert "block.shopify_attributes" in block
+    for offer in catalog.OFFERS:
+        assert offer["title"] in block
+
+
+def test_the_product_page_puts_the_offers_right_under_the_buy_buttons_once():
+    details = {"type": "_product-details", "block_order": ["title", "buy", "text"],
+               "blocks": {"title": {"type": "group"}, "buy": {"type": "buy-buttons"}, "text": {"type": "text"}}}
+    product = {"sections": {"main": {"type": "product-information", "blocks": {"product-details": details}},
+                            "rec": {"type": "product-recommendations"}}, "order": ["main", "rec"]}
+    once = look.product_page(product)
+    order = once["sections"]["main"]["blocks"]["product-details"]["block_order"]
+    assert order == ["title", "buy", "bxgy_product_offers", "text"]
+    again = look.product_page(once)["sections"]["main"]["blocks"]["product-details"]["block_order"]
+    assert again == order and once["order"] == ["main", "rec"]
+
+
+def test_the_announcement_bar_names_the_offers_and_a_coupon():
+    header = {"sections": {"bar": {"type": "header-announcements", "block_order": ["a"],
+                                   "blocks": {"a": {"type": "_announcement", "settings": {"text": "Welcome"}}}}}}
+    bar = look.announcements(header)["sections"]["bar"]
+    texts = [bar["blocks"][k]["settings"]["text"] for k in bar["block_order"]]
+    assert "25 offers" in texts[0] and "BREW10" in texts[1]
+
+
+def test_the_colours_and_heading_font_are_set_from_a_preset_name_too():
+    data = {"current": "Default", "presets": {"Default": {"color_palette": {"background": "#ffffff"}, "type_heading_font": "inter_n7"}}}
+    current = look.settings(data)["current"]
+    assert current["color_palette"] == look.PALETTE and current["type_heading_font"] == look.HEADING_FONT
+    assert data["presets"]["Default"]["type_heading_font"] == "inter_n7"
+
+
+def test_theme_json_files_parse_with_shopify_comment_on_top():
+    assert look.parse('/* generated */\n{"a": 1}') == {"a": 1}
+    assert look.parse('{"a": 1}') == {"a": 1}

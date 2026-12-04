@@ -1,0 +1,200 @@
+"""Checks the Buy X Get Y cart drawer on the real store, in Chrome (Playwright, a development tool only).
+
+    python shopify/check_drawer.py                 # the optimised theme (preview)
+    python shopify/check_drawer.py --theme <id>    # another theme, for example the original Horizon
+
+Each scenario starts from an empty cart, acts like a shopper, then reads the cart back from Shopify
+(/cart.js) so the check is on what Shopify will charge, not only on what the page shows.
+
+It logs in through the storefront password page like a person. If Shopify answers that page with its
+"Verifying your connection" check (it does after many scripted visits), the run stops there: run the
+same steps by hand instead (README.md, "Try it"). The check is not worked around.
+Writes shopify/results/drawer_check.json.
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+STORE = "https://daily-brew-demo.myshopify.com"
+HERE = Path(__file__).resolve().parent
+
+
+def password():
+    if os.environ.get("SHOPIFY_STOREFRONT_PASSWORD"):
+        return os.environ["SHOPIFY_STOREFRONT_PASSWORD"]
+    for line in (HERE.parent / ".env").read_text(encoding="utf-8").splitlines():
+        if line.startswith("SHOPIFY_STOREFRONT_PASSWORD="):
+            return line.split("=", 1)[1].strip()
+    sys.exit("Set SHOPIFY_STOREFRONT_PASSWORD in .env")
+
+
+class Shopper:
+    def __init__(self, page, theme):
+        self.page, self.theme, self.requests, self.errors = page, theme, [], []
+        page.on("request", lambda r: self.requests.append((time.perf_counter(), r.method, r.url))
+                if "/cart/" in r.url or r.url.endswith(("/cart.js", "/cart.json")) else None)
+        page.on("pageerror", lambda e: self.errors.append(str(e)[:200]))
+
+    def url(self, path):
+        return f"{STORE}{path}{'&' if '?' in path else '?'}preview_theme_id={self.theme}"
+
+    def login(self):
+        self.page.goto(STORE + "/password")
+        self.page.fill("input[type=password]", password())
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_url(lambda url: "/password" not in url, timeout=20_000)  # the store cookie is set
+
+    def empty_cart(self):
+        self.page.goto(self.url("/"), wait_until="domcontentloaded")
+        self.page.evaluate("fetch('/cart/clear.js', {method: 'POST'})")
+        self.page.wait_for_timeout(300)
+
+    def add(self, handle, quantity=1):
+        """Opens the product page and presses Add to cart, like a shopper. Returns the seconds it took."""
+        self.page.goto(self.url(f"/products/{handle}"), wait_until="domcontentloaded")
+        self.page.locator("button[name=add]").first.wait_for()
+        if quantity > 1:
+            self.page.locator("product-form-component input[name=quantity], input[name=quantity]").first.fill(str(quantity))
+        started = time.perf_counter()
+        self.page.locator("button[name=add]").first.click()
+        return started
+
+    def cart(self):
+        return self.page.evaluate("fetch('/cart.js').then(r => r.json())")
+
+    def lines(self):
+        return [{"sku": i["sku"], "qty": i["quantity"], "gift": i["properties"].get("_bxgy_gift"),
+                 "paid": i["final_line_price"], "offers": [d["discount_application"]["title"]
+                                                           for d in i.get("line_level_discount_allocations", [])]}
+                for i in self.cart()["items"]]
+
+    def settle(self, ms=2500):
+        """Waits for the theme and the free-item helper to finish."""
+        self.page.wait_for_timeout(ms)
+
+    def open_drawer(self):
+        self.page.locator("cart-icon, header [aria-label*='Cart'], header a[href$='/cart']").first.click()
+        self.page.locator("#cart-drawer[open], #cart-drawer dialog[open]").first.wait_for(timeout=10_000)
+        self.page.wait_for_timeout(500)
+        return self.page.locator("#cart-drawer").inner_text()
+
+    def drawer_plus(self, sku_text, times=1):
+        """Taps + on a drawer line as fast as Playwright can."""
+        row = self.page.locator("#cart-drawer .cart-items__table-row", has_text=sku_text).first
+        plus = row.locator("button[name=plus], button[aria-label*='ncrease']").first
+        for _ in range(times):
+            plus.click()
+
+
+def lot_handles():
+    """Two in-stock single-origin lots from the big range (asks the store, through the Shopify CLI)."""
+    sys.path.insert(0, str(HERE))
+    from store import run
+    data = run("""query { products(first: 2, query: "product_type:'Single-origin lots' AND inventory_total:>50") {
+        nodes { handle } } }""")
+    return [p["handle"] for p in data["products"]["nodes"]]
+
+
+def scenario(name, ok, detail=""):
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  [{detail}]"), flush=True)
+    return ok
+
+
+def run(theme):
+    results = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome")
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        s = Shopper(page, theme)
+        s.login()
+
+        s.empty_cart()
+        s.add("gr-frp-350")
+        s.settle()
+        lines = s.lines()
+        free = {l["sku"]: l for l in lines if l["gift"]}
+        results.append(scenario("French Press: the free mug and the free tote (any brewer) are added by themselves, at 0",
+                                set(free) == {"AC-MUG-350", "GF-TOTE-01"} and all(l["paid"] == 0 for l in free.values()),
+                                json.dumps(lines)))
+        drawer = s.open_drawer()
+        results.append(scenario("the drawer shows the offers as done and labels the free items",
+                                "added for you" in drawer and "Free with your order" in drawer, drawer[:300]))
+        locked = page.evaluate("""[...document.querySelectorAll('#cart-drawer .cart-items__table-row')]
+            .filter(r => r.textContent.includes('Free with your order'))
+            .map(r => [...r.querySelectorAll('.cart-items__quantity button')]
+                 .every(b => b.disabled || b.hidden || b.closest('[inert]') !== null))""")
+        results.append(scenario("the free items' quantity and remove buttons are locked", locked and all(locked), str(locked)))
+
+        # Removing the French Press must take both free items away too.
+        page.locator("#cart-drawer .cart-items__table-row", has_text="French Press").locator(".cart-items__remove").click()
+        s.settle(3500)
+        lines = s.lines()
+        results.append(scenario("removing the French Press removes the free items", lines == [], json.dumps(lines)))
+
+        # An offer on a whole product type: any 2 of the 3,736 single-origin lots earn a free scoop.
+        s.empty_cart()
+        first, second = lot_handles()
+        s.add(first)
+        s.settle(1500)
+        s.add(second)
+        s.settle()
+        scoop = [l for l in s.lines() if l["gift"] == "lots-2-scoop"]
+        results.append(scenario("2 different single-origin lots: the free scoop is added (an offer on a product type)",
+                                scoop and scoop[0]["paid"] == 0, json.dumps(s.lines())))
+
+        s.empty_cart()
+        s.add("in-100", 2)
+        s.settle()
+        drawer = s.open_drawer()
+        results.append(scenario("2 instant jars: the drawer says the next one is free", "Add 1 more: it's free" in drawer, drawer[:400]))
+        s.add("in-hzl-100")
+        s.settle()
+        lines = s.lines()
+        free = sum(l["qty"] for l in lines if l["paid"] == 0 or l["offers"])
+        results.append(scenario("3rd jar: Shopify makes one jar free (no copy added)", any(l["offers"] for l in lines)
+                                and not any(l["gift"] for l in lines), json.dumps(lines)))
+
+        s.empty_cart()
+        s.add("gr-moka-3")
+        s.settle()
+        drawer = s.open_drawer()
+        has_button = page.locator("#cart-drawer [data-bxgy-add]").count() == 1
+        results.append(scenario("moka pot: half-price beans are offered with a button, not added", has_button
+                                and not any(l["sku"] == "BN-ESP-250" for l in s.lines()), drawer[:300]))
+        if has_button:
+            page.locator("#cart-drawer [data-bxgy-add]").click()
+            s.settle()
+            beans = [l for l in s.lines() if l["sku"] == "BN-ESP-250"]
+            results.append(scenario("one tap adds the beans at half price", beans and beans[0]["offers"], json.dumps(beans)))
+
+        s.empty_cart()
+        s.add("cb-hzl-6")
+        s.settle()
+        s.open_drawer()
+        s.drawer_plus("Hazelnut", times=5)  # 6 Hazelnut packs, tapped quickly
+        s.settle(6000)
+        lines = s.lines()
+        hazelnut = sum(l["qty"] for l in lines if l["sku"] == "CB-HZL-6" and not l["gift"])
+        classic = sum(l["qty"] for l in lines if l["gift"] == "cold-brew-3-classic")
+        vanilla = sum(l["qty"] for l in lines if l["gift"] == "hazelnut-2-vanilla")
+        results.append(scenario("6 quick taps: 2 free Classic and 1 free Vanilla, exactly", (hazelnut, classic, vanilla) == (6, 2, 1)
+                                and all(l["paid"] == 0 for l in lines if l["gift"]), json.dumps(lines)))
+        results.append(scenario("no script errors on any page", not s.errors, "; ".join(s.errors[:3])))
+        browser.close()
+    print(f"{sum(results)} of {len(results)} passed")
+    (HERE / "results").mkdir(exist_ok=True)
+    (HERE / "results" / "drawer_check.json").write_text(json.dumps(
+        {"passed": sum(results), "total": len(results), "theme": theme, "date": time.strftime("%Y-%m-%d")}, indent=2),
+        encoding="utf-8")
+    return all(results)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--theme", default="191324062006", help="theme id to preview")
+    sys.exit(0 if run(parser.parse_args().theme) else 1)

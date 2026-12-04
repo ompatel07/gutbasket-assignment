@@ -1,0 +1,20 @@
+{
+  "shoppers": 50000,
+  "gift_offers": 19,
+  "shopper_requests": 1500000,
+  "queue_requests": {
+    "add": 184143,
+    "update": 92276,
+    "reread": 335435
+  },
+  "queue_requests_per_shopper_request": 0.408,
+  "shoppers_with_a_wrong_free_item": 0,
+  "first_problems": [],
+  "seconds": 65.8,
+  "decide_microseconds": {
+    "10 lines": 4.4,
+    "50 lines": 13.9,
+    "100 lines": 27.8
+  },
+  "node": "v24.15.0"
+}

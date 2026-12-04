@@ -1,0 +1,4 @@
+# Bulk-run files: the input is 8 MB and can be made again with python shopify/big_range.py.
+results/*.jsonl
+results/*.graphql
+results/*.log

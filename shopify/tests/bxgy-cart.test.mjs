@@ -1,0 +1,176 @@
+// Runs the script exactly as theme.py uploads it (bxgy-cart.js with bxgy-core.js inside) against a
+// stand-in page and the fake cart: Horizon's cart events, Shopify's cart API, the half-price button.
+// It checks the wiring that the core tests cannot see. Offline: node --test "shopify/tests/*.test.mjs"
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { giftOf } from '../theme/assets/bxgy-core.js';
+import { FakeShop } from './fake_shop.mjs';
+
+const SHOPIFY = fileURLToPath(new URL('..', import.meta.url));
+const bundle = execFileSync('python', ['-c', 'from theme import cart_script; import sys; sys.stdout.write(cart_script())'],
+  { cwd: SHOPIFY, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+const EVENTS_IMPORT = "import { CartLinesUpdateEvent, StandardEvents } from '@shopify/events';";
+assert.equal(bundle.split(EVENTS_IMPORT).length, 2, 'the script imports @shopify/events once');
+
+// Stand-ins for what Horizon's @shopify/events gives the script.
+const EVENTS_STUB = `
+const StandardEvents = { cartLinesUpdate: 'cart:lines-update' };
+class CartLinesUpdateEvent extends Event {
+  constructor(init) { super(StandardEvents.cartLinesUpdate); Object.assign(this, init); }
+  static createCartFromAjaxResponse(cart) { return { totalQuantity: cart.item_count }; }
+}`;
+
+const V = { PRESS: 101, MUG: 102, MOKA: 301, ESP: 302, GRINDER: 401, BEANS: 402 };
+const OFFERS = [
+  { id: 'press-mug', kind: 'gift', percent: 100, buy: { ids: [V.PRESS] }, buy_qty: 1, get: V.MUG, get_qty: 1, limit: 1 },
+  { id: 'moka-espresso', kind: 'gift', percent: 50, buy: { ids: [V.MOKA] }, buy_qty: 1, get: V.ESP, get_qty: 1, limit: 1 },
+  { id: 'esp-beans', kind: 'gift', percent: 100, buy: { ids: [V.ESP] }, buy_qty: 1, get: V.BEANS, get_qty: 1, limit: 1 },
+];
+
+let copies = 0;
+
+/** A fresh page: globals the script uses, the fake cart behind fetch, then the script itself. */
+async function page(shop) {
+  const target = new EventTarget();
+  const announced = [];
+  class Element {
+    constructor(dataset) { this.dataset = dataset; this.disabled = false; }
+    closest(selector) {
+      if (selector === '[data-bxgy-add]') return this.dataset.bxgyAdd ? this : null;
+      if (selector === '[data-bxgy-code]') return this.dataset.bxgyCode ? this : null;
+      return null;
+    }
+  }
+  // Discount codes: the cart's own list; BREW15 stands for a code this cart does not qualify for.
+  const codes = { now: [...(shop.codes || [])], sent: [] };
+  const codeList = () => codes.now.map((code) => ({ code, applicable: code !== 'BREW15' }));
+  globalThis.Element = Element;
+  globalThis.window = { Shopify: { routes: { root: '/' } }, location: { pathname: '/products/x' } };
+  const clicks = []; // the script's click listeners, called with a stand-in event (a real Event's target is read-only)
+  globalThis.document = {
+    addEventListener: (type, fn) => (type === 'click' ? clicks.push(fn) : target.addEventListener(type, fn)),
+    dispatchEvent: (event) => target.dispatchEvent(event),
+    getElementById: () => ({ textContent: JSON.stringify({ offers: OFFERS, cart: shop.copy(), coupons: ['SAVE5', 'BREW10', 'BREW15'] }) }),
+    querySelectorAll: () => [{ dataset: { sectionId: 'cart-drawer-section' } }],
+    querySelector: () => null,
+  };
+  globalThis.fetch = async (url, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    let answer;
+    if (url === '/cart.js') answer = await shop.read().then((items) => ({ ok: true, json: { items, discount_codes: codeList() } }));
+    else if (url === '/cart/update.js' && body && 'discount' in body) {
+      codes.sent.push(body.discount);
+      codes.now = body.discount ? body.discount.split(',') : [];
+      answer = { ok: true, json: { ...shop.cart(), discount_codes: codeList() } };
+    } else if (url === '/cart/add.js') answer = await shop.post('add', body);
+    else if (url === '/cart/update.js') answer = await shop.post('update', body);
+    else throw new Error(`unexpected ${url}`);
+    if (body) assert.equal(body.sections, 'cart-drawer-section', 'every write asks for the redrawn drawer');
+    return { ok: answer.ok, json: async () => answer.json };
+  };
+  target.addEventListener('cart:lines-update', (event) => event.promise.then((r) => {
+    if (r.detail.source === 'bxgy-cart') announced.push(r.detail);
+  }));
+  copies += 1;
+  const code = bundle.replace(EVENTS_IMPORT, EVENTS_STUB) + `\n// copy ${copies}`;
+  await import('data:text/javascript,' + encodeURIComponent(code));
+
+  /** What Horizon does for a shopper's change: announce at the start, resolve with the new cart. */
+  async function horizon(action) {
+    let resolve;
+    const promise = new Promise((r) => { resolve = r; });
+    target.dispatchEvent(Object.assign(new Event('cart:lines-update'), { promise }));
+    const items = await action();
+    resolve({ detail: { items, sections: {}, itemCount: items.length, source: 'cart-items' } });
+  }
+  const click = (variant) => clicks.forEach((fn) => fn({ target: new Element({ bxgyAdd: String(variant) }), preventDefault() {} }));
+  const apply = (code) => clicks.forEach((fn) => fn({ target: new Element({ bxgyCode: code }), preventDefault() {} }));
+  const settle = () => new Promise((r) => setTimeout(r, 120));
+  return { horizon, click, apply, settle, announced, codes };
+}
+
+const free = (shop, offer) => shop.lines.filter((l) => giftOf(l) === offer).reduce((s, l) => s + l.quantity, 0);
+
+test('a shopper adds a French Press: the free mug is added, the drawer is told, nothing else is sent', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  const p = await page(shop);
+  await p.horizon(() => shop.customerAdd(V.PRESS, 1));
+  await p.settle();
+  assert.equal(free(shop, 'press-mug'), 1);
+  assert.deepEqual([shop.calls.add, shop.calls.update, shop.calls.read], [1, 0, 0]); // one request, no re-read
+  assert.equal(p.announced.length, 1);
+  assert.equal(p.announced[0].itemCount, 2);
+});
+
+test('a cart kept from an earlier visit is put right when the page loads, without reading it again', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.addNow([{ id: V.PRESS, quantity: 1 }]);
+  await page(shop);
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(free(shop, 'press-mug'), 1);
+  assert.equal(shop.calls.read, 0);
+});
+
+test('removing the French Press takes the free mug away', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  const p = await page(shop);
+  await p.horizon(() => shop.customerAdd(V.PRESS, 1));
+  await p.settle();
+  const press = shop.lines.find((l) => l.variant_id === V.PRESS);
+  await p.horizon(() => shop.customerSet(press.key, 0));
+  await p.settle();
+  assert.deepEqual(shop.lines, []);
+});
+
+test('the half-price button adds the item once, and the free item it earns follows', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  const p = await page(shop);
+  await p.horizon(() => shop.customerAdd(V.MOKA, 1));
+  await p.settle();
+  assert.equal(shop.calls.add, 0, 'a half-price item is never added by itself');
+  p.click(V.ESP);
+  await p.settle();
+  assert.equal(shop.units(V.ESP), 1);
+  assert.equal(free(shop, 'esp-beans'), 1); // the espresso beans earn the free bag through the real cart
+});
+
+test('two shopper changes that cross: the cart is read again, and the result is right', async () => {
+  const shop = new FakeShop({ latency: 15 });
+  const p = await page(shop);
+  await Promise.all([p.horizon(() => shop.customerAdd(V.PRESS, 1)), p.horizon(() => shop.customerAdd(V.GRINDER, 1))]);
+  await p.settle();
+  assert.equal(free(shop, 'press-mug'), 1);
+  assert.ok(shop.calls.read >= 1, 'an overlapping change is not trusted');
+});
+
+test('an Apply coupon button swaps the order coupon, keeps free shipping, and redraws the drawer', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.codes = ['FREESHIP', 'SAVE5'];
+  const p = await page(shop);
+  p.apply('BREW10');
+  await p.settle();
+  assert.deepEqual(p.codes.sent, ['FREESHIP,BREW10']);
+  assert.equal(p.announced.length, 1);
+  assert.equal(shop.calls.add + shop.calls.update, 0, 'no cart lines change');
+});
+
+test('a coupon Shopify refuses is taken off again, and the codes are as they were', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.codes = ['SAVE5'];
+  const p = await page(shop);
+  p.apply('BREW15');
+  await p.settle();
+  assert.deepEqual(p.codes.sent, ['BREW15', 'SAVE5']);
+  assert.deepEqual(p.codes.now, ['SAVE5']);
+});
+
+test('our own announcements are not taken for new cart changes', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  const p = await page(shop);
+  await p.horizon(() => shop.customerAdd(V.PRESS, 1));
+  await p.settle();
+  await p.settle();
+  assert.equal(shop.calls.add + shop.calls.update + shop.calls.read, 1); // no loop of reads after announcing
+});

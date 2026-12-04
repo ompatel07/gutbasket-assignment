@@ -5,18 +5,23 @@
 For each offer it prices a cart with just enough to qualify plus the item the offer gives, and checks
 Shopify took the offer's percentage off that item, under the offer's own title. Then the hard cases:
 the item alone (must stay full price), one cart that qualifies for all 25 offers at once, and the
-per-order limits. Carts are priced with the Admin API's draftOrderCalculate with automatic discounts
-on: nothing is created or saved, and the storefront's bot check is not involved.
+per-order limits. Last, the carts the drawer itself builds: random carts around every offer's threshold
+go through the drawer's own rules (bxgy-core.js, in Node), and every free line it adds must cost nothing.
+Carts are priced with the Admin API's draftOrderCalculate with automatic discounts on: nothing is
+created or saved, and the storefront's bot check is not involved.
 Needs the CLI login to include write_draft_orders. Writes shopify/results/offers_check.json.
 """
 import json
+import random
+import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from catalog import OFFERS, skus  # noqa: E402
+from catalog import BIG_TYPES, OFFERS, skus  # noqa: E402
 from store import core_variants, run  # noqa: E402
 
 CALCULATE = """mutation($input: DraftOrderInput!) { draftOrderCalculate(input: $input) { calculatedDraftOrder {
@@ -74,6 +79,92 @@ def expected_off(offer, units, sku, uses=1):
     return round(units[sku] * offer["get_qty"] * uses * offer["get_percent"] / 100, 2)
 
 
+# --- 5. the carts the drawer builds -------------------------------------------------------------------------
+LINES_CALC = """mutation($input: DraftOrderInput!) { draftOrderCalculate(input: $input) { calculatedDraftOrder {
+  lineItems { uuid sku quantity customAttributes { key value } originalUnitPriceSet { shopMoney { amount } } }
+  platformDiscounts { title allocations { reductionAmountSet { shopMoney { amount } }
+    target { ... on CalculatedDraftOrderLineItem { uuid } } } }
+} userErrors { field message } } }"""
+VARIANT = "gid://shopify/ProductVariant/"
+
+
+def shop_pool():
+    """{variant id: (sku, product type, price in cents)}: the core range and 3 in-stock products per big type."""
+    nodes = run("""query { products(first: 100, query: "tag_not:'Big range'") { nodes { productType
+        variants(first: 1) { nodes { id sku price } } } } }""")["products"]["nodes"]
+    for product_type in BIG_TYPES.values():
+        nodes += run("""query($q: String!) { products(first: 3, query: $q) { nodes { productType
+            variants(first: 1) { nodes { id sku price } } } } }""",
+                     {"q": f"product_type:'{product_type}' AND inventory_total:>50"})["products"]["nodes"]
+    return {int(v["id"].rsplit("/", 1)[1]): (v["sku"], p["productType"], round(float(v["price"]) * 100))
+            for p in nodes for v in p["variants"]["nodes"]}
+
+
+def shopper_carts(pool, ids, count=40, seed=7):
+    """Random carts of the customer's own lines around the offers' thresholds (one short, exact, one over),
+    with mixed prices inside a product type."""
+    rng = random.Random(seed)
+    by_type = {}
+    for vid, (_, product_type, _) in pool.items():
+        by_type.setdefault(product_type, []).append(vid)
+    carts = []
+    for _ in range(count):
+        lines = {}
+        for offer in rng.sample(OFFERS, rng.randint(1, 3)):
+            choices = (by_type.get(offer["buy"]["type"], []) if isinstance(offer["buy"], dict)
+                       else [int(ids[s].rsplit("/", 1)[1]) for s in skus(offer["buy"])])
+            quantity = max(1, offer["buy_qty"] + rng.randint(-1, offer["get_qty"] + 1))
+            for _ in range(quantity):
+                vid = rng.choice(choices)
+                lines[vid] = lines.get(vid, 0) + 1
+        carts.append([{"variant_id": vid, "product_type": pool[vid][1], "original_price": pool[vid][2], "quantity": q}
+                      for vid, q in lines.items()])
+    return carts
+
+
+def drawer_result(carts):
+    """The carts after the drawer's rules (bxgy-core.js run in Node, with the store's offers)."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "carts.json"
+        path.write_text(json.dumps(carts), encoding="utf-8")
+        done = subprocess.run(["node", str(HERE / "tests" / "drawer_carts.mjs"), str(path)],
+                              capture_output=True, text=True, encoding="utf-8", check=True)
+    return json.loads(done.stdout)
+
+
+def free_lines_are_free(cart, pool):
+    """Prices one drawer cart; returns (every free line costs nothing, details). A free line counts as free
+    when Shopify took its whole price off it, or off another unit of the same item (the money is the same)."""
+    items = [{"variantId": f"{VARIANT}{l['variant_id']}", "quantity": l["quantity"],
+              **({"customAttributes": [{"key": "_bxgy_gift", "value": l["gift"]}]} if l["gift"] else {})} for l in cart]
+    order = run(LINES_CALC, {"input": {"lineItems": items, "acceptAutomaticDiscounts": True}},
+                mutation=True)["draftOrderCalculate"]["calculatedDraftOrder"]
+    off = {}
+    for d in order["platformDiscounts"]:
+        for a in d["allocations"]:
+            uuid = (a.get("target") or {}).get("uuid")
+            off[uuid] = off.get(uuid, 0.0) + float(a["reductionAmountSet"]["shopMoney"]["amount"])
+    by_sku = {}
+    for line in order["lineItems"]:
+        by_sku[line["sku"]] = by_sku.get(line["sku"], 0.0) + off.get(line["uuid"], 0.0)
+    problems, moved = [], 0
+    for line in order["lineItems"]:
+        tag = next((a["value"] for a in line["customAttributes"] if a["key"] == "_bxgy_gift"), None)
+        if not tag:
+            continue
+        full = float(line["originalUnitPriceSet"]["shopMoney"]["amount"]) * line["quantity"]
+        if off.get(line["uuid"], 0.0) >= full - 0.01:
+            continue
+        own_value = sum(float(l["originalUnitPriceSet"]["shopMoney"]["amount"]) * l["quantity"]
+                        for l in order["lineItems"] if l["sku"] == line["sku"] and l is not line)
+        if by_sku[line["sku"]] >= full - 0.01 and own_value > 0:
+            moved += 1  # Shopify put the discount on the customer's identical unit: same money
+            continue
+        problems.append({"sku": line["sku"], "offer": tag, "price": round(full, 2), "off": round(off.get(line["uuid"], 0.0), 2)})
+    return not problems, {"lines": len(cart), "free_lines": sum(1 for l in cart if l["gift"]),
+                          "discount_on_identical_unit": moved, "problems": problems}
+
+
 def main():
     ids = core_variants()
     results, started = [], time.perf_counter()
@@ -119,6 +210,16 @@ def main():
     missing = [o["title"] for o in OFFERS if o["title"] not in off]
     record(f"one cart, {len(lines)} lines: all {len(OFFERS)} offers apply together", not missing,
            {"applied": len(off), "missing": missing})
+
+    # 5. The carts the drawer really builds: random carts around every offer's threshold, the drawer's own
+    #    rules add the free items, then Shopify prices the result. Every free line must cost nothing.
+    pool = shop_pool()
+    carts = drawer_result(shopper_carts(pool, ids))
+    for n, cart in enumerate(carts, 1):
+        if not any(l["gift"] for l in cart):
+            continue
+        ok, detail = free_lines_are_free(cart, pool)
+        record(f"drawer cart {n}: {detail['free_lines']} free line(s) cost nothing in Shopify", ok, detail)
 
     passed = sum(r["ok"] for r in results)
     summary = {"checks": len(results), "passed": passed, "seconds": round(time.perf_counter() - started), "results": results}

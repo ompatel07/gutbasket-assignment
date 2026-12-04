@@ -18,8 +18,44 @@ export function matches(line, group) {
   return line.product_type === group.type;
 }
 
+/** A line's unit price before discounts, in cents (0 when the page does not know it). */
+export function unitPrice(line) {
+  return line.original_price ?? line.price ?? 0;
+}
+
+/** The customer's cheapest line among the offer's items: what a "buy N, get M free" offer gives free. */
+export function cheapest(lines, group) {
+  let best = null;
+  for (const line of lines) {
+    if (giftOf(line) || !matches(line, group)) continue;
+    if (!best || unitPrice(line) < unitPrice(best)) best = line;
+  }
+  return best;
+}
+
+/**
+ * "Buy N, get M free" on the same items (kind "same"). Shopify gives M free for every N + M units in the
+ * cart, the cheapest ones. So when the customer's own units leave a part set that already holds N
+ * bought ones, the cart is short of free units: add exactly enough to finish the set, no more. Then
+ * every unit added is free, and the customer never ends up paying for one they did not choose.
+ * Example, buy 2 get 1: own 2 -> add 1; own 3 -> add 0 (Shopify already makes one free); own 5 -> add 1.
+ */
+function wantedSame(lines, offer) {
+  let own = 0;
+  for (const line of lines) {
+    if (!giftOf(line) && matches(line, offer.buy)) own += line.quantity;
+  }
+  const size = offer.buy_qty + offer.get_qty;
+  const sets = Math.floor(own / size);
+  const rest = own % size;
+  if (rest < offer.buy_qty) return 0;
+  if (offer.limit && sets >= offer.limit) return 0;
+  return size - rest;
+}
+
 /** How many free units the cart should hold for one offer, given the customer's own lines. */
 export function wanted(lines, offer) {
+  if (offer.kind === 'same') return wantedSame(lines, offer);
   let bought = 0;
   let own = 0;
   for (const line of lines) {
@@ -34,21 +70,35 @@ export function wanted(lines, offer) {
 }
 
 /**
- * What has to change so every FREE item matches the cart. Half-price items are never added for the
- * customer (they would pay for something they did not choose): the drawer offers them with a button.
+ * What has to change so every FREE item matches the cart: the gifts, and the free units of "buy N, get M
+ * free" offers. Half-price items are never added for the customer (they would pay for something they did
+ * not choose): the drawer offers them with a button.
  * @returns {{add: Array<{id: number, quantity: number, properties: object}>, update: Record<string, number>}}
  */
 export function plan(lines, offers, skip = new Set()) {
   const add = [];
   const update = {};
   for (const offer of offers) {
-    if (offer.kind !== 'gift' || offer.percent !== 100) continue;
+    if (offer.percent !== 100 || (offer.kind !== 'gift' && offer.kind !== 'same')) continue;
     const want = skip.has(offer.id) ? 0 : wanted(lines, offer);
-    const giftLines = lines.filter((line) => giftOf(line) === offer.id);
+    let giftLines = lines.filter((line) => giftOf(line) === offer.id);
+    let get = offer.get;
+    if (offer.kind === 'same') {
+      const best = cheapest(lines, offer.buy);
+      get = best ? best.variant_id : null;
+      // The free unit is a copy of the customer's cheapest item, the unit Shopify makes free. If it no
+      // longer is (that item was removed, or a cheaper one added), swap it.
+      if (best && want > 0 && giftLines.some((line) => line.variant_id !== best.variant_id)) {
+        giftLines.forEach((line) => { update[line.key] = 0; });
+        giftLines = [];
+        add.push({ id: get, quantity: want, properties: { _bxgy_gift: offer.id } });
+        continue;
+      }
+    }
     const have = giftLines.reduce((sum, line) => sum + line.quantity, 0);
     if (have === want) continue;
     if (!giftLines.length) {
-      add.push({ id: offer.get, quantity: want, properties: { _bxgy_gift: offer.id } });
+      if (get) add.push({ id: get, quantity: want, properties: { _bxgy_gift: offer.id } });
       continue;
     }
     giftLines.forEach((line, index) => {
@@ -56,6 +106,15 @@ export function plan(lines, offers, skip = new Set()) {
     });
   }
   return { add, update };
+}
+
+/** The cart with one more unit of `item` ({variant_id, product_type, original_price}): the customer's own
+ * line of that item grows, or a new line is added. Used to send an item and the free items it earns in
+ * one request. */
+export function withOneMore(lines, item) {
+  const own = lines.find((line) => !giftOf(line) && line.variant_id === item.variant_id);
+  if (own) return lines.map((line) => (line === own ? { ...line, quantity: line.quantity + 1 } : line));
+  return [...lines, { key: `new:${item.variant_id}`, quantity: 1, properties: {}, ...item }];
 }
 
 /** The discount codes to send when the shopper applies `code`. Order coupons (catalog.COUPONS) do not combine

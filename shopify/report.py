@@ -34,7 +34,7 @@ def between(text, name, body):
 def offers_table():
     rows = ["| # | Offer | How the drawer handles it | Per order |", "|---|---|---|---|"]
     how = {("gift", 100): "free item added by itself", ("gift", 50): "one-tap half-price button",
-           ("same", 100): "shows how many more to add"}
+           ("same", 100): "free unit added by itself, a copy of the cheapest"}
     for n, o in enumerate(OFFERS, 1):
         on = "a product type" if isinstance(o["buy"], dict) else "named products"
         rows.append(f"| {n} | {o['title']} | {how[(o['kind'], o['get_percent'])]} ({on}) | {o['limit'] or 'no limit'} |")
@@ -63,7 +63,8 @@ def results_block():
         q = soak["queue_requests"]
         out.append(f"- **Fast shoppers, simulated** (`node shopify/tests/soak.mjs {soak['shoppers']}`): {soak['shoppers']:,} "
                    f"shoppers, {soak['shopper_requests']:,} cart requests, many of them overlapping on purpose, against "
-                   f"the store's {soak['gift_offers']} gift offers (free and half-price). Shoppers left with a wrong free "
+                   f"the store's {soak['gift_offers']} offers (free gifts, half price, and buy N get M free, whose free "
+                   f"unit must be a copy of the shopper's cheapest item). Shoppers left with a wrong free "
                    f"item: **{soak['shoppers_with_a_wrong_free_item']}**. Requests the drawer added in this rough test: "
                    f"{soak['queue_requests_per_shopper_request']} per shopper request ({q['add']:,} adds, {q['update']:,} "
                    f"updates, {q['reread']:,} re-reads after overlaps); a calm shopper causes one only when a free item changes.")
@@ -77,9 +78,12 @@ def results_block():
                    f"always trusted the cart a change brought back; {guard['wrong_with_the_rule']} with the rule.")
     offers = load("offers_check.json")
     if offers:
+        drawer_carts = [r for r in offers["results"] if r["check"].startswith("drawer cart")]
         out.append(f"- **Offers in Shopify's own discount engine** (`python shopify/check_offers.py`): "
                    f"**{offers['passed']} of {offers['checks']}** checks passed: each of the {len(OFFERS)} offers on its "
-                   "own, the free item alone (stays full price), per-order limits, and one cart that earns every offer at once.")
+                   "own, the free item alone (stays full price), per-order limits, one cart that earns every offer at "
+                   f"once, and {len(drawer_carts)} random carts built by the drawer's own rules "
+                   f"({sum(r.get('free_lines', 0) for r in drawer_carts)} free lines), each free line priced at $0 by Shopify.")
         failed = [r["check"] for r in offers["results"] if not r["ok"]]
         if failed:
             out.append("  Failed: " + "; ".join(failed))

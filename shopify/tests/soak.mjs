@@ -8,14 +8,14 @@ import { session, storeOffers, storeProducts, totals } from './shoppers.mjs';
 
 const shoppers = Number(process.argv[2] || 5000);
 const offers = storeOffers();
-const { types, buyable } = storeProducts(offers);
+const { types, prices, buyable } = storeProducts(offers);
 
 // 1. Shoppers, 500 at a time, each tapping 30 times with requests crossing (up to 20 ms each way).
 const started = performance.now();
 const runs = [];
 for (let first = 0; first < shoppers; first += 500) {
   const batch = Array.from({ length: Math.min(500, shoppers - first) }, (_, i) =>
-    session(first + i + 1, { offers, types, buyable, actions: 30 }));
+    session(first + i + 1, { offers, types, prices, buyable, actions: 30 }));
   runs.push(...(await Promise.all(batch)));
 }
 const seconds = (performance.now() - started) / 1000;
@@ -25,7 +25,8 @@ const wrong = runs.filter((r) => r.problems.length);
 // 2. Deciding: a cart of 10, 50 and 100 lines against the store's offers.
 function timeCart(size) {
   const lines = Array.from({ length: size }, (_, i) => ({ key: `k${i}`, variant_id: buyable[i % buyable.length],
-    product_type: types[buyable[i % buyable.length]] || '', quantity: 1 + (i % 3), properties: {} }));
+    product_type: types[buyable[i % buyable.length]] || '', original_price: prices[buyable[i % buyable.length]],
+    quantity: 1 + (i % 3), properties: {} }));
   const rounds = 20000;
   const t = performance.now();
   for (let i = 0; i < rounds; i += 1) plan(lines, offers);

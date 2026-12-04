@@ -68,21 +68,22 @@ def data_offers(snippet):
     return json.loads(snippet[start:snippet.index(',\n"cart"')])
 
 
-def test_the_page_data_carries_only_gift_offers_as_json():
+def test_the_page_data_carries_every_offer_as_json():
     offers = data_offers(theme.data_snippet(IDS))
-    gifts = [o for o in catalog.OFFERS if o["kind"] == "gift"]
-    assert [o["id"] for o in offers] == [o["id"] for o in gifts]
-    for sent, offer in zip(offers, gifts):
-        assert sent["get"] == IDS[offer["get"][0]]
+    assert [o["id"] for o in offers] == [o["id"] for o in catalog.OFFERS]
+    for sent, offer in zip(offers, catalog.OFFERS):
+        # A gift names its item; "buy N, get M free" gives the customer's cheapest item, so it names none.
+        assert sent["get"] == (IDS[offer["get"][0]] if offer["kind"] == "gift" else None)
         if isinstance(offer["buy"], dict):
             assert sent["buy"] == {"type": offer["buy"]["type"]}  # a type, never thousands of ids
         else:
             assert sent["buy"] == {"ids": [IDS[s] for s in offer["buy"]]}
 
 
-def test_the_page_data_lists_cart_lines_with_their_product_type():
+def test_the_page_data_lists_cart_lines_with_their_product_type_and_price():
     snippet = theme.data_snippet(IDS)
     assert "item.product.type | json" in snippet and "_bxgy_gift" in snippet
+    assert '"original_price": {{ item.original_price }}' in snippet
 
 
 def test_the_drawer_panel_reads_the_cart_once_for_all_25_offers():
@@ -143,10 +144,31 @@ def test_the_uploaded_script_has_the_core_inside_and_no_import_of_it():
     assert "import { CartLinesUpdateEvent, StandardEvents } from '@shopify/events';" in script
 
 
+def test_free_rows_go_under_applied_and_the_rest_under_almost_there():
+    snippet = theme.progress_snippet(IDS, TITLES)
+    assert snippet.count("assign bxgy_done = bxgy_done | append: row") == len(catalog.OFFERS)
+    assert snippet.index("Applied to your cart") < snippet.index("Almost there") < snippet.index("Coupons")
+    # free units of "buy N, get M free" count towards the set: total = own + free
+    for n, o in enumerate(catalog.OFFERS):
+        if o["kind"] == "same":
+            assert f"assign total = b{n} | plus: t{n}" in snippet
+
+
+def test_the_strip_counts_free_items_without_lookups():
+    strip = theme.strip_snippet()
+    assert "data-bxgy-strip" in strip and 'href="#bxgy-panel"' in strip
+    assert "all_products" not in strip and strip.count("for item in cart.items") == 1
+
+
+def test_apply_needs_no_request_to_know_the_codes_in_the_cart():
+    assert 'data-bxgy-codes="{{ bxgy_codes | join: "," | escape }}"' in theme.coupon_rows()
+
+
 def horizon_like():
     """The lines of Horizon's files that the patches anchor on."""
     return {
-        "snippets/cart-drawer.liquid": '<div>\n  <scroll-hint class="cart-drawer__items">\n</div>',
+        "snippets/cart-drawer.liquid": ('<scroll-hint class="cart-drawer__items">\n'
+                                        "  {% render 'cart-products', context: 'drawer' %}\n</scroll-hint>"),
         "snippets/cart-products.liquid": ('<div class="cart-items__quantity-controls">\n'
                                           "{% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}\n"
                                           "{%- if item.line_level_discount_allocations.size > 0 -%}\n"),
@@ -160,7 +182,10 @@ def test_the_patches_lock_free_items_label_them_and_load_the_script():
     assert "inert" in products and "bxgy-locked" in products
     assert "{% assign can_remove = false %}" in products
     assert "Free with your order" in products
-    assert "render 'bxgy-progress'" in out["snippets/cart-drawer.liquid"]
+    drawer = out["snippets/cart-drawer.liquid"]
+    # the shopper's products first: strip, then the lines, then the panel, all inside the scrolling list
+    assert drawer.index("render 'bxgy-strip'") < drawer.index("render 'cart-products'") < drawer.index("render 'bxgy-progress'")
+    assert drawer.index("render 'bxgy-progress'") < drawer.index("</scroll-hint>")
     assert "bxgy-cart.js" in out["layout/theme.liquid"] and "render 'bxgy-data'" in out["layout/theme.liquid"]
 
 

@@ -3,8 +3,9 @@
  *
  * Shopify applies a Buy X Get Y discount only when the "get" item is already in the cart, so a customer
  * who buys a French Press but never adds the mug never gets the free mug. This adds a FREE item by itself
- * when the cart qualifies, and takes it out again when the cart no longer does. A half-price item is
- * never added for the customer: the drawer shows a one-click button for it (snippets/bxgy-progress.liquid).
+ * when the cart qualifies, and takes it out again when the cart no longer does: gifts, and the free unit of
+ * "buy N, get M free" offers. A half-price item is never added for the customer: the drawer shows a
+ * one-click button for it (snippets/bxgy-progress.liquid).
  *
  * Speed rules:
  *   - It decides from the cart the theme already received with its own update: no extra fetch.
@@ -17,7 +18,7 @@
  * The offers come from snippets/bxgy-data.liquid, generated from shopify/catalog.py.
  */
 import { CartLinesUpdateEvent, StandardEvents } from '@shopify/events';
-import { codesAfter, createSyncer, merge, refusedCode } from './bxgy-core.js'; // theme.py puts bxgy-core.js here on upload
+import { codesAfter, createSyncer, merge, plan, refusedCode, withOneMore } from './bxgy-core.js'; // theme.py puts bxgy-core.js here on upload
 
 const SOURCE = 'bxgy-cart';
 const data = JSON.parse(document.getElementById('bxgy-data')?.textContent || '{}');
@@ -73,13 +74,40 @@ function announce(json, lines) {
   }
 }
 
+/** The strip above the cart lines says "updating" while a free item is on its way (the redraw replaces it). */
+function showBusy() {
+  const strip = document.querySelector('[data-bxgy-strip]');
+  if (!strip) return;
+  strip.classList.add('bxgy-strip--busy');
+  strip.textContent = 'Updating your free items…';
+}
+
+// Free gifts and the free units of "buy N, get M free" offers. Half-price offers stay in the data for the
+// drawer but the rules never add them.
+const offers = (data.offers || []).filter((offer) => offer.kind === 'gift' || offer.kind === 'same');
+
 const syncer = createSyncer({
-  offers: (data.offers || []).filter((offer) => offer.kind === 'gift'),
-  post,
+  offers,
+  post: (name, body) => {
+    showBusy();
+    return post(name, body);
+  },
   read,
   announce,
   onError: (error) => console.error('bxgy-cart', error),
 });
+
+/** A tapped button shows at once that it is working, and cannot be tapped twice. */
+function press(button, label) {
+  button.disabled = true;
+  button.dataset.bxgyLabel = button.textContent;
+  button.textContent = label;
+}
+
+function release(button) {
+  button.disabled = false;
+  if (button.dataset.bxgyLabel) button.textContent = button.dataset.bxgyLabel;
+}
 
 // The theme announces a cart change when its request starts and resolves it with the new cart.
 document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
@@ -97,50 +125,55 @@ document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
   );
 });
 
-// "Add at half price" buttons in the drawer (they survive the drawer being redrawn: one listener here).
+// The drawer's Add buttons: suggestions, "Add 1 more", half price (one listener survives every redraw).
+// The item and the free items it earns go in ONE request, so the drawer redraws once, already right.
 document.addEventListener('click', async (event) => {
   const button = event.target instanceof Element ? event.target.closest('[data-bxgy-add]') : null;
-  if (!button) return;
+  if (!button || button.disabled) return;
   event.preventDefault();
-  button.disabled = true;
-  syncer.begin(); // a cart change like any other: carts read meanwhile are not trusted
+  press(button, 'Adding…');
+  const id = Number(button.dataset.bxgyAdd);
+  const item = { variant_id: id, product_type: button.dataset.bxgyType || '', original_price: Number(button.dataset.bxgyPrice) || 0 };
+  const earned = plan(withOneMore(known, item), offers, syncer.unavailable);
+  const together = Object.keys(earned.update).length ? [] : earned.add; // a change to a free line waits for the check
+  const ticket = syncer.begin(); // a cart change like any other
   let answer = { ok: false };
   try {
-    answer = await post('add', { items: [{ id: Number(button.dataset.bxgyAdd), quantity: 1 }] });
+    answer = await post('add', { items: [{ id, quantity: 1 }, ...together] });
+    if (!answer.ok && together.length) answer = await post('add', { items: [{ id, quantity: 1 }] }); // a free item sold out
   } catch (error) {
     console.error('bxgy-cart', error); // offline or a bad answer: let the shopper try again
   } finally {
     syncer.finish();
   }
   if (!answer.ok) {
-    button.disabled = false;
+    release(button);
     return;
   }
-  announce(answer.json, merge(known, answer.json.items || []));
-  syncer.schedule(null); // the new item may earn another free item: check against the real cart
+  const lines = merge(known, answer.json.items || []);
+  announce(answer.json, lines);
+  syncer.schedule(lines, ticket); // one more look; it sends nothing when the cart is right
 });
 
-/** The codes in the cart now: from the cart itself, or from the drawer's pills if the cart does not list them. */
-async function currentCodes() {
-  const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart.js`, { headers: { Accept: 'application/json' } });
-  const cart = await response.json();
-  if (Array.isArray(cart.discount_codes)) return cart.discount_codes.map((d) => d.code);
-  return [...document.querySelectorAll('.cart-discount__pill[data-discount-code]')].map((el) => el.dataset.discountCode);
+/** The order codes in the cart, as the drawer drew them (data-bxgy-codes): no request needed. */
+function codesOnPage(button) {
+  const holder = button.closest('[data-bxgy-codes]');
+  return (holder?.dataset.bxgyCodes || '').split(',').filter(Boolean);
 }
 
 // "Apply BREW10" buttons in the drawer's coupon list. One request to apply; if Shopify refuses the code
 // (the cart changed meanwhile), a second one puts the codes back as they were.
 document.addEventListener('click', async (event) => {
   const button = event.target instanceof Element ? event.target.closest('[data-bxgy-code]') : null;
-  if (!button) return;
+  if (!button || button.disabled) return;
   event.preventDefault();
   const code = button.dataset.bxgyCode;
-  button.disabled = true;
+  press(button, 'Applying…');
   syncer.begin(); // a cart change like any other
   let answer = { ok: false };
   let refused = false;
   try {
-    const before = await currentCodes();
+    const before = codesOnPage(button);
     answer = await post('update', { discount: codesAfter(before, code, data.coupons || []).join(',') });
     refused = answer.ok && refusedCode(answer.json, code);
     if (refused) answer = await post('update', { discount: before.join(',') });
@@ -150,7 +183,7 @@ document.addEventListener('click', async (event) => {
     syncer.finish();
   }
   if (!answer.ok) {
-    button.disabled = false;
+    release(button);
     return;
   }
   announce(answer.json, answer.json.items || known);

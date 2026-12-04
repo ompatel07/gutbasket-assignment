@@ -4,7 +4,7 @@
  * the queue adds and removes free items. At the end every free item must match the cart exactly.
  */
 import { readFileSync } from 'node:fs';
-import { createSyncer, giftOf, wanted } from '../theme/assets/bxgy-core.js';
+import { cheapest, createSyncer, giftOf, unitPrice, wanted } from '../theme/assets/bxgy-core.js';
 import { FakeShop, randomFrom } from './fake_shop.mjs';
 
 /** What is wrong with the free items in a cart, as sentences; empty when everything is right. */
@@ -20,16 +20,23 @@ export function problems(lines, offers, skip) {
     const want = skip.has(offer.id) ? 0 : wanted(lines, offer);
     if (have !== want) out.push(`${offer.id}: ${have} free, should be ${want}`);
     if (tagged.length > 1) out.push(`${offer.id}: ${tagged.length} free lines`);
+    if (offer.kind === 'same' && have) {
+      // Shopify makes the cheapest units free: the free line must be a copy of the customer's cheapest item.
+      const best = cheapest(lines, offer.buy);
+      if (best && tagged.some((l) => l.variant_id !== best.variant_id || unitPrice(l) !== unitPrice(best))) {
+        out.push(`${offer.id}: the free unit is not a copy of the customer's cheapest item`);
+      }
+    }
   }
   return out;
 }
 
 /** One shopper. Returns what went wrong (if anything) and the requests each side sent.
  * `makeSyncer` lets guard_check.mjs run a changed copy of the queue. */
-export async function session(seed, { offers, types = {}, stock = {}, buyable, actions = 25, latency = 20,
+export async function session(seed, { offers, types = {}, stock = {}, prices = {}, buyable, actions = 25, latency = 20,
   makeSyncer = createSyncer }) {
   const random = randomFrom(seed);
-  const shop = new FakeShop({ types, stock, latency, random });
+  const shop = new FakeShop({ types, stock, prices, latency, random });
   const syncer = makeSyncer({ offers, post: shop.post, read: shop.read, announce: () => {},
     onError: (error) => { throw error; } });
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -63,14 +70,16 @@ export function totals(runs) {
   }, {});
 }
 
-/** The gift offers the store really runs, from the snippet theme.py generated. */
+/** The offers the script runs (gifts, free and half price, and "buy N, get M free"), from the snippet
+ * theme.py generated. */
 export function storeOffers() {
   const text = readFileSync(new URL('../theme/snippets/bxgy-data.liquid', import.meta.url), 'utf8');
   const start = text.indexOf('{"offers": ') + '{"offers": '.length;
-  return JSON.parse(text.slice(start, text.indexOf(',\n"cart"'))).filter((o) => o.kind === 'gift');
+  return JSON.parse(text.slice(start, text.indexOf(',\n"cart"'))).filter((o) => o.kind === 'gift' || o.kind === 'same');
 }
 
-/** Products a shopper can buy for those offers: every listed item, and 3 made-up products per type. */
+/** Products a shopper can buy for those offers: every listed item, and 3 made-up products per type, each
+ * with a price from 1 to 30 dollars (so the cheapest-item rule of "buy N, get M free" is exercised). */
 export function storeProducts(offers) {
   const types = {};
   const buyable = new Set();
@@ -82,7 +91,9 @@ export function storeProducts(offers) {
         buyable.add(800000 + i * 10 + k);
       }
     }
-    buyable.add(offer.get);
+    if (offer.get) buyable.add(offer.get);
   });
-  return { types, buyable: [...buyable] };
+  const prices = {};
+  for (const id of buyable) prices[id] = 100 * (1 + (id % 30));
+  return { types, prices, buyable: [...buyable] };
 }

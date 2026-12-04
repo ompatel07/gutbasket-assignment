@@ -21,9 +21,10 @@ export function randomFrom(seed) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class FakeShop {
-  constructor({ types = {}, stock = {}, latency = 20, random = Math.random } = {}) {
+  constructor({ types = {}, stock = {}, prices = {}, latency = 20, random = Math.random } = {}) {
     this.types = types; // variant id -> product type
     this.stock = stock; // variant id -> units in stock (missing = plenty)
+    this.prices = prices; // variant id -> unit price in cents (missing = 0)
     this.latency = latency; // most milliseconds one way
     this.random = random;
     this.lines = [];
@@ -64,7 +65,7 @@ export class FakeShop {
       else {
         this.keys += 1;
         line = { key: `${item.id}:${this.keys}`, variant_id: item.id, product_type: this.types[item.id] || '',
-          quantity: item.quantity, properties };
+          original_price: this.prices[item.id] || 0, quantity: item.quantity, properties };
         this.lines.push(line);
       }
       touched.push({ ...line, properties: { ...line.properties } });

@@ -12,13 +12,13 @@ const changed = await import('data:text/javascript,' + encodeURIComponent(source
 
 const shoppers = Number(process.argv[2] || 2000);
 const offers = storeOffers();
-const { types, buyable } = storeProducts(offers);
+const { types, prices, buyable } = storeProducts(offers);
 
 async function wrong(makeSyncer) {
   let count = 0;
   for (let first = 0; first < shoppers; first += 500) {
     const runs = await Promise.all(Array.from({ length: Math.min(500, shoppers - first) }, (_, i) =>
-      session(first + i + 1, { offers, types, buyable, actions: 30, makeSyncer })));
+      session(first + i + 1, { offers, types, prices, buyable, actions: 30, makeSyncer })));
     count += runs.filter((r) => r.problems.length).length;
   }
   return count;

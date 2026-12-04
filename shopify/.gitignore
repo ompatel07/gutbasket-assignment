@@ -2,3 +2,5 @@
 results/*.jsonl
 results/*.graphql
 results/*.log
+# Pictures: drawn again by python shopify/pictures.py, and kept in Shopify's files once uploaded.
+images/

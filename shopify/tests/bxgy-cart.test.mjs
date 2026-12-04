@@ -35,16 +35,17 @@ let copies = 0;
 async function page(shop) {
   const target = new EventTarget();
   const announced = [];
+  // Discount codes: the cart's own list; BREW15 stands for a code this cart does not qualify for.
+  const codes = { now: [...(shop.codes || [])], sent: [] };
   class Element {
-    constructor(dataset) { this.dataset = dataset; this.disabled = false; }
+    constructor(dataset) { this.dataset = dataset; this.disabled = false; this.textContent = 'Add'; }
     closest(selector) {
       if (selector === '[data-bxgy-add]') return this.dataset.bxgyAdd ? this : null;
       if (selector === '[data-bxgy-code]') return this.dataset.bxgyCode ? this : null;
+      if (selector === '[data-bxgy-codes]') return { dataset: { bxgyCodes: codes.now.join(',') } }; // as the drawer drew them
       return null;
     }
   }
-  // Discount codes: the cart's own list; BREW15 stands for a code this cart does not qualify for.
-  const codes = { now: [...(shop.codes || [])], sent: [] };
   const codeList = () => codes.now.map((code) => ({ code, applicable: code !== 'BREW15' }));
   globalThis.Element = Element;
   globalThis.window = { Shopify: { routes: { root: '/' } }, location: { pathname: '/products/x' } };
@@ -133,7 +134,30 @@ test('the half-price button adds the item once, and the free item it earns follo
   p.click(V.ESP);
   await p.settle();
   assert.equal(shop.units(V.ESP), 1);
-  assert.equal(free(shop, 'esp-beans'), 1); // the espresso beans earn the free bag through the real cart
+  assert.equal(free(shop, 'esp-beans'), 1); // the espresso beans earn the free bag
+  assert.equal(shop.calls.add, 1, 'the item and the free item it earns go in one request');
+  assert.equal(shop.calls.read, 0, 'and nothing is read again');
+});
+
+test('a suggestion tapped in the drawer arrives with its free gift in one request and one redraw', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  const p = await page(shop);
+  p.click(V.PRESS);
+  await p.settle();
+  assert.equal(shop.units(V.PRESS), 1);
+  assert.equal(free(shop, 'press-mug'), 1);
+  assert.deepEqual([shop.calls.add, shop.calls.update, shop.calls.read], [1, 0, 0]);
+  assert.equal(p.announced.length, 1);
+});
+
+test('if the free gift is sold out, the tapped item is still added and the gift is not asked for again', async () => {
+  const shop = new FakeShop({ latency: 5, stock: { [V.MUG]: 0 } });
+  const p = await page(shop);
+  p.click(V.PRESS);
+  await p.settle();
+  assert.equal(shop.units(V.PRESS), 1);
+  assert.equal(shop.units(V.MUG), 0);
+  assert.ok(shop.calls.add <= 3, `${shop.calls.add} adds`);
 });
 
 test('two shopper changes that cross: the cart is read again, and the result is right', async () => {

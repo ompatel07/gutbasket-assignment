@@ -238,3 +238,17 @@ test('every offer the store runs works with crossing requests: gifts and "buy N,
     session(1000 + i, { offers, types, prices, buyable, actions: 30 })));
   assert.deepEqual(runs.flatMap((r) => r.problems).slice(0, 5), []);
 });
+
+test('the queue never adds back a free item the shopper declined, until "Add it back" allows it again', async () => {
+  const shop = new FakeShop({ latency: 2, stock: SOLD_OUT });
+  const declined = new Set(['press-mug']);
+  const syncer = createSyncer({ offers: OFFERS, post: shop.post, read: shop.read, announce: () => {}, declined });
+  syncer.schedule(await shop.customerAdd(V.PRESS, 1));
+  await syncer.idle();
+  assert.equal(shop.lines.filter((l) => giftOf(l) === 'press-mug').length, 0);
+  assert.deepEqual([...syncer.skipped()], ['press-mug']);
+  declined.delete('press-mug'); // "Add it back"
+  syncer.schedule(shop.copy());
+  await syncer.idle();
+  assert.equal(shop.lines.filter((l) => giftOf(l) === 'press-mug').length, 1);
+});

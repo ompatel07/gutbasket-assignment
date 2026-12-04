@@ -41,10 +41,15 @@ EXTRAS = [  # sku, title, category, price and MRP in paise, stock, description
 ]
 
 
+# The demo shop's data (cart/shop/seed.py) has the coffee scale sold out, to show a sold-out item. Here the
+# scale starts an offer (free tote bag), and an offer nobody can earn is a broken promise, so it is in stock.
+IN_STOCK_HERE = {"AC-SCL-01": 2_000}
+
+
 def products():
     """[{sku, title, type, category, price_inr, compare_inr, stock, description}]: the core range and the gifts."""
     return [{"sku": sku, "title": name, "type": TYPES[cat], "category": cat, "price_inr": price / 100,
-             "compare_inr": mrp / 100, "stock": stock, "description": description}
+             "compare_inr": mrp / 100, "stock": IN_STOCK_HERE.get(sku, stock), "description": description}
             for sku, name, cat, price, mrp, stock, description in list(RANGE) + EXTRAS]
 
 

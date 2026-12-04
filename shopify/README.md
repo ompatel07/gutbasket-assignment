@@ -10,15 +10,19 @@ the theme does the drawer. There is no app and no server of ours.
 
 ## Try it
 
-1. Open the store and enter the password. The **home page** opens on the offers: a banner with
-   "See the offers", then **Buy more, get more**: every offer as a card (free gifts, buy more pay less, half
-   price) and the coupon codes. The announcement bar names the offers and a coupon.
+1. Open the store and enter the password. **Offers** is the second item in the menu: every one of the 25
+   offers as a card, with jump links to each kind (free gifts, buy more pay less, half price, coupon codes),
+   then the 37 products that take part. Every card links to the product to buy. The **home page** opens on
+   the same offers, the first 6 of each kind, with "See all". The announcement bar links to the Offers page.
 2. Open the **French Press**. Under **Add to cart** the page lists the offer it is part of (a free mug).
    Press **Add to cart**.
 3. Open the cart. Your products come first. Within a moment a **Daily Brew Mug** appears at **$0.00**,
    labelled "Free with your order", with its quantity buttons locked. A strip above the lines says
-   "1 free item added for you · you save $…".
-4. Under the lines, the offers panel:
+   "1 free item added for you · you save $…". Every line has a **Remove** button with the word on it.
+   Remove on the free mug takes it out for good: the panel says "You removed the free Daily Brew Mug" with
+   **Add it back**, and the mug is not added again by itself.
+4. Under the lines, the offers panel, with **See all 25 offers** at its top. Each offer's name links to the
+   product to buy:
    - **Applied to your cart**: one line per offer you already get (✓ Buy a French Press, get a Daily Brew mug free);
    - **Almost there**: what to add for the next offer, with a one-tap **Add 1 more**;
    - **Get a free gift**: up to 3 products that each earn a free item, with an **Add** button. The product
@@ -35,7 +39,7 @@ the theme does the drawer. There is no app and no server of ours.
 8. Open **Big range** in the menu and add any 2 single-origin lots: a free **Coffee Scoop** is added. That
    offer covers 3,736 products through one product type. Add any 4 boxes of **drip bags**: 2 more are
    added free (buy 4, get 2), copies of your cheapest box.
-9. "All 25 Buy X Get Y offers" at the bottom of the panel lists every offer.
+9. "All 25 Buy X Get Y offers" at the bottom of the panel lists every offer by kind, each linked.
 
 ## What was wrong with the drawer, and what changed
 
@@ -54,9 +58,10 @@ the free mug. They do not even know there was one.
 | Adding a suggested product that earns a gift | (no suggestions) | 1 request: the product and its free item together, one redraw |
 | Applying a coupon | type it in | 1 request, the button says "Applying…" at once |
 | Free item's quantity | (not applicable) | locked; removed when the cart stops qualifying |
+| Removing items | a bin icon with no label | every line says **Remove**; a free item can be removed too, stays out, and has **Add it back** |
 | What else could I add? | nothing | up to 3 products that each earn a free gift, with an Add button |
 | Coupon codes | a box to type one in, if you know it | each code with how much more to spend, then one-tap Apply |
-| Where are the offers? | nowhere | home page (right under the banner), each product page (under Add to cart), the announcement bar |
+| Where are the offers? | nowhere | an **Offers** page in the menu (all 25, jump links by kind, the products), the home page (right under the banner), each product page (under Add to cart), the announcement bar, and the drawer (links to each offer's product) |
 
 ## The 25 offers
 
@@ -160,13 +165,14 @@ same price). Numbers under Results.
 All numbers below are written by `python shopify/report.py` from the files in `shopify/results/`.
 
 <!-- results:start -->
-- **Script:** one file, 19.3 KB, 6.7 KB compressed, no libraries, loaded as a module (it never blocks the page).
+- **Script:** one file, 21.7 KB, 7.2 KB compressed, no libraries, loaded as a module (it never blocks the page).
 - **Offer data on every page:** 3.7 KB, 0.7 KB compressed, plus a few bytes per cart line.
 - **Catalogue:** 37 core products and gifts, plus 10,000 of 10,000 big-range products saved and 9,947 published, 0 errors (bulk run: 25 min to save; publishing stopped by hand once most products were live; the rest stay saved but hidden).
-- **Fast shoppers, simulated** (`node shopify/tests/soak.mjs 50000`): 50,000 shoppers, 1,500,000 cart requests, many of them overlapping on purpose, against the store's 25 offers (free gifts, half price, and buy N get M free, whose free unit must be a copy of the shopper's cheapest item). Shoppers left with a wrong free item: **0**. Requests the drawer added in this rough test: 0.404 per shopper request (158,622 adds, 76,513 updates, 371,114 re-reads after overlaps); a calm shopper causes one only when a free item changes.
-- **Time to decide** what free items a cart needs: 12.3 µs for 10 lines, 31.4 µs for 50, 57.8 µs for 100 (all 25 offers, Node v24.15.0).
-- **The re-read rule is needed** (`node shopify/tests/guard_check.mjs`): of the same 2,000 simulated shoppers, 25 ended with a wrong free item when the queue always trusted the cart a change brought back; 0 with the rule.
-- **Offers in Shopify's own discount engine** (`python shopify/check_offers.py`): **64 of 64** checks passed: each of the 25 offers on its own, the free item alone (stays full price), per-order limits, one cart that earns every offer at once, and 29 random carts built by the drawer's own rules (47 free lines worth $160.50), each priced by Shopify without and with the free items: the free items must add $0 to the bill.
+- **Fast shoppers, simulated** (`node shopify/tests/soak.mjs 5000`): 5,000 shoppers, 150,000 cart requests, many of them overlapping on purpose, against the store's 25 offers (free gifts, half price, and buy N get M free, whose free unit must be a copy of the shopper's cheapest item). Shoppers left with a wrong free item: **0**. Requests the drawer added in this rough test: 0.402 per shopper request (15,811 adds, 7,677 updates, 36,798 re-reads after overlaps); a calm shopper causes one only when a free item changes.
+- **Time to decide** what free items a cart needs: 14.1 µs for 10 lines, 35.3 µs for 50, 69.5 µs for 100 (all 25 offers, Node v24.15.0).
+- **The re-read rule is needed** (`node shopify/tests/guard_check.mjs`): of the same 2,000 simulated shoppers, 27 ended with a wrong free item when the queue always trusted the cart a change brought back; 0 with the rule.
+- **Offers in Shopify's own discount engine** (`python shopify/check_offers.py`): **68 of 68** checks passed: each of the 25 offers on its own, the free item alone (stays full price), per-order limits, one cart that earns every offer at once, and 29 random carts built by the drawer's own rules (47 free lines worth $160.50), each priced by Shopify without and with the free items: the free items must add $0 to the bill.
+  4 more check coupon minimums: Shopify counts the spend after the free items, and refused or applied each coupon just as the drawer's spend-more line said.
 <!-- results:end -->
 
 ## Honest limits
@@ -186,6 +192,9 @@ All numbers below are written by `python shopify/report.py` from the files in `s
   draw the drawer with our panel was not measured: that needs scripted storefront visits, which the bot
   check above stops.
 - **Other tabs.** A change made in another tab is picked up at the next change in this one.
+- **A removed free item** stays out for that cart until the shopper presses **Add it back**, even if they
+  later remove and add the product again. The choice is the cart attribute `_bxgy_declined`; the merchant
+  sees it on the order in the admin. Whether checkout shows it to the shopper was not checked.
 - **Half-price items** need one tap, by design: adding something the shopper pays for without asking is the
   "sneaking into the basket" pattern that consumer law in the EU and UK forbids. Every free item is automatic.
 - **Adding from the product page** still takes Horizon's two requests (add, then read the cart) before the
@@ -203,11 +212,11 @@ All numbers below are written by `python shopify/report.py` from the files in `s
 | File | What it does |
 |---|---|
 | `catalog.py` | The products, the 10,000-product big range and the 25 offers: one list that drives everything |
-| `seed.py` | Puts the core products, pictures, collections and menu into the store |
+| `seed.py` | Puts the core products, pictures, collections and menu into the store, and the Offers collection (every product tagged "Offer") |
 | `big_range.py` | Loads the 10,000 big-range products with two Shopify bulk operations |
 | `offers.py` | Creates or updates the 25 automatic discounts and the 4 coupon codes; `--remove-others` first deletes Buy X Get Y discounts no longer in `catalog.py` |
 | `theme.py` | Copies Horizon and makes the edits below; `--publish` makes the copy the live theme |
-| `look.py` | The store's look: home page offers, product page offers, banner, announcement bar, colours and fonts |
+| `look.py` | The store's look: the Offers page, home page offers, product page offers, banner, announcement bar, colours and fonts |
 | `theme/sections/bxgy-offers.liquid`, `theme/blocks/bxgy-product-offers.liquid` | Generated by `look.py` (kept here for review) |
 | `theme/assets/bxgy-core.js` | The rules and the queue, with no browser code, so Node tests them |
 | `theme/assets/bxgy-cart.js` | Connects the core to the page: Horizon's cart events and Shopify's cart API |
@@ -223,14 +232,18 @@ must occur exactly once (if Horizon changes, the script stops instead of guessin
 
 - `snippets/cart-drawer.liquid`: inside the scrolling list, the strip above the shopper's products and the
   offers panel below them (above the list, a full panel squeezed the products out of sight);
-- `snippets/cart-products.liquid`: free items get the label, a locked quantity (`inert`, because Horizon
-  turns cart buttons back on in the browser after every redraw) and no remove button;
+- `snippets/cart-products.liquid`: every line's remove button shows the word "Remove"; free items get the
+  label and a locked quantity (`inert`, because Horizon turns cart buttons back on in the browser after every
+  redraw), and their Remove declines the offer (the script removes the line and keeps the choice in the
+  cart attribute `_bxgy_declined` in the same request);
 - `layout/theme.liquid`: one line loads the offer data and the script.
 
-The look (`look.py`) rebuilds four JSON files from the original's each time: `templates/index.json` (banner,
-then the offers section, then product rows that each carry an offer), `templates/product.json` (the offers
-block after the buy buttons), `sections/header-group.json` (announcement bar) and `config/settings_data.json`
-(a cream and espresso palette, Playfair Display for headings).
+The look (`look.py`) rebuilds five JSON files from the original's each time: `templates/index.json` (banner,
+then the offers section, then product rows that each carry an offer), `templates/collection.offers.json`
+(new, from Horizon's collection template: the Offers page, with every offer before the products),
+`templates/product.json` (the offers block after the buy buttons), `sections/header-group.json`
+(announcement bar, linked to the Offers page) and `config/settings_data.json` (a cream and espresso palette,
+Playfair Display for headings).
 
 ## Run it
 

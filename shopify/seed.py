@@ -11,10 +11,18 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from catalog import BIG_TYPES, TYPES, USD_PER_INR, handle, products  # noqa: E402
+from catalog import BIG_TYPES, OFFERS, TYPES, USD_PER_INR, handle, products, skus  # noqa: E402
 from store import run  # noqa: E402
 
 IMAGES = Path(__file__).resolve().parent / "images"
+# The Offers page in the menu: a collection of every core product that takes part in an offer (tag "Offer"),
+# shown with the theme's collection.offers template (every offer by kind, then these products).
+OFFER_TAG = "Offer"
+OFFERS_COLLECTION = {"title": "Offers", "handle": "offers", "templateSuffix": "offers",
+                     "descriptionHtml": "<p>Every Buy X Get Y offer in the store, and the products that take part. "
+                                        "Free gifts are added to your cart by themselves.</p>",
+                     "ruleSet": {"appliedDisjunctively": False,
+                                 "rules": [{"column": "TAG", "relation": "EQUALS", "condition": OFFER_TAG}]}}
 
 
 def money(inr, currency):
@@ -49,6 +57,7 @@ def main():
     online_store = next(p["id"] for p in shop["publications"]["nodes"] if p["name"] == "Online Store")
     have = existing_products()
     print(f"store currency {currency}; {len(have)} products already there")
+    in_offers = {s for o in OFFERS for side in (o["buy"], o["get"]) for s in skus(side)}
     for p in products():
         h = handle(p["sku"])
         variant = {"optionValues": [{"optionName": "Title", "name": "Default Title"}], "sku": p["sku"],
@@ -57,7 +66,8 @@ def main():
         if p["compare_inr"] > p["price_inr"]:
             variant["compareAtPrice"] = money(p["compare_inr"], currency)
         product = {"title": p["title"], "handle": h, "productType": p["type"], "vendor": "Daily Brew",
-                   "descriptionHtml": f"<p>{p['description']}</p>", "status": "ACTIVE", "tags": [p["type"]],
+                   "descriptionHtml": f"<p>{p['description']}</p>", "status": "ACTIVE",
+                   "tags": [p["type"]] + ([OFFER_TAG] if p["sku"] in in_offers else []),
                    "productOptions": [{"name": "Title", "values": [{"name": "Default Title"}]}], "variants": [variant]}
         if not have.get(h, {}).get("mediaCount", {}).get("count"):
             product["files"] = [{"originalSource": upload(IMAGES / f"{h}.png"), "contentType": "IMAGE", "alt": p["title"]}]
@@ -83,7 +93,16 @@ def collections(online_store):
             have[title] = created["collectionCreate"]["collection"]["id"]
         run("""mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) {
             userErrors { field message } } }""", {"id": have[title], "input": [{"publicationId": online_store}]}, mutation=True)
-    print("collections:", ", ".join(list(TYPES.values()) + list(BIG_TYPES.values())))
+    offers = OFFERS_COLLECTION
+    if offers["title"] in have:
+        run("""mutation($input: CollectionInput!) { collectionUpdate(input: $input) { collection { id }
+            userErrors { field message } } }""", {"input": {**offers, "id": have[offers["title"]]}}, mutation=True)
+    else:
+        have[offers["title"]] = run("""mutation($input: CollectionInput!) { collectionCreate(input: $input) {
+            collection { id } userErrors { field message } } }""", {"input": offers}, mutation=True)["collectionCreate"]["collection"]["id"]
+    run("""mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) {
+        userErrors { field message } } }""", {"id": have[offers["title"]], "input": [{"publicationId": online_store}]}, mutation=True)
+    print("collections:", ", ".join(list(TYPES.values()) + list(BIG_TYPES.values()) + [offers["title"]]))
 
 
 def menu():
@@ -93,6 +112,8 @@ def menu():
         return print("no main menu found; left as it is")
     collections = {c["title"]: c["id"] for c in run("""query { collections(first: 50) { nodes { id title } } }""")["collections"]["nodes"]}
     items = [{"title": "Home", "type": "FRONTPAGE", "url": "/"}]
+    if OFFERS_COLLECTION["title"] in collections:
+        items.append({"title": "Offers", "type": "COLLECTION", "resourceId": collections[OFFERS_COLLECTION["title"]]})
     items += [{"title": t, "type": "COLLECTION", "resourceId": collections[t]} for t in TYPES.values() if t in collections]
     items += [{"title": "Big range", "type": "CATALOG", "url": "/collections/all", "items": [
         {"title": t, "type": "COLLECTION", "resourceId": collections[t]} for t in BIG_TYPES.values() if t in collections]}]

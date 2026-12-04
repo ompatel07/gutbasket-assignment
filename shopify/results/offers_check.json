@@ -1,7 +1,7 @@
 {
-  "checks": 64,
-  "passed": 64,
-  "seconds": 338,
+  "checks": 68,
+  "passed": 68,
+  "seconds": 445,
   "results": [
     {
       "check": "offer: Buy 2 Instant Coffee jars, get 1 free",
@@ -468,6 +468,38 @@
       "free_items_worth": 3.98,
       "bill_without_free_items": 38.95,
       "bill_with_free_items": 38.95
+    },
+    {
+      "check": "coupon BREW10 on 6 concentrates ($53.94 full, $35.96 after the free ones): refused, as the drawer says",
+      "ok": true,
+      "full": 53.94,
+      "after_free_items": 35.96,
+      "minimum": 50,
+      "applied": false
+    },
+    {
+      "check": "coupon BREW10 on 9 concentrates ($80.91 full, $53.94 after the free ones): applied, as the drawer says",
+      "ok": true,
+      "full": 80.91,
+      "after_free_items": 53.94,
+      "minimum": 50,
+      "applied": true
+    },
+    {
+      "check": "coupon SAVE5 on 4 concentrates ($35.96 full, $26.97 after the free ones): refused, as the drawer says",
+      "ok": true,
+      "full": 35.96,
+      "after_free_items": 26.97,
+      "minimum": 30,
+      "applied": false
+    },
+    {
+      "check": "coupon SAVE5 on 6 concentrates ($53.94 full, $35.96 after the free ones): applied, as the drawer says",
+      "ok": true,
+      "full": 53.94,
+      "after_free_items": 35.96,
+      "minimum": 30,
+      "applied": true
     }
   ]
 }

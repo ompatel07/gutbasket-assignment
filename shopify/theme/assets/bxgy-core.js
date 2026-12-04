@@ -154,9 +154,12 @@ export function merge(lines, added) {
  * @param {() => Promise<Array<object>>} io.read - the cart lines, fresh from Shopify
  * @param {(json: object | null, lines: Array<object>) => void} io.announce - tells the page what changed
  * @param {(error: unknown) => void} [io.onError]
+ * @param {Set<string>} [io.declined] - offers whose free item the shopper removed: never added back by itself
  */
-export function createSyncer({ offers, post, read, announce, onError = () => {} }) {
+export function createSyncer({ offers, post, read, announce, onError = () => {}, declined = new Set() }) {
   const unavailable = new Set(); // offers whose free item could not be added (sold out): not retried this visit
+  /** The offers to leave alone: sold out this visit, or removed by the shopper. */
+  const skipped = () => new Set([...unavailable, ...declined]);
   let queue = Promise.resolve();
   let newest = null;
   let changes = 0; // cart changes started on this page: the theme's and ours
@@ -191,7 +194,7 @@ export function createSyncer({ offers, post, read, announce, onError = () => {} 
   /** One pass: the updates, then the adds. `again` allows one more pass from the cart Shopify sent back. */
   async function sync(lines, again = true) {
     let current = lines;
-    const { add, update } = plan(current, offers, unavailable);
+    const { add, update } = plan(current, offers, skipped());
     if (Object.keys(update).length) {
       const { ok, json } = await write('update', { updates: update });
       if (!ok) return again ? sync(await read(), false) : undefined; // a line changed under us: start from the real cart
@@ -217,7 +220,7 @@ export function createSyncer({ offers, post, read, announce, onError = () => {} 
     // we got back once more, so a count that came out wrong is fixed now and not at the next tap.
     const wrote = add.length || Object.keys(update).length;
     if (wrote && again) {
-      const check = plan(current, offers, unavailable);
+      const check = plan(current, offers, skipped());
       if (check.add.length || Object.keys(check.update).length) await sync(current, false);
     }
   }
@@ -246,5 +249,6 @@ export function createSyncer({ offers, post, read, announce, onError = () => {} 
     /** Resolves when every queued sync has finished (for tests). */
     idle: () => queue,
     unavailable,
+    skipped,
   };
 }

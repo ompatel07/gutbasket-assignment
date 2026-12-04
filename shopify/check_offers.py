@@ -7,7 +7,8 @@ Shopify took the offer's percentage off that item, under the offer's own title. 
 the item alone (must stay full price), one cart that qualifies for all 25 offers at once, and the
 per-order limits. Last, the carts the drawer itself builds: random carts around every offer's threshold
 go through the drawer's own rules (bxgy-core.js, in Node), and Shopify prices each cart without and with
-the free items the drawer added: the two bills must be the same, so the free items cost nothing.
+the free items the drawer added: the two bills must be the same, so the free items cost nothing. And the
+coupon minimums: Shopify counts them on the price after the free items, as the drawer's "Spend $X more" does.
 Carts are priced with the Admin API's draftOrderCalculate with automatic discounts on: nothing is
 created or saved, and the storefront's bot check is not involved.
 Needs the CLI login to include write_draft_orders. Writes shopify/results/offers_check.json.
@@ -22,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from catalog import BIG_TYPES, OFFERS, skus  # noqa: E402
+from catalog import BIG_TYPES, COUPONS, OFFERS, skus  # noqa: E402
 from store import core_variants, run  # noqa: E402
 
 CALCULATE = """mutation($input: DraftOrderInput!) { draftOrderCalculate(input: $input) { calculatedDraftOrder {
@@ -156,6 +157,27 @@ def free_lines_are_free(cart):
         "bill_without_free_items": without, "bill_with_free_items": with_free}
 
 
+COUPON_CALC = """mutation($input: DraftOrderInput!) { draftOrderCalculate(input: $input) { calculatedDraftOrder {
+  lineItems { quantity originalUnitPriceSet { shopMoney { amount } } }
+  platformDiscounts { title totalAmountPriceSet { shopMoney { amount } } }
+} userErrors { field message } } }"""
+
+
+def coupon_counts_after_free_items(variant, quantity, coupon):
+    """Prices one item with a coupon code. True when Shopify applied the code exactly when the price after
+    the automatic offers reaches the coupon's minimum, which is the rule the drawer shows."""
+    order = run(COUPON_CALC, {"input": {"lineItems": [{"variantId": variant, "quantity": quantity}],
+                                        "acceptAutomaticDiscounts": True, "discountCodes": [coupon["code"]]}},
+                mutation=True)["draftOrderCalculate"]["calculatedDraftOrder"]
+    full = sum(float(l["originalUnitPriceSet"]["shopMoney"]["amount"]) * l["quantity"] for l in order["lineItems"])
+    offers_off = sum(float(d["totalAmountPriceSet"]["shopMoney"]["amount"]) for d in order["platformDiscounts"]
+                     if d["title"] != coupon["code"])
+    applied = any(d["title"] == coupon["code"] for d in order["platformDiscounts"])
+    after = round(full - offers_off, 2)
+    return applied == (after >= coupon["minimum"]), {"full": round(full, 2), "after_free_items": after,
+                                                     "minimum": coupon["minimum"], "applied": applied}
+
+
 def main():
     ids = core_variants()
     results, started = [], time.perf_counter()
@@ -212,6 +234,16 @@ def main():
         ok, detail = free_lines_are_free(cart)
         record(f"drawer cart {n}: the {detail['free_lines']} free line(s) worth ${detail['free_items_worth']} "
                "add $0 to Shopify's bill", ok, detail)
+
+    # 6. Coupon minimums count the price after the free items. The drawer's "Spend $X more" and its Apply
+    #    button use the same number (cart.items_subtotal_price), so it never offers a coupon Shopify refuses.
+    #    Cold brew concentrates, buy 2 get 1 free: carts whose full price passes the minimum and whose price
+    #    after the free ones does not, and carts that pass both.
+    coupons = {c["code"]: c for c in COUPONS}
+    for quantity, code in [(6, "BREW10"), (9, "BREW10"), (4, "SAVE5"), (6, "SAVE5")]:
+        ok, detail = coupon_counts_after_free_items(ids["CB-CON-1L"], quantity, coupons[code])
+        record(f"coupon {code} on {quantity} concentrates (${detail['full']} full, ${detail['after_free_items']} after "
+               f"the free ones): {'applied' if detail['applied'] else 'refused'}, as the drawer says", ok, detail)
 
     passed = sum(r["ok"] for r in results)
     summary = {"checks": len(results), "passed": passed, "seconds": round(time.perf_counter() - started), "results": results}

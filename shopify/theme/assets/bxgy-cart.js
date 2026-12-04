@@ -86,6 +86,11 @@ function showBusy() {
 // drawer but the rules never add them.
 const offers = (data.offers || []).filter((offer) => offer.kind === 'gift' || offer.kind === 'same');
 
+// Offers whose free item the shopper removed. Kept in the cart itself (the _bxgy_declined attribute), so the
+// choice holds on every page and the drawer's Liquid can offer "Add it back".
+const declined = new Set((Array.isArray(data.declined) ? data.declined : []).filter(Boolean));
+const declinedValue = () => [...declined].sort().join(',');
+
 const syncer = createSyncer({
   offers,
   post: (name, body) => {
@@ -95,6 +100,7 @@ const syncer = createSyncer({
   read,
   announce,
   onError: (error) => console.error('bxgy-cart', error),
+  declined,
 });
 
 /** A tapped button shows at once that it is working, and cannot be tapped twice. */
@@ -134,7 +140,7 @@ document.addEventListener('click', async (event) => {
   press(button, 'Adding…');
   const id = Number(button.dataset.bxgyAdd);
   const item = { variant_id: id, product_type: button.dataset.bxgyType || '', original_price: Number(button.dataset.bxgyPrice) || 0 };
-  const earned = plan(withOneMore(known, item), offers, syncer.unavailable);
+  const earned = plan(withOneMore(known, item), offers, syncer.skipped());
   const together = Object.keys(earned.update).length ? [] : earned.add; // a change to a free line waits for the check
   const ticket = syncer.begin(); // a cart change like any other
   let answer = { ok: false };
@@ -191,6 +197,51 @@ document.addEventListener('click', async (event) => {
     const again = document.querySelector(`[data-bxgy-code="${code}"]`); // the redrawn button
     if (again) again.textContent = 'Not for this cart yet';
   }
+});
+
+/** One cart change of ours that the theme should redraw: begin, post, finish, announce, then one more look. */
+async function change(button, label, name, body, undo) {
+  press(button, label);
+  const ticket = syncer.begin();
+  let answer = { ok: false };
+  try {
+    answer = await post(name, body);
+  } catch (error) {
+    console.error('bxgy-cart', error); // offline or a bad answer: let the shopper try again
+  } finally {
+    syncer.finish();
+  }
+  if (!answer.ok) {
+    undo();
+    release(button);
+    return;
+  }
+  const lines = answer.json.items || known;
+  announce(answer.json, lines);
+  syncer.schedule(lines, ticket);
+}
+
+// Remove on a free item: the line goes, and the offer is remembered as declined in the same request, so the
+// free item is not added straight back. Every other line keeps Horizon's own remove button.
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-bxgy-decline]') : null;
+  if (!button || button.disabled) return;
+  event.preventDefault();
+  const offer = button.dataset.bxgyDecline;
+  declined.add(offer);
+  change(button, 'Removing…', 'update',
+    { updates: { [button.dataset.bxgyKey]: 0 }, attributes: { _bxgy_declined: declinedValue() } },
+    () => declined.delete(offer));
+});
+
+// "Add it back" in the drawer: forget the decline; the queue then adds the free item in its next look.
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-bxgy-undecline]') : null;
+  if (!button || button.disabled) return;
+  event.preventDefault();
+  const offer = button.dataset.bxgyUndecline;
+  declined.delete(offer);
+  change(button, 'Adding…', 'update', { attributes: { _bxgy_declined: declinedValue() } }, () => declined.add(offer));
 });
 
 // A cart kept from an earlier visit may already qualify: put it right once, without fetching anything.

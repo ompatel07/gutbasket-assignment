@@ -1,19 +1,66 @@
-# Final QA: both assignments, 3 December 2026
+# Final QA: both assignments, 3 and 4 December 2026
 
-The last round of testing before the review, on the live sites and on the code. Every result below
-was produced by a test run on that date; nothing was typed in from memory.
+The last rounds of testing before the review, on the live sites and on the code. Every result below
+was produced by a test run on the date given; nothing was typed in from memory.
 
 | Assignment | Live site | Details |
 |---|---|---|
 | Part B: Brew Buddy, the cheaper chatbot | https://gutbasket-assignment.vercel.app | [README.md](README.md), [docs/BRIEF.md](docs/BRIEF.md) |
-| Interview task: the shop (packages, offers, coupons, many orders at once) | https://gutbasket-assignment-cart.vercel.app | [cart/SUMMARY.md](cart/SUMMARY.md), [cart/README.md](cart/README.md) |
+| Task 2: buy X get Y offers in a Shopify cart drawer | https://daily-brew-demo.myshopify.com (password protected) | [shopify/README.md](shopify/README.md) |
+| Earlier interview task: the shop (packages, offers, coupons, many orders at once) | https://gutbasket-assignment-cart.vercel.app | [cart/SUMMARY.md](cart/SUMMARY.md), [cart/README.md](cart/README.md) |
 
 ## Automated tests
 
-`python -m pytest -q` from the repository root: **569 passed** (Part B and the shop together, about
-30 seconds, no keys or network needed).
+`python -m pytest -q` from the repository root: **652 passed** on 4 December (Part B, the shop and the
+Shopify store together, about 30 seconds, no keys or network needed). The Shopify drawer's JavaScript
+has its own tests: `node --test "shopify/tests/*.test.mjs"`, **38 passed**.
 
-## Part B: Brew Buddy
+## 4 December: the Shopify store
+
+| Check | Result |
+|---|---|
+| Offers in Shopify's own discount engine (`python shopify/check_offers.py`, real price calculations on the store) | **68 of 68**: each of the 25 offers alone, the free item alone (stays full price), per-order limits, one cart earning every offer at once, 29 random carts built by the drawer's own rules (free items must add $0 to the bill), and 4 coupon checks |
+| Coupon minimums | Shopify counts a coupon's minimum spend after the free items come off. The drawer's "spend $X more" line uses the same number, and Shopify refused or applied BREW10 and SAVE5 exactly as the drawer said |
+| Simulated shoppers (`node shopify/tests/soak.mjs 5000`) | 5,000 shoppers, 150,000 random adds, removes and quantity changes: **0** ended with a wrong free item |
+| The re-read rule (`node shopify/tests/guard_check.mjs`) | 27 of 2,000 shoppers ended wrong without it, 0 with it |
+| Live theme files, read back through the Admin API | The Offers page template, the jump links, the Remove button on free items and the "Add it back" data are all on the published theme |
+| Offers section, rendered in Chrome at 1440 and 390 pixels | Home page: 16 cards (6 per kind, the rest on the Offers page), Offers page: all 25, no sideways page scroll on either |
+
+Found and fixed on 4 December:
+
+- **Free items could not be removed.** Their line had no Remove button. Every line now has a visible
+  "Remove". Removing a free item turns that offer off for this cart, so the drawer does not add it
+  straight back, and the offer's row says "You removed the free mug. Add it back".
+- **Offers were hard to find.** They sat in one sideways-scrolling row on the home page. There is now
+  an **Offers** page in the main menu, grouped into free gifts, buy more pay less, half price and
+  coupon codes, with jump links at the top. The home page shows a preview with "See all" links, and
+  every offer in the drawer links to the product or range that earns it.
+- **One offer could never be earned.** The coffee scale was sold out (it came over from the demo shop
+  with no stock), so "buy a coffee scale, get a tote bag free" could not happen. It is in stock now, and
+  a test checks that every offer's product is in stock.
+- **Two files styled the same class.** Shopify joins every theme file's styles into one stylesheet, so
+  the home page's coupon chips and the drawer's coupon rows overrode each other. The home class was
+  renamed, and a test now fails if two files style the same class.
+- **A link arrow wrapped onto its own line** under long product names on the offer cards. Fixed.
+
+Not checked by a script: the drawer in a real browser on the live store. Shopify shows a Cloudflare
+"Verify you are human" page to automated browsers on the password page, and the scenarios in
+`shopify/check_drawer.py` were not forced past it. The drawer logic is covered by the tests and checks
+above. In a normal Chrome window, the steps in [shopify/README.md](shopify/README.md) ("Try it")
+take about two minutes.
+
+## 4 December: Brew Buddy re-checked
+
+| Check | Result |
+|---|---|
+| Offline checks (`python -m eval.offline`) | Unchanged: skip and medical decisions 30/30 and 30/30, 19 of 30 free replies with 0 wrong, approved answers 24/24 with 0 wrong on 33 look-alikes, cache 5/5 with 0 false matches |
+| Live API, questions that need the AI model | **Working again** (the provider was down on 3 December): the cold brew storage and "French press or pour-over" questions were answered correctly at about ₹0.01 each |
+| Live API, privacy and safety | A phone number in a question reached the provider as "[phone]"; an attempt to make it ignore its rules was refused; a pregnancy question got the fixed reply: no medical advice, a pointer to their doctor, and the caffeine in one bottle |
+| Live API, bad requests | Empty and over-long questions, broken JSON, wrong types, a form post and a cross-site post were all refused (400 or 403); an oversized chat history got 413 |
+| Live site | Strict content security policy, HSTS, nosniff and no-referrer headers; `.env`, the source code, `kb/` and `config/` are not downloadable |
+| Chat page in Chrome, desktop and phone | 10/10: a typed question gets the right answer, HTML typed into the chat is shown as text, nothing sticks out sideways, no console errors |
+
+## 3 December: Brew Buddy
 
 | Check | Result |
 |---|---|
@@ -27,7 +74,7 @@ was produced by a test run on that date; nothing was typed in from memory.
 | Rate limit | A burst of questions from one address was held back after 12 a minute, as designed |
 | Questions that need the AI model | **Not testable on 3 December:** the AI provider (ScaleMax) returned "502: Bad gateway" from its Cloudflare front for every model, from Vercel and from a local machine alike. The chatbot answered with its honest fallback ("The AI provider is not answering right now… common questions still work"), and resumes on its own when the provider is back. The measured results (₹9.99 per 1,000 unseen questions, 26/32 against the original's 28/32) come from the saved runs in `results/` |
 
-## The shop
+## 3 December: the earlier shop demo
 
 | Check | Where | Result |
 |---|---|---|
@@ -51,6 +98,8 @@ Two things found on the live shop were fixed the same evening:
 
 ## Known limits, stated openly
 
+- **The Shopify drawer was not driven by a script in a real browser on the live store** (bot check,
+  see above). Shopify allows at most 25 automatic discounts, so the store runs 25 offers.
 - **The chatbot depends on one AI provider.** When it is down, only the free answers work. The
   repository has a ready alternative setup (`config/models.groq.json`), which needs a key from that
   provider in Vercel's settings.

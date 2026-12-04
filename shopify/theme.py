@@ -9,7 +9,9 @@ What it changes, all on the copy (the original Horizon stays as it was, for comp
 - snippets/bxgy-data.liquid      NEW, generated: the offers and the cart lines, for the script.
 - assets/bxgy-cart.js            NEW: adds and removes free items (bxgy-cart.js with bxgy-core.js inside).
 - snippets/cart-drawer.liquid    one edit: the strip above the cart lines and the panel below them.
-- snippets/cart-products.liquid  three edits: labels free items and locks their quantity and remove buttons.
+- snippets/cart-products.liquid  five edits: every line's Remove button shows the word "Remove"; a free item is
+                                 labelled, its quantity is locked, and its Remove takes it out for good (the
+                                 shopper declined it: the drawer offers "Add it back").
 - layout/theme.liquid            one line: loads the data and the script.
 - the store's look (look.py): offers on the home page and product pages, banner, announcement bar, colours.
 The drawer panel also suggests products that earn a free gift, and lists the coupon codes: applied, one tap
@@ -69,6 +71,8 @@ def data_snippet(ids):
             '"product_type": {{ item.product.type | json }}, "original_price": {{ item.original_price }}, '
             "\"gift\": {{ item.properties['_bxgy_gift'] | json }}}"
             "{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],\n"
+            # Offers whose free item the shopper removed, kept in the cart's _bxgy_declined attribute.
+            '''"declined": {{ cart.attributes['_bxgy_declined'] | default: '' | split: ',' | json }},''' + "\n"
             '"coupons": ' + json.dumps([c["code"] for c in order_coupons()]) + "}\n</script>\n")
 
 
@@ -92,7 +96,9 @@ def counting_loop(ids):
     o<n> own units of the gift item (half-price offers only), t<n> units added as offer n's free items, and
     bxgy_in_cart, the handles of the shopper's own lines (so suggestions skip them). The line's key string
     is built once per line. bxgy_todo and bxgy_done collect the rows: offers still to reach first."""
-    start = ["assign bxgy_in_cart = ','", "assign bxgy_todo = ''", "assign bxgy_done = ''"]
+    start = ["assign bxgy_in_cart = ','", "assign bxgy_todo = ''", "assign bxgy_done = ''",
+             # offers whose free item the shopper removed (bxgy-cart.js keeps them in this cart attribute)
+             "assign bxgy_declined = cart.attributes['_bxgy_declined'] | default: '' | prepend: ',' | append: ','"]
     for n, o in enumerate(OFFERS):
         start.append(f"assign b{n} = 0")
         start.append(f"assign v{n} = 0")
@@ -191,23 +197,33 @@ def coupon_rows():
             '  <ul class="bxgy-coupons" role="list">\n' + "\n".join(rows) + "\n  </ul>" + note + "\n</div>")
 
 
-def row(n, title, status, extra=""):
-    """One offer's row, captured, then pushed to "Applied" (done: one line) or "Almost there" (with what to do)."""
+def row(n, title, status, link, extra=""):
+    """One offer's row, captured, then pushed to "Applied" (done: one line) or "Almost there" (with what to do).
+    The title links to where the shopper buys for the offer."""
     return f"""    {{%- capture row -%}}
     <li class="bxgy-row{{% if done %}} bxgy-row--done{{% endif %}}">
-      <span class="bxgy-row__title">{title}{extra}</span>
+      <span class="bxgy-row__title"><a href="{link}">{title}</a>{extra}</span>
       {{%- unless done -%}}<span class="bxgy-row__status">{status}</span>{{%- endunless -%}}
     </li>
     {{%- endcapture -%}}
     {PUSH}"""
 
 
-def offer_row(n, o, ids, titles):
+def add_back(o, what):
+    """The status of an offer whose free item the shopper removed, with one tap to have it again."""
+    return (f'You removed the free {what}. <button type="button" class="bxgy-btn" data-bxgy-undecline="{o["id"]}">'
+            "Add it back</button>")
+
+
+def offer_row(n, o, ids, titles, link):
     buy, get = o["buy_qty"], o["get_qty"]
+    declined = (f"      assign declined = false\n      if bxgy_declined contains ',{o['id']},'\n"
+                "        assign declined = true\n      endif")
     if o["kind"] == "same":
         # Free units are added by the script, so the cart counts them too: total = own + free.
         free_word = "they're free" if get > 1 else "it's free"
-        status = (f"{{%- if rest >= {buy} -%}}Add {{{{ size | minus: rest }}}} more: {free_word}"
+        status = (f"{{%- if declined and rest >= {buy} -%}}{add_back(o, 'one' if get == 1 else 'ones')}"
+                  f"{{%- elsif rest >= {buy} -%}}Add {{{{ size | minus: rest }}}} more: {free_word}"
                   f"{ADD_ONE.format(n=n, label='Add the free one' if get == 1 else 'Add 1 more')}"
                   f"{{%- else -%}}Add {{{{ {buy} | minus: rest }}}} more to get {get} free"
                   f"{{%- if free > 0 %}} (&check; {{{{ free }}}} free so far){{% endif -%}}"
@@ -223,8 +239,9 @@ def offer_row(n, o, ids, titles):
       if rest == 0
         assign done = true
       endif
+{declined}
     -%}}
-{row(n, o["title"], status, "{%- if done and sets > 1 %} &times;{{ sets }}{% endif -%}")}
+{row(n, o["title"], status, link, "{%- if done and sets > 1 %} &times;{{ sets }}{% endif -%}")}
   {{%- endif -%}}"""
     gift = short(titles[o["get"][0]])
     cap = f"""
@@ -232,8 +249,10 @@ def offer_row(n, o, ids, titles):
         assign earned = {o["limit"] * get}
       endif""" if o["limit"] else ""
     if o["get_percent"] == 100:
-        done_test = "earned > 0"
-        status = f"Add {{{{ need }}}} more to get {gift} free" + ADD_ONE.format(n=n, label="Add 1 more")
+        done_test = "earned > 0 and declined == false"
+        status = (f"{{%- if declined and earned > 0 -%}}{add_back(o, gift)}"
+                  f"{{%- else -%}}Add {{{{ need }}}} more to get {gift} free" + ADD_ONE.format(n=n, label="Add 1 more")
+                  + "{%- endif -%}")
     else:
         done_test = f"earned > 0 and o{n} > 0"
         status = (f'{{%- if earned > 0 -%}}<button type="button" class="bxgy-btn bxgy-btn--solid" data-bxgy-add="{ids[o["get"][0]]}">'
@@ -244,18 +263,28 @@ def offer_row(n, o, ids, titles):
     {{%- liquid
       assign earned = b{n} | divided_by: {buy} | times: {get}{cap}
       assign need = {buy} | minus: b{n}
+{declined}
       assign done = false
       if {done_test}
         assign done = true
       endif
     -%}}
-{row(n, o["title"], status)}
+{row(n, o["title"], status, link)}
   {{%- endif -%}}"""
 
 
-def progress_snippet(ids, titles):
-    every = "\n".join(f"      <li>{o['title']}</li>" for o in OFFERS)
-    rows = "\n".join(offer_row(n, o, ids, titles) for n, o in enumerate(OFFERS))
+def every_offer(links):
+    """All the offers by kind, each linked to where the shopper buys for it (the panel's last, folded block)."""
+    parts = []
+    for _, name, _, offers in look.offer_groups():
+        items = "\n".join(f'        <li><a href="{links[o["id"]]}">{o["title"]}</a></li>' for o in offers)
+        parts.append(f'    <p class="bxgy-all__kind">{name}</p>\n    <ul role="list">\n{items}\n    </ul>')
+    return "\n".join(parts)
+
+
+def progress_snippet(ids, titles, collections):
+    links = {o["id"]: look.offer_link(o, collections) for o in OFFERS}
+    rows = "\n".join(offer_row(n, o, ids, titles, links[o["id"]]) for n, o in enumerate(OFFERS))
     return f"""{{%- comment -%}}
   Generated by shopify/theme.py from shopify/catalog.py: do not edit by hand.
   The offers panel, drawn UNDER the cart lines (the shopper's products come first). It is rendered inside
@@ -269,6 +298,10 @@ def progress_snippet(ids, titles):
 {{%- endcapture -%}}
 {suggestions()}
 <div class="bxgy-panel" id="bxgy-panel" data-bxgy-progress>
+  <div class="bxgy-panel__head">
+    <p class="bxgy-panel__title">Offers and coupons</p>
+    <a class="bxgy-panel__all" href="{look.OFFERS_PAGE}">See all {len(OFFERS)} offers &rarr;</a>
+  </div>
   {{%- if bxgy_done != blank -%}}
     <div class="bxgy-block">
       <p class="bxgy-block__title">Applied to your cart</p>
@@ -290,9 +323,7 @@ def progress_snippet(ids, titles):
 {coupon_rows()}
   <details class="bxgy-all">
     <summary>All {len(OFFERS)} Buy X Get Y offers</summary>
-    <ul role="list">
-{every}
-    </ul>
+{every_offer(links)}
   </details>
 </div>
 
@@ -332,10 +363,21 @@ def progress_snippet(ids, titles):
   .bxgy-code {{ padding: 2px 7px; border: 1px dashed currentColor; border-radius: 6px; font-family: inherit; font-weight: 700;
     font-size: 0.75rem; letter-spacing: 0.04em; }}
   .bxgy-note {{ margin: 6px 0 0; font-size: 0.8125rem; color: rgb(var(--color-foreground-rgb) / 0.65); }}
+  .bxgy-panel__head {{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }}
+  .bxgy-panel__title {{ margin: 0; font-weight: 600; font-size: 1rem; }}
+  .bxgy-panel__all {{ color: #0b6a4d; font-weight: 600; text-decoration: none; }}
+  .bxgy-row__title a {{ color: inherit; text-decoration: none; }}
+  .bxgy-panel__all:hover, .bxgy-row__title a:hover, .bxgy-all a:hover {{ text-decoration: underline; }}
   .bxgy-all summary {{ cursor: pointer; color: rgb(var(--color-foreground-rgb) / 0.7); }}
-  .bxgy-all ul {{ margin: 6px 0 0; padding-left: 18px; color: rgb(var(--color-foreground-rgb) / 0.75); }}
+  .bxgy-all__kind {{ margin: 10px 0 2px; font-weight: 600; }}
+  .bxgy-all ul {{ margin: 0; padding-left: 18px; color: rgb(var(--color-foreground-rgb) / 0.75); }}
+  .bxgy-all a {{ color: inherit; text-decoration: none; }}
   .bxgy-gift-label {{ margin: 2px 0 0; color: #0b6a4d; font-weight: 600; font-size: 0.8125rem; }}
   .bxgy-locked {{ opacity: 0.55; }}
+  /* Every cart line's remove button: the bin icon and the word "Remove" (Horizon shows the icon alone). */
+  .cart-items__quantity-controls .cart-items__remove {{ width: auto; min-width: var(--minimum-touch-target, 44px); gap: 4px;
+    padding: 0 6px; }}
+  .bxgy-remove-text {{ font-size: 0.8125rem; text-decoration: underline; text-underline-offset: 2px; }}
 {{% endstylesheet %}}
 """
 
@@ -382,7 +424,9 @@ def cart_script():
 
 
 # --- the patches -------------------------------------------------------------------------------------------
-GIFT = "item.properties['_bxgy_gift'] != blank"
+GIFT_ID = "item.properties['_bxgy_gift']"
+GIFT = f"{GIFT_ID} != blank"
+DECLINE = '''data-bxgy-decline="{{ ''' + GIFT_ID + ''' | escape }}" data-bxgy-key="{{ item.key }}"'''
 PATCHES = {
     "snippets/cart-drawer.liquid": [
         # Inside the scrolling list: the strip above the shopper's products, the offers panel below them.
@@ -393,14 +437,21 @@ PATCHES = {
     ],
     "snippets/cart-products.liquid": [
         # A free item's quantity can't be changed. Horizon turns cart buttons back on in the browser after
-        # every redraw, so disabling them is not enough: `inert` makes the whole control unusable instead,
-        # and the input still sends its true quantity with the cart form.
-        ('<div class="cart-items__quantity-controls">',
-         f'<div class="cart-items__quantity-controls{{% if {GIFT} %}} bxgy-locked{{% endif %}}"'
-         f"{{% if {GIFT} %}} inert{{% endif %}}>"),
-        ("{% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}",
-         "{% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}"
-         f"{{% if {GIFT} %}}{{% assign can_remove = false %}}{{% endif %}}"),
+        # every redraw, so disabling them is not enough: `inert` makes the quantity control unusable instead,
+        # and the input still sends its true quantity with the cart form. Its Remove button stays usable.
+        ("{% render 'quantity-selector',",
+         f'{{% if {GIFT} %}}<div class="bxgy-locked" inert>{{% endif %}}\n'
+         "                    {% render 'quantity-selector',"),
+        ("can_update_quantity: can_update_quantity\n                    %}",
+         "can_update_quantity: can_update_quantity\n                    %}"
+         f"{{% if {GIFT} %}}</div>{{% endif %}}"),
+        # Remove on a free item: the script takes the line out and remembers the shopper declined the offer,
+        # so the item is not added straight back. Other lines keep Horizon's own remove.
+        ('on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"',
+         "{% if " + GIFT + " %}" + DECLINE + '{% else %}on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"{% endif %}'),
+        # Every line's remove button says "Remove", not only a bin icon.
+        ("""<span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>""",
+         """<span class="bxgy-remove-text">{{ 'accessibility.remove' | t }}</span>"""),
         ("{%- if item.line_level_discount_allocations.size > 0 -%}",
          f"{{%- if {GIFT} -%}}<p class=\"bxgy-gift-label\">Free with your order</p>{{%- endif -%}}\n"
          "                      {%- if item.line_level_discount_allocations.size > 0 -%}"),
@@ -456,7 +507,7 @@ def main():
     original = next(t["id"] for t in all_themes if t["name"] == ORIGINAL)
     theme = theme_copy(all_themes)
     generated = {
-        "snippets/bxgy-progress.liquid": progress_snippet(ids, titles),
+        "snippets/bxgy-progress.liquid": progress_snippet(ids, titles, look.collection_handles()),
         "snippets/bxgy-strip.liquid": strip_snippet(),
         "snippets/bxgy-data.liquid": data_snippet(ids),
         "assets/bxgy-cart.js": cart_script(),

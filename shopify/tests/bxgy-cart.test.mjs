@@ -37,11 +37,14 @@ async function page(shop) {
   const announced = [];
   // Discount codes: the cart's own list; BREW15 stands for a code this cart does not qualify for.
   const codes = { now: [...(shop.codes || [])], sent: [] };
+  const attributes = []; // every cart attribute change the script sent
   class Element {
     constructor(dataset) { this.dataset = dataset; this.disabled = false; this.textContent = 'Add'; }
     closest(selector) {
       if (selector === '[data-bxgy-add]') return this.dataset.bxgyAdd ? this : null;
       if (selector === '[data-bxgy-code]') return this.dataset.bxgyCode ? this : null;
+      if (selector === '[data-bxgy-decline]') return this.dataset.bxgyDecline ? this : null;
+      if (selector === '[data-bxgy-undecline]') return this.dataset.bxgyUndecline ? this : null;
       if (selector === '[data-bxgy-codes]') return { dataset: { bxgyCodes: codes.now.join(',') } }; // as the drawer drew them
       return null;
     }
@@ -53,7 +56,8 @@ async function page(shop) {
   globalThis.document = {
     addEventListener: (type, fn) => (type === 'click' ? clicks.push(fn) : target.addEventListener(type, fn)),
     dispatchEvent: (event) => target.dispatchEvent(event),
-    getElementById: () => ({ textContent: JSON.stringify({ offers: OFFERS, cart: shop.copy(), coupons: ['SAVE5', 'BREW10', 'BREW15'] }) }),
+    getElementById: () => ({ textContent: JSON.stringify({ offers: OFFERS, cart: shop.copy(), coupons: ['SAVE5', 'BREW10', 'BREW15'],
+      declined: shop.declined || [] }) }),
     querySelectorAll: () => [{ dataset: { sectionId: 'cart-drawer-section' } }],
     querySelector: () => null,
   };
@@ -66,8 +70,10 @@ async function page(shop) {
       codes.now = body.discount ? body.discount.split(',') : [];
       answer = { ok: true, json: { ...shop.cart(), discount_codes: codeList() } };
     } else if (url === '/cart/add.js') answer = await shop.post('add', body);
-    else if (url === '/cart/update.js') answer = await shop.post('update', body);
-    else throw new Error(`unexpected ${url}`);
+    else if (url === '/cart/update.js') {
+      if (body.attributes) attributes.push(body.attributes); // cart attributes: the offers the shopper declined
+      answer = await shop.post('update', { updates: body.updates || {} });
+    } else throw new Error(`unexpected ${url}`);
     if (body) assert.equal(body.sections, 'cart-drawer-section', 'every write asks for the redrawn drawer');
     return { ok: answer.ok, json: async () => answer.json };
   };
@@ -88,8 +94,11 @@ async function page(shop) {
   }
   const click = (variant) => clicks.forEach((fn) => fn({ target: new Element({ bxgyAdd: String(variant) }), preventDefault() {} }));
   const apply = (code) => clicks.forEach((fn) => fn({ target: new Element({ bxgyCode: code }), preventDefault() {} }));
+  const press = (dataset) => clicks.forEach((fn) => fn({ target: new Element(dataset), preventDefault() {} }));
+  const decline = (offer, key) => press({ bxgyDecline: offer, bxgyKey: key }); // Remove on a free line
+  const undecline = (offer) => press({ bxgyUndecline: offer }); // "Add it back" in the panel
   const settle = () => new Promise((r) => setTimeout(r, 120));
-  return { horizon, click, apply, settle, announced, codes };
+  return { horizon, click, apply, decline, undecline, settle, announced, codes, attributes };
 }
 
 const free = (shop, offer) => shop.lines.filter((l) => giftOf(l) === offer).reduce((s, l) => s + l.quantity, 0);
@@ -197,4 +206,44 @@ test('our own announcements are not taken for new cart changes', async () => {
   await p.settle();
   await p.settle();
   assert.equal(shop.calls.add + shop.calls.update + shop.calls.read, 1); // no loop of reads after announcing
+});
+
+test('Remove on a free mug takes it out for good: one request, and the choice is kept in the cart', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  const p = await page(shop);
+  await p.horizon(() => shop.customerAdd(V.PRESS, 1));
+  await p.settle();
+  const mug = shop.lines.find((l) => giftOf(l) === 'press-mug');
+  p.decline('press-mug', mug.key);
+  await p.settle();
+  assert.equal(free(shop, 'press-mug'), 0);
+  assert.deepEqual(p.attributes, [{ _bxgy_declined: 'press-mug' }]);
+  assert.deepEqual([shop.calls.add, shop.calls.update], [1, 1], 'the line and the choice go in one request, and nothing is re-added');
+  const press = shop.lines.find((l) => l.variant_id === V.PRESS);
+  await p.horizon(() => shop.customerSet(press.key, 2)); // later changes do not bring it back
+  await p.settle();
+  assert.equal(free(shop, 'press-mug'), 0);
+});
+
+test('"Add it back" forgets the choice and the free mug returns', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  const p = await page(shop);
+  await p.horizon(() => shop.customerAdd(V.PRESS, 1));
+  await p.settle();
+  p.decline('press-mug', shop.lines.find((l) => giftOf(l) === 'press-mug').key);
+  await p.settle();
+  p.undecline('press-mug');
+  await p.settle();
+  assert.deepEqual(p.attributes, [{ _bxgy_declined: 'press-mug' }, { _bxgy_declined: '' }]);
+  assert.equal(free(shop, 'press-mug'), 1);
+});
+
+test('a free item declined on an earlier page is not added when the next page loads', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.addNow([{ id: V.PRESS, quantity: 1 }]);
+  shop.declined = ['press-mug']; // the cart attribute, as the page data carries it
+  await page(shop);
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(free(shop, 'press-mug'), 0);
+  assert.equal(shop.calls.add + shop.calls.update, 0);
 });

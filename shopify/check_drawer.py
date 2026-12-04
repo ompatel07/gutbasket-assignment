@@ -50,8 +50,10 @@ class Shopper:
         self.page.wait_for_url(lambda url: "/password" not in url, timeout=20_000)  # the store cookie is set
 
     def empty_cart(self):
+        """No lines, and no offers declined by an earlier scenario (that choice is a cart attribute)."""
         self.page.goto(self.url("/"), wait_until="domcontentloaded")
-        self.page.evaluate("fetch('/cart/clear.js', {method: 'POST'})")
+        self.page.evaluate("""fetch('/cart/clear.js', {method: 'POST'}).then(() => fetch('/cart/update.js', {method: 'POST',
+            headers: {'Content-Type': 'application/json'}, body: JSON.stringify({attributes: {_bxgy_declined: ''}})}))""")
         self.page.wait_for_timeout(300)
 
     def add(self, handle, quantity=1):
@@ -126,11 +128,31 @@ def run(theme):
                                 "added for you" in drawer and "Free with your order" in drawer, drawer[:300]))
         locked = page.evaluate("""[...document.querySelectorAll('#cart-drawer .cart-items__table-row')]
             .filter(r => r.textContent.includes('Free with your order'))
-            .map(r => [...r.querySelectorAll('.cart-items__quantity button')]
+            .map(r => [...r.querySelectorAll('.cart-items__quantity button:not(.cart-items__remove)')]
                  .every(b => b.disabled || b.hidden || b.closest('[inert]') !== null))""")
-        results.append(scenario("the free items' quantity and remove buttons are locked", locked and all(locked), str(locked)))
+        results.append(scenario("the free item's quantity is locked", locked and all(locked), str(locked)))
+        removes = page.evaluate("""[...document.querySelectorAll('#cart-drawer .cart-items__table-row')]
+            .map(r => { const b = r.querySelector('.cart-items__remove'); return !!b && !b.hidden && b.offsetWidth > 0
+                        && b.textContent.trim().length > 0 && b.closest('[inert]') === null; })""")
+        results.append(scenario("every line, the free one too, has a visible Remove button with the word on it",
+                                len(removes) == 2 and all(removes), str(removes)))
+        has_all_link = page.locator("#cart-drawer a.bxgy-panel__all[href='/collections/offers']").count() == 1
+        results.append(scenario("the drawer's offers panel links to the Offers page", has_all_link))
 
-        # Removing the French Press must take both free items away too.
+        # Remove on the free mug: it goes and stays out (the choice is kept in the cart); "Add it back" returns it.
+        page.locator("#cart-drawer [data-bxgy-decline='press-mug']").click()
+        s.settle(3500)
+        declined = s.cart().get("attributes", {}).get("_bxgy_declined")
+        results.append(scenario("Remove on the free mug takes it out and remembers the choice",
+                                not any(l["gift"] for l in s.lines()) and declined == "press-mug", json.dumps(s.lines())))
+        drawer = page.locator("#cart-drawer").inner_text()
+        results.append(scenario("the panel says the mug was removed, with Add it back", "You removed the free" in drawer))
+        page.locator("#cart-drawer [data-bxgy-undecline='press-mug']").click()
+        s.settle(4000)
+        results.append(scenario("Add it back puts the free mug in again",
+                                [l["sku"] for l in s.lines() if l["gift"]] == ["AC-MUG-350"], json.dumps(s.lines())))
+
+        # Removing the French Press must take the free mug away too.
         page.locator("#cart-drawer .cart-items__table-row", has_text="French Press").locator(".cart-items__remove").click()
         s.settle(3500)
         lines = s.lines()
@@ -188,6 +210,19 @@ def run(theme):
         results.append(scenario("5 Hazelnut packs by quick taps (buy 2, get 1): exactly 1 free copy, so 6 packs and 2 free",
                                 (hazelnut, copies) == (5, 1) and all(l["paid"] == 0 for l in lines if l["gift"]),
                                 json.dumps(lines)))
+        # Finding the offers: the Offers page in the menu shows all 25 with jump links; the home page a preview.
+        page.goto(s.url("/collections/offers"), wait_until="domcontentloaded")
+        cards = page.locator(".bxgy-card:visible").count()
+        jumps = page.locator(".bxgy-home__nav a[href^='#bxgy-']").count()
+        results.append(scenario("the Offers page shows all 25 offers with a jump link for each kind and the coupons",
+                                cards == 25 and jumps == 4, f"{cards} cards, {jumps} jump links"))
+        menu = page.locator("header a[href='/collections/offers']").count() > 0
+        results.append(scenario("Offers is in the main menu", menu))
+        page.goto(s.url("/"), wait_until="domcontentloaded")
+        cards = page.locator(".bxgy-home .bxgy-card:visible").count()
+        see_all = page.locator(".bxgy-home__nav-all[href='/collections/offers']").count() == 1
+        results.append(scenario("the home page shows the first 6 of each kind and a See all link", cards == 16 and see_all,
+                                f"{cards} cards"))
         results.append(scenario("no script errors on any page", not s.errors, "; ".join(s.errors[:3])))
         browser.close()
     print(f"{sum(results)} of {len(results)} passed")

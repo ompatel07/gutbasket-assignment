@@ -1,11 +1,13 @@
 """The store's look, on the optimised theme: offers on the home page and on product pages, the banner, the
 announcement bar, colours and fonts. Used by theme.py; all of it is generated from catalog.py.
 
-- sections/bxgy-offers.liquid          NEW: the home page's "Buy more, get more" section, every offer as a card
+- sections/bxgy-offers.liquid          NEW: "Buy more, get more", every offer as a card, by kind, with jump links
 - blocks/bxgy-product-offers.liquid    NEW: on a product page, under the buy buttons, the offers that product is part of
 - templates/index.json                 the home page: banner, offers, then product rows that each carry an offer
+- templates/collection.offers.json     NEW: the Offers page (the Offers collection, in the menu): every offer, then
+                                       the products that take part
 - templates/product.json               the product page: the offers block in the product column
-- sections/header-group.json           the announcement bar: the offers and a coupon
+- sections/header-group.json           the announcement bar: the offers and a coupon, linked to the Offers page
 - config/settings_data.json            a coffee palette (cream, espresso brown) and a serif for headings
 The JSON files are rebuilt from the ORIGINAL Horizon's each time, so running again gives the same result.
 """
@@ -17,11 +19,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from catalog import COUPONS, OFFERS, products  # noqa: E402
+from catalog import COUPONS, OFFERS, handle, products  # noqa: E402
 from pictures import HERO, range_picture  # noqa: E402
 from store import run  # noqa: E402
 
-JSON_FILES = ["templates/index.json", "templates/product.json", "sections/header-group.json", "config/settings_data.json"]
+JSON_FILES = ["templates/index.json", "templates/product.json", "templates/collection.json", "sections/header-group.json",
+              "config/settings_data.json"]
 PALETTE = {"background": "#FBF7F1", "foreground": "#2B1D14", "color1": "#5C4A3D", "color2": "#E6D9C7"}
 HEADING_FONT = "playfair_display_n7"
 
@@ -68,19 +71,31 @@ def sized(url, width):
 
 
 # --- the home page offers -------------------------------------------------------------------------------
+def offer_link(offer, collections):
+    """Where a shopper buys for an offer: the product's page, or the collection of its product type."""
+    buy = offer["buy"]
+    if isinstance(buy, dict):
+        return f"/collections/{collections[buy['type']]}"
+    if len(buy) == 1:
+        return f"/products/{handle(buy[0])}"
+    types = {p["sku"]: p["type"] for p in products()}
+    return f"/collections/{collections[types[buy[0]]]}"
+
+
 def card(offer, shop, collections, range_images):
     """Where an offer's card links to, its picture and its words."""
     types = {p["sku"]: p["type"] for p in products()}
     buy = offer["buy"]
+    link = offer_link(offer, collections)
     if isinstance(buy, dict):
-        link, label = f"/collections/{collections[buy['type']]}", buy["type"]
+        label = buy["type"]
         prefix = next((k for k, v in BIG_PREFIX.items() if v == buy["type"]), None)
         image = range_images.get(prefix) or next((p["image"] for s, p in shop.items() if types.get(s) == buy["type"]), "")
     elif len(buy) == 1:
         p = shop[buy[0]]
-        link, label, image = f"/products/{p['handle']}", short(p["title"]), p["image"]
+        label, image = short(p["title"]), p["image"]
     else:
-        link, label, image = f"/collections/{collections[types[buy[0]]]}", types[buy[0]], shop[buy[0]]["image"]
+        label, image = types[buy[0]], shop[buy[0]]["image"]
     if not image and isinstance(offer["get"], list):  # no picture of what to buy: show the gift
         image = shop[offer["get"][0]]["image"]
     if offer["kind"] == "same":
@@ -94,44 +109,68 @@ def card(offer, shop, collections, range_images):
 BIG_PREFIX = {"LOT": "Single-origin lots", "BAT": "Cold brew batches", "JAR": "Instant range", "DRP": "Drip bags"}
 
 
+OFFERS_PAGE = "/collections/offers"  # the Offers collection (seed.py), shown with templates/collection.offers.json
+PREVIEW = 6  # cards per kind of offer on the home page; the Offers page shows every one
+
+
+def offer_groups():
+    """[(anchor, name, note, offers)]: the three kinds of offer, in the order the pages show them."""
+    return [("bxgy-free-gifts", "Free gifts", "added to your cart by themselves",
+             [o for o in OFFERS if o["kind"] == "gift" and o["get_percent"] == 100]),
+            ("bxgy-buy-more", "Buy more, pay less", "the free ones are added for you",
+             [o for o in OFFERS if o["kind"] == "same"]),
+            ("bxgy-half-price", "Half price", "one tap in the cart", [o for o in OFFERS if o["get_percent"] == 50])]
+
+
 def offers_section(shop, collections, range_images):
-    groups = [("Free gifts", "added to your cart by themselves",
-               [o for o in OFFERS if o["kind"] == "gift" and o["get_percent"] == 100]),
-              ("Buy more, pay less", "the drawer shows how many more to add",
-               [o for o in OFFERS if o["kind"] == "same"]),
-              ("Half price", "one tap in the cart", [o for o in OFFERS if o["get_percent"] == 50])]
-    rows = []
-    for name, note, offers in groups:
+    """Every offer as a card, by kind, with links to jump to each kind. Setting "layout": "preview" (home page:
+    the first few of each kind and "See all") or "all" (the Offers page)."""
+    every = '{% if section.settings.layout == "all" %}'  # no whitespace control: it would eat the spaces in class=""
+    rows, nav = [], []
+    for anchor, name, note, offers in offer_groups():
         cards = []
-        for offer in offers:
+        for number, offer in enumerate(offers):
             c = card(offer, shop, collections, range_images)
             img = (f'<img src="{sized(c["image"], 360)}" srcset="{sized(c["image"], 360)} 360w, {sized(c["image"], 720)} 720w" '
                    f'sizes="(min-width: 750px) 220px, 58vw" width="360" height="360" loading="lazy" alt="{c["label"]}">'
                    if c["image"] else "")
-            cards.append(f"""      <li class="bxgy-card">
+            more = " bxgy-card--more" if number >= PREVIEW else ""
+            cards.append(f"""      <li class="bxgy-card{more}">
         <a class="bxgy-card__link" href="{c['link']}">
           <span class="bxgy-card__media">{img}<span class="bxgy-card__badge">{c['badge']}</span></span>
           <span class="bxgy-card__title">{c['title']}</span>
-          <span class="bxgy-card__cta">Shop {c['label']} &rarr;</span>
+          <span class="bxgy-card__cta">Shop {c['label']}&nbsp;&rarr;</span>
         </a>
       </li>""")
-        rows.append(f"""  <div class="bxgy-home__group">
-    <h3 class="bxgy-home__group-title">{name} <span>{len(offers)} offers, {note}</span></h3>
+        see_all = (f'{every}{{% else %}}<a class="bxgy-home__see-all" href="{OFFERS_PAGE}#{anchor}">'
+                   f"See all {len(offers)} &rarr;</a>{{% endif %}}" if len(offers) > PREVIEW else "")
+        rows.append(f"""  <div class="bxgy-home__group" id="{anchor}">
+    <div class="bxgy-home__group-head">
+      <h3 class="bxgy-home__group-title">{name} <span>{len(offers)} offers, {note}</span></h3>
+      {see_all}
+    </div>
     <ul class="bxgy-home__row" role="list">
 {chr(10).join(cards)}
     </ul>
   </div>""")
-    coupons = "\n".join(f'      <li class="bxgy-coupon"><code>{c["code"]}</code> {c["title"]}</li>' for c in COUPONS)
+        nav.append(f'<a href="#{anchor}">{name} <span>{len(offers)}</span></a>')
+    nav.append(f'<a href="#bxgy-coupons">Coupon codes <span>{len(COUPONS)}</span></a>')
+    coupons = "\n".join(f'      <li class="bxgy-home__coupon"><code>{c["code"]}</code> {c["title"]}</li>' for c in COUPONS)
+    nav_links = "\n    ".join(nav)
     return f"""{{%- comment -%}} Generated by shopify/theme.py (look.py) from shopify/catalog.py: do not edit by hand. {{%- endcomment -%}}
-<section class="bxgy-home page-width" id="offers" aria-labelledby="bxgy-home-title">
+<section class="bxgy-home page-width{every} bxgy-home--all{{% endif %}}" id="offers" aria-labelledby="bxgy-home-title">
   <div class="bxgy-home__head">
     <p class="bxgy-home__kicker">{len(OFFERS)} offers, live now</p>
     <h2 class="bxgy-home__title" id="bxgy-home-title">Buy more, get more</h2>
     <p class="bxgy-home__lead">Free gifts drop into your cart by themselves, and come out again if the cart stops qualifying.
       Half-price extras are one tap away in the cart.</p>
   </div>
+  <nav class="bxgy-home__nav" aria-label="Kinds of offer">
+    {nav_links}
+    {every}{{% else %}}<a class="bxgy-home__nav-all" href="{OFFERS_PAGE}">See all {len(OFFERS)} offers &rarr;</a>{{% endif %}}
+  </nav>
 {chr(10).join(rows)}
-  <div class="bxgy-home__coupons">
+  <div class="bxgy-home__coupons" id="bxgy-coupons">
     <h3 class="bxgy-home__group-title">Coupon codes <span>the cart shows how much more to spend</span></h3>
     <ul class="bxgy-home__coupon-list" role="list">
 {coupons}
@@ -146,13 +185,34 @@ def offers_section(shop, collections, range_images):
   .bxgy-home__kicker {{ margin: 0 0 6px; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: #0b6a4d; font-weight: 600; }}
   .bxgy-home__title {{ margin: 0 0 10px; }}
   .bxgy-home__lead {{ margin: 0; color: rgb(var(--color-foreground-rgb) / 0.75); }}
+  .bxgy-home__nav {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; }}
+  .bxgy-home__nav a {{ padding: 7px 14px; border-radius: 999px; border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    color: inherit; text-decoration: none; font-size: 0.875rem; font-weight: 600; }}
+  .bxgy-home__nav a span {{ margin-left: 4px; font-weight: 400; color: rgb(var(--color-foreground-rgb) / 0.6); }}
+  .bxgy-home__nav a:hover {{ border-color: #0b6a4d; color: #0b6a4d; }}
+  .bxgy-home__nav .bxgy-home__nav-all {{ border-color: #0b6a4d; background: #0b6a4d; color: #fff; }}
+  .bxgy-home__nav .bxgy-home__nav-all:hover {{ color: #fff; }}
+  .bxgy-home__group, .bxgy-home__coupons {{ scroll-margin-top: 96px; }}
   .bxgy-home__group {{ margin-top: 28px; }}
+  .bxgy-home__group-head {{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px;
+    margin: 0 0 12px; }}
+  .bxgy-home__group-head .bxgy-home__group-title {{ margin: 0; }}
+  .bxgy-home__see-all {{ color: #0b6a4d; font-weight: 600; font-size: 0.875rem; text-decoration: none; white-space: nowrap; }}
+  .bxgy-home__see-all:hover {{ text-decoration: underline; }}
   .bxgy-home__group-title {{ margin: 0 0 12px; font-size: 1.125rem; }}
   .bxgy-home__group-title span {{ font-family: var(--font-body--family); font-weight: 400; font-size: 0.875rem;
     color: rgb(var(--color-foreground-rgb) / 0.65); margin-left: 6px; }}
+  /* Phones: on the home page each kind is one row to swipe; on the Offers page, two cards a row. */
   .bxgy-home__row {{ list-style: none; margin: 0; padding: 0 0 10px; display: grid; grid-auto-flow: column;
     grid-auto-columns: minmax(200px, 220px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain; scrollbar-width: thin; }}
+  .bxgy-home--all .bxgy-home__row {{ grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow: visible; }}
+  /* Wider screens: every card in view, no sideways scrolling. The home page shows the first few of each kind. */
+  @media (min-width: 750px) {{
+    .bxgy-home__row, .bxgy-home--all .bxgy-home__row {{ grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px; overflow: visible; }}
+  }}
+  .bxgy-home:not(.bxgy-home--all) .bxgy-card--more {{ display: none; }}
   .bxgy-card {{ scroll-snap-align: start; }}
   .bxgy-card__link {{ display: grid; gap: 6px; height: 100%; padding: 10px; border-radius: 14px; text-decoration: none;
     color: inherit; background: rgb(var(--color-foreground-rgb) / 0.04); border: 1px solid rgb(var(--color-foreground-rgb) / 0.08);
@@ -166,19 +226,24 @@ def offers_section(shop, collections, range_images):
   .bxgy-card__cta {{ font-size: 0.8125rem; color: rgb(var(--color-foreground-rgb) / 0.7); }}
   .bxgy-home__coupons {{ margin-top: 28px; }}
   .bxgy-home__coupon-list {{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }}
-  .bxgy-coupon {{ padding: 8px 14px; border-radius: 999px; border: 1px dashed rgb(var(--color-foreground-rgb) / 0.35); font-size: 0.875rem; }}
-  .bxgy-coupon code {{ font-weight: 700; margin-right: 6px; font-family: inherit; letter-spacing: 0.04em; }}
+  /* Not .bxgy-coupon: the cart drawer uses that name, and Shopify puts every theme stylesheet on every page. */
+  .bxgy-home__coupon {{ padding: 8px 14px; border-radius: 999px; border: 1px dashed rgb(var(--color-foreground-rgb) / 0.35); font-size: 0.875rem; }}
+  .bxgy-home__coupon code {{ font-weight: 700; margin-right: 6px; font-family: inherit; letter-spacing: 0.04em; }}
   @media (prefers-reduced-motion: reduce) {{ .bxgy-card__link {{ transition: none; }} .bxgy-card__link:hover {{ transform: none; }} }}
 {{% endstylesheet %}}
 
 {{% schema %}}
-{{"name": "Daily Brew offers", "tag": "div", "settings": [], "presets": [{{"name": "Daily Brew offers"}}]}}
+{{"name": "Daily Brew offers", "tag": "div", "settings": [
+  {{"type": "select", "id": "layout", "label": "Show", "default": "preview", "options": [
+    {{"value": "preview", "label": "The first {PREVIEW} of each kind, with See all"}},
+    {{"value": "all", "label": "Every offer"}}]}}],
+ "presets": [{{"name": "Daily Brew offers"}}]}}
 {{% endschema %}}
 """
 
 
 # --- the product page offers ----------------------------------------------------------------------------
-def product_offers_block(shop):
+def product_offers_block(shop, collections):
     """A theme block for the product column, placed right under the buy buttons."""
     handles = {sku: p["handle"] for sku, p in shop.items()}
     rows = []
@@ -194,9 +259,10 @@ def product_offers_block(shop):
             gift = short(shop[offer["get"][0]]["title"])
             what = f"Free {gift}" if offer["get_percent"] == 100 else f"{gift} at half price"
         rows.append(f"""  {{%- if {test} -%}}<li class="bxgy-pdp__offer"><strong>{what}</strong><span>{offer['title']}</span></li>{{%- endif -%}}""")
-        if offer["kind"] == "gift":  # on the gift's own page: how to get it
+        if offer["kind"] == "gift":  # on the gift's own page: how to get it, with a link to what earns it
             rows.append(f"""  {{%- if product.handle == '{handles[offer['get'][0]]}' -%}}<li class="bxgy-pdp__offer bxgy-pdp__offer--gift">"""
-                        f"""<strong>{'Get it free' if offer['get_percent'] == 100 else 'Get it at half price'}</strong><span>{offer['title']}</span></li>{{%- endif -%}}""")
+                        f"""<strong>{'Get it free' if offer['get_percent'] == 100 else 'Get it at half price'}</strong>"""
+                        f"""<a href="{offer_link(offer, collections)}">{offer['title']}&nbsp;&rarr;</a></li>{{%- endif -%}}""")
     body = "\n".join(rows)
     return f"""{{%- comment -%}} Generated by shopify/theme.py (look.py) from shopify/catalog.py: do not edit by hand.
   The offers this product is part of. No lookups: plain tests on the product's handle and type. {{%- endcomment -%}}
@@ -208,7 +274,7 @@ def product_offers_block(shop):
   <div class="bxgy-pdp" {{{{ block.shopify_attributes }}}}>
     <p class="bxgy-pdp__title">Offers with this product</p>
     <ul class="bxgy-pdp__list" role="list">{{{{ bxgy_rows }}}}</ul>
-    <p class="bxgy-pdp__note">Free items are added to your cart by themselves. <a href="/#offers">See all {len(OFFERS)} offers</a></p>
+    <p class="bxgy-pdp__note">Free items are added to your cart by themselves. <a href="{OFFERS_PAGE}">See all {len(OFFERS)} offers</a></p>
   </div>
 {{%- endif -%}}
 
@@ -221,6 +287,7 @@ def product_offers_block(shop):
   .bxgy-pdp__offer strong {{ color: #0b6a4d; }}
   .bxgy-pdp__offer--gift {{ background: rgb(var(--color-foreground-rgb) / 0.05); border-left-color: #c8962e; }}
   .bxgy-pdp__offer--gift strong {{ color: inherit; }}
+  .bxgy-pdp__offer a {{ color: inherit; }}
   .bxgy-pdp__note {{ margin: 10px 0 0; font-size: 0.875rem; color: rgb(var(--color-foreground-rgb) / 0.7); }}
 {{% endstylesheet %}}
 
@@ -271,11 +338,22 @@ def home(index, hero_image):
             product_row(template, "bxgy_cold_brew", "cold-brew", "Cold brew: buy 2 Hazelnut or 2 concentrates, get 1 free"),
             product_row(template, "bxgy_beans", "coffee-beans", "Beans: buy 4 Dark Roast or 3 House Blend, get 1 free"),
             product_row(template, "bxgy_lots", "single-origin-lots", "From the big range: buy 2 single-origin lots, get a free scoop", 8)]
-    new = {hero_key: hero, "bxgy_offers": {"type": "bxgy-offers", "settings": {}}}
+    new = {hero_key: hero, "bxgy_offers": {"type": "bxgy-offers", "settings": {"layout": "preview"}}}
     new.update(dict(rows))
     index["sections"] = new
     index["order"] = list(new)
     return index
+
+
+def offers_page(collection):
+    """The Offers collection's page: Horizon's collection title, then every offer by kind, then its products."""
+    sections = collection["sections"]
+    header = next(k for k, v in sections.items() if v["type"] == "section")
+    main = next(k for k, v in sections.items() if v["type"] == "main-collection")
+    collection["sections"] = {header: sections[header], "bxgy_offers": {"type": "bxgy-offers", "settings": {"layout": "all"}},
+                              main: sections[main]}
+    collection["order"] = [header, "bxgy_offers", main]
+    return collection
 
 
 def product_page(product):
@@ -295,8 +373,10 @@ def announcements(header):
     first_key = bar["block_order"][0]
     first = bar["blocks"][first_key]
     first["settings"]["text"] = f"{len(OFFERS)} offers live: free gifts are added to your cart by themselves"
+    first["settings"]["link"] = OFFERS_PAGE
     coupon = copy.deepcopy(first)
     coupon["settings"]["text"] = "Coupon BREW10: 10% off orders over $50"
+    coupon["settings"]["link"] = f"{OFFERS_PAGE}#bxgy-coupons"
     bar["blocks"]["bxgy_coupon"] = coupon
     bar["block_order"] = [first_key, "bxgy_coupon"]
     return header
@@ -318,8 +398,9 @@ def files(originals, shop):
     range_images = {prefix: file_url(range_picture(prefix).stem) for prefix in BIG_PREFIX}
     return {
         "sections/bxgy-offers.liquid": offers_section(shop, collections, range_images),
-        "blocks/bxgy-product-offers.liquid": product_offers_block(shop),
+        "blocks/bxgy-product-offers.liquid": product_offers_block(shop, collections),
         "templates/index.json": json.dumps(home(parse(originals["templates/index.json"]), hero_reference()), indent=2),
+        "templates/collection.offers.json": json.dumps(offers_page(parse(originals["templates/collection.json"])), indent=2),
         "templates/product.json": json.dumps(product_page(parse(originals["templates/product.json"])), indent=2),
         "sections/header-group.json": json.dumps(announcements(parse(originals["sections/header-group.json"])), indent=2),
         "config/settings_data.json": json.dumps(settings(parse(originals["config/settings_data.json"])), indent=2),

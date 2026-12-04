@@ -79,6 +79,7 @@ def results_block():
     offers = load("offers_check.json")
     if offers:
         drawer_carts = [r for r in offers["results"] if r["check"].startswith("drawer cart")]
+        coupons = [r for r in offers["results"] if r["check"].startswith("coupon ")]
         out.append(f"- **Offers in Shopify's own discount engine** (`python shopify/check_offers.py`): "
                    f"**{offers['passed']} of {offers['checks']}** checks passed: each of the {len(OFFERS)} offers on its "
                    "own, the free item alone (stays full price), per-order limits, one cart that earns every offer at "
@@ -86,6 +87,9 @@ def results_block():
                    f"({sum(r.get('free_lines', 0) for r in drawer_carts)} free lines worth "
                    f"${sum(r.get('free_items_worth', 0) for r in drawer_carts):,.2f}), each priced by Shopify without "
                    "and with the free items: the free items must add $0 to the bill.")
+        if coupons:
+            out.append(f"  {len(coupons)} more check coupon minimums: Shopify counts the spend after the free items, "
+                       "and refused or applied each coupon just as the drawer's spend-more line said.")
         failed = [r["check"] for r in offers["results"] if not r["ok"]]
         if failed:
             out.append("  Failed: " + "; ".join(failed))

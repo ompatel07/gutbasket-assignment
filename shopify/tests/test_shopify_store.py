@@ -44,6 +44,13 @@ def test_a_gift_offer_gives_one_product_that_does_not_earn_itself(offer):
         assert gift_type != offer["buy"]["type"]
 
 
+def test_every_product_in_an_offer_is_in_stock():
+    # A sold-out item that earns a gift, or a sold-out gift, makes an offer nobody can get.
+    stock = {p["sku"]: p["stock"] for p in catalog.products()}
+    named = {s for o in catalog.OFFERS for side in (o["buy"], o["get"]) for s in catalog.skus(side)}
+    assert [s for s in sorted(named) if stock[s] <= 0] == []
+
+
 def test_only_free_or_half_price_items():
     assert {o["get_percent"] for o in catalog.OFFERS} <= {50, 100}
 
@@ -106,7 +113,7 @@ def test_the_page_data_lists_cart_lines_with_their_product_type_and_price():
 
 
 def test_the_drawer_panel_reads_the_cart_once_for_all_25_offers():
-    snippet = theme.progress_snippet(IDS, TITLES)
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     assert snippet.count("for item in cart.items") == 1
     for offer in catalog.OFFERS:
         assert snippet.count(offer["title"]) == 2  # its row, and the list of all offers
@@ -119,20 +126,20 @@ def fixed_add_buttons(snippet):
 
 
 def test_half_price_offers_get_a_button_and_free_ones_do_not():
-    snippet = theme.progress_snippet(IDS, TITLES)
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     half = [o for o in catalog.OFFERS if o["get_percent"] == 50]
     assert fixed_add_buttons(snippet) == {IDS[o["get"][0]] for o in half}  # a free gift is added by the script
 
 
 def test_every_offer_row_has_one_tap_to_add_one_more_of_what_the_shopper_has():
-    snippet = theme.progress_snippet(IDS, TITLES)
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     for n in range(len(catalog.OFFERS)):
         assert f"assign v{n} = item.variant_id" in snippet
         assert f'data-bxgy-add="{{{{ v{n} }}}}"' in snippet
 
 
 def test_the_drawer_suggests_up_to_3_products_that_each_earn_a_free_gift():
-    snippet = theme.progress_snippet(IDS, TITLES)
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     assert snippet.count("all_products['") == len(theme.SUGGEST) <= 20  # Shopify allows 20 lookups a page
     assert f"bxgy_shown >= {theme.SUGGEST_SHOWN}" in snippet
     free_starters = {s for o in catalog.OFFERS if o["kind"] == "gift" and o["get_percent"] == 100
@@ -143,7 +150,7 @@ def test_the_drawer_suggests_up_to_3_products_that_each_earn_a_free_gift():
 
 
 def test_the_drawer_lists_each_order_coupon_with_its_minimum_in_cents():
-    snippet = theme.progress_snippet(IDS, TITLES)
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     for coupon in theme.order_coupons():
         assert f'data-bxgy-code="{coupon["code"]}"' in snippet
         assert f"cart.items_subtotal_price >= {coupon['minimum'] * 100}" in snippet
@@ -164,7 +171,7 @@ def test_the_uploaded_script_has_the_core_inside_and_no_import_of_it():
 
 
 def test_free_rows_go_under_applied_and_the_rest_under_almost_there():
-    snippet = theme.progress_snippet(IDS, TITLES)
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     assert snippet.count("assign bxgy_done = bxgy_done | append: row") == len(catalog.OFFERS)
     assert snippet.index("Applied to your cart") < snippet.index("Almost there") < snippet.index("Coupons")
     # free units of "buy N, get M free" count towards the set: total = own + free
@@ -183,14 +190,61 @@ def test_apply_needs_no_request_to_know_the_codes_in_the_cart():
     assert 'data-bxgy-codes="{{ bxgy_codes | join: "," | escape }}"' in theme.coupon_rows()
 
 
+def test_the_page_data_carries_the_offers_the_shopper_declined():
+    assert '''"declined": {{ cart.attributes['_bxgy_declined'] | default: '' | split: ',' | json }}''' in theme.data_snippet(IDS)
+
+
+def test_a_removed_free_item_can_be_added_back_from_the_panel():
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
+    assert "assign bxgy_declined = cart.attributes['_bxgy_declined']" in snippet
+    for offer in catalog.OFFERS:
+        automatic = offer["get_percent"] == 100  # free items are added by the script, so they can be declined
+        assert (f'data-bxgy-undecline="{offer["id"]}"' in snippet) == automatic
+        assert (f"bxgy_declined contains ',{offer['id']},'" in snippet)
+
+
+def test_every_offer_in_the_panel_links_to_where_to_buy_for_it():
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
+    assert f'href="{look.OFFERS_PAGE}"' in snippet  # "See all 25 offers" at the top of the panel
+    for offer in catalog.OFFERS:
+        link = look.offer_link(offer, COLLECTIONS)
+        assert snippet.count(f'href="{link}">{offer["title"]}</a>') == 2  # its row, and the list of all offers
+
+
+def test_offer_links_go_to_the_product_or_the_product_type():
+    press = next(o for o in catalog.OFFERS if o["id"] == "press-mug")
+    lots = next(o for o in catalog.OFFERS if o["id"] == "lots-2-scoop")
+    assert look.offer_link(press, COLLECTIONS) == "/products/gr-frp-350"
+    assert look.offer_link(lots, COLLECTIONS) == "/collections/single-origin-lots"
+
+
+def test_no_class_is_styled_in_two_generated_files():
+    # Shopify puts every theme stylesheet on every page, so two files styling one class clash.
+    import re
+    files = {"progress": theme.progress_snippet(IDS, TITLES, COLLECTIONS), "strip": theme.strip_snippet(),
+             "offers": look.offers_section(SHOP, COLLECTIONS, {}), "product": look.product_offers_block(SHOP, COLLECTIONS)}
+    owners = {}
+    for name, text in files.items():
+        css = text[text.index("{% stylesheet %}"):text.index("{% endstylesheet %}")]
+        for cls in set(re.findall(r"^ *[.]([a-z0-9_-]+)", css, re.M)):
+            assert cls not in owners, f".{cls} is styled in {owners.get(cls)} and {name}"
+            owners[cls] = name
+
+
 def horizon_like():
     """The lines of Horizon's files that the patches anchor on."""
     return {
         "snippets/cart-drawer.liquid": ('<scroll-hint class="cart-drawer__items">\n'
                                         "  {% render 'cart-products', context: 'drawer' %}\n</scroll-hint>"),
-        "snippets/cart-products.liquid": ('<div class="cart-items__quantity-controls">\n'
-                                          "{% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}\n"
-                                          "{%- if item.line_level_discount_allocations.size > 0 -%}\n"),
+        "snippets/cart-products.liquid": ("{%- if item.line_level_discount_allocations.size > 0 -%}\n"
+                                          '<div class="cart-items__quantity-controls">\n'
+                                          "                    {% render 'quantity-selector',\n"
+                                          "                      can_update_quantity: can_update_quantity\n"
+                                          "                    %}\n"
+                                          '<button class="button cart-items__remove" type="button"\n'
+                                          '  on:click="/onLineItemRemove/{{ item.index | plus: 1 }}">\n'
+                                          """  <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>\n"""
+                                          "</button>\n</div>\n"),
         "layout/theme.liquid": "<body>\n</body>",
     }
 
@@ -198,14 +252,27 @@ def horizon_like():
 def test_the_patches_lock_free_items_label_them_and_load_the_script():
     out = {name: theme.patched(name, text) for name, text in horizon_like().items()}
     products = out["snippets/cart-products.liquid"]
-    assert "inert" in products and "bxgy-locked" in products
-    assert "{% assign can_remove = false %}" in products
+    # Only the quantity control is locked on a free item, so its remove button still works.
+    locked, selector = products.index('<div class="bxgy-locked" inert>'), products.index("render 'quantity-selector'")
+    closed, remove = products.index("</div>{% endif %}"), products.index("cart-items__remove")
+    assert locked < selector < closed < remove
+    assert "can_remove" not in products
     assert "Free with your order" in products
     drawer = out["snippets/cart-drawer.liquid"]
     # the shopper's products first: strip, then the lines, then the panel, all inside the scrolling list
     assert drawer.index("render 'bxgy-strip'") < drawer.index("render 'cart-products'") < drawer.index("render 'bxgy-progress'")
     assert drawer.index("render 'bxgy-progress'") < drawer.index("</scroll-hint>")
     assert "bxgy-cart.js" in out["layout/theme.liquid"] and "render 'bxgy-data'" in out["layout/theme.liquid"]
+
+
+def test_a_free_item_has_a_remove_that_declines_it_and_every_line_says_remove():
+    products = theme.patched("snippets/cart-products.liquid", horizon_like()["snippets/cart-products.liquid"])
+    # free line: our remove (the script declines the offer); any other line: Horizon's own remove
+    assert theme.DECLINE == '''data-bxgy-decline="{{ item.properties['_bxgy_gift'] | escape }}" data-bxgy-key="{{ item.key }}"'''
+    assert ("{% if item.properties['_bxgy_gift'] != blank %}" + theme.DECLINE
+            + '{% else %}on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"{% endif %}') in products
+    assert """<span class="bxgy-remove-text">{{ 'accessibility.remove' | t }}</span>""" in products
+    assert "visually-hidden" not in products
 
 
 def test_the_patches_stop_if_horizon_changed():
@@ -262,7 +329,7 @@ def test_the_home_offers_section_has_a_card_for_every_offer_and_every_coupon():
 
 
 def test_a_product_page_lists_the_offers_it_is_part_of_without_lookups():
-    block = look.product_offers_block(SHOP)
+    block = look.product_offers_block(SHOP, COLLECTIONS)
     assert "all_products" not in block and "for " not in block
     assert "block.shopify_attributes" in block
     for offer in catalog.OFFERS:
@@ -289,6 +356,61 @@ def test_the_announcement_bar_names_the_offers_and_a_coupon():
     assert "25 offers" in texts[0] and "BREW10" in texts[1]
 
 
+def test_the_announcements_link_to_the_offers_page():
+    header = {"sections": {"bar": {"type": "header-announcements", "block_order": ["a"],
+                                   "blocks": {"a": {"type": "_announcement", "settings": {"text": "Welcome"}}}}}}
+    bar = look.announcements(header)["sections"]["bar"]
+    links = [bar["blocks"][k]["settings"]["link"] for k in bar["block_order"]]
+    assert links == [look.OFFERS_PAGE, f"{look.OFFERS_PAGE}#bxgy-coupons"]
+
+
+def test_the_offers_section_has_jump_links_to_each_kind_and_see_all_links():
+    section = look.offers_section(SHOP, COLLECTIONS, {})
+    for anchor, name, _, offers in look.offer_groups():
+        assert f'id="{anchor}"' in section and f'<a href="#{anchor}">{name} <span>{len(offers)}</span></a>' in section
+        if len(offers) > look.PREVIEW:  # the home page shows the first few; "See all" goes to that kind on the Offers page
+            assert f'href="{look.OFFERS_PAGE}#{anchor}">See all {len(offers)} &rarr;</a>' in section
+    assert 'id="bxgy-coupons"' in section and '<a href="#bxgy-coupons">' in section
+    hidden = sum(max(0, len(offers) - look.PREVIEW) for _, _, _, offers in look.offer_groups())
+    assert section.count("bxgy-card--more") == hidden + 1  # the cards, and the one CSS rule that hides them
+    schema = json.loads(section[section.index("{% schema %}") + 12:section.index("{% endschema %}")])
+    layout = next(s for s in schema["settings"] if s["id"] == "layout")
+    assert {o["value"] for o in layout["options"]} == {"preview", "all"} and layout["default"] == "preview"
+    assert 'class="bxgy-home page-width{% if section.settings.layout == "all" %} bxgy-home--all{% endif %}"' in section
+
+
+def test_a_card_link_never_leaves_its_arrow_alone_on_a_line():
+    # A long product name wrapped and left "→" by itself on the next line (seen on the Araku card).
+    section = look.offers_section(SHOP, COLLECTIONS, {})
+    assert section.count('&nbsp;&rarr;</span>') == len(catalog.OFFERS) and ' &rarr;</span>' not in section
+    block = look.product_offers_block(SHOP, COLLECTIONS)
+    assert ' &rarr;</a></li>' not in block
+
+
+def test_the_home_page_shows_a_preview_and_the_offers_page_shows_every_offer():
+    index = look.home(horizon_index(), "shopify://shop_images/daily-brew-hero.png")
+    assert index["sections"]["bxgy_offers"]["settings"]["layout"] == "preview"
+    collection = {"sections": {"section": {"type": "section", "settings": {}}, "main": {"type": "main-collection", "settings": {}}},
+                  "order": ["section", "main"]}
+    page = look.offers_page(collection)
+    assert page["order"] == ["section", "bxgy_offers", "main"]
+    assert page["sections"]["bxgy_offers"] == {"type": "bxgy-offers", "settings": {"layout": "all"}}
+
+
+def test_the_offers_page_is_a_collection_in_the_menu_shown_with_its_own_template():
+    import seed
+    assert f"/collections/{seed.OFFERS_COLLECTION['handle']}" == look.OFFERS_PAGE
+    assert seed.OFFERS_COLLECTION["templateSuffix"] == "offers"  # templates/collection.offers.json (look.files)
+    rule = seed.OFFERS_COLLECTION["ruleSet"]["rules"][0]
+    assert rule == {"column": "TAG", "relation": "EQUALS", "condition": seed.OFFER_TAG}
+
+
+def test_a_free_items_own_page_links_to_what_earns_it():
+    block = look.product_offers_block(SHOP, COLLECTIONS)
+    assert f'<a href="/products/gr-frp-350">Buy a French Press, get a Daily Brew mug free&nbsp;&rarr;</a>' in block
+    assert f'href="{look.OFFERS_PAGE}">See all 25 offers</a>' in block
+
+
 def test_the_colours_and_heading_font_are_set_from_a_preset_name_too():
     data = {"current": "Default", "presets": {"Default": {"color_palette": {"background": "#ffffff"}, "type_heading_font": "inter_n7"}}}
     current = look.settings(data)["current"]
@@ -299,3 +421,13 @@ def test_the_colours_and_heading_font_are_set_from_a_preset_name_too():
 def test_theme_json_files_parse_with_shopify_comment_on_top():
     assert look.parse('/* generated */\n{"a": 1}') == {"a": 1}
     assert look.parse('{"a": 1}') == {"a": 1}
+
+
+def test_the_readme_results_name_the_coupon_checks(monkeypatch):
+    import report
+    checks = {"checks": 2, "passed": 2, "seconds": 1, "results": [
+        {"check": "drawer cart 1: fine", "ok": True, "free_lines": 1, "free_items_worth": 4.99},
+        {"check": "coupon SAVE5 on 4 concentrates: refused, as the drawer says", "ok": True}]}
+    monkeypatch.setattr(report, "load", lambda name: checks if name == "offers_check.json" else None)
+    block = report.results_block()
+    assert "**2 of 2**" in block and "1 more check coupon minimums" in block

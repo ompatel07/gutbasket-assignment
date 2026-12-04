@@ -13,11 +13,11 @@ the theme does the drawer. There is no app and no server of ours.
 1. Open the store and enter the password. The **home page** opens on the offers: a banner with
    "See the offers", then **Buy more, get more**: every offer as a card (free gifts, buy more pay less, half
    price) and the coupon codes. The announcement bar names the offers and a coupon.
-2. Open the **French Press**. Under **Add to cart** the page lists the offers it is part of (free mug, free tote).
+2. Open the **French Press**. Under **Add to cart** the page lists the offer it is part of (a free mug).
    Press **Add to cart**.
-3. Open the cart. Your products come first. Within a moment a **Daily Brew Mug** and a **Daily Brew Tote
-   Bag** appear at **$0.00**, labelled "Free with your order", with their quantity buttons locked. A strip
-   above the lines says "2 free items added for you · you save $…".
+3. Open the cart. Your products come first. Within a moment a **Daily Brew Mug** appears at **$0.00**,
+   labelled "Free with your order", with its quantity buttons locked. A strip above the lines says
+   "1 free item added for you · you save $…".
 4. Under the lines, the offers panel:
    - **Applied to your cart**: one line per offer you already get (✓ Buy a French Press, get a Daily Brew mug free);
    - **Almost there**: what to add for the next offer, with a one-tap **Add 1 more**;
@@ -26,14 +26,15 @@ the theme does the drawer. There is no app and no server of ours.
    - **Coupons**: SAVE5, BREW10 and BREW15, each with "Spend $… more" until the cart is big enough, then
      **Apply**. The order coupons do not stack, so applying one replaces the other; free shipping (FREESHIP)
      is entered at checkout.
-5. Remove the French Press: the free items leave with it.
+5. Remove the French Press: the free mug leaves with it.
 6. Add 2 **Instant Coffee** jars: a third jar is added free, by itself ("buy 2, get 1 free"). It is a copy of
    your cheapest jar, the one Shopify makes free. Add a third jar yourself instead: the free one goes, because
    Shopify now makes one of yours free.
 7. Add a **Moka Pot**: the panel offers "Add Espresso Roast Beans at half price" as a button. Half-price
    items are never added for you, because you would pay for something you did not choose.
-8. Open **Big range** in the menu and add any 2 single-origin lots: a free **Coffee Scoop** is added. Add a
-   third: a fourth lot is added free (buy 3, get 1). These offers cover 3,736 products through one product type.
+8. Open **Big range** in the menu and add any 2 single-origin lots: a free **Coffee Scoop** is added. That
+   offer covers 3,736 products through one product type. Add any 4 boxes of **drip bags**: 2 more are
+   added free (buy 4, get 2), copies of your cheapest box.
 9. "All 25 Buy X Get Y offers" at the bottom of the panel lists every offer.
 
 ## What was wrong with the drawer, and what changed
@@ -44,7 +45,7 @@ the free mug. They do not even know there was one.
 
 | | Original Horizon | This drawer |
 |---|---|---|
-| Buy a French Press | the mug is not in the cart: no free mug unless the shopper finds it and adds it | the mug and the tote are added at $0, in 1 background request |
+| Buy a French Press | the mug is not in the cart: no free mug unless the shopper finds it and adds it | the mug is added at $0, in 1 background request |
 | Requests when a product earns nothing | 2 (add, read the cart) | 2: nothing extra |
 | Requests when a free item changes | (does not happen) | 1, and it brings back the redrawn drawer |
 | Buy 2 jars ("buy 2, get 1 free") | the shopper has to know to add a third | the free third jar is added by itself, a copy of their cheapest jar |
@@ -64,31 +65,31 @@ Shopify allows 25 active automatic discounts per store; these are all 25. The ta
 <!-- offers:start -->
 | # | Offer | How the drawer handles it | Per order |
 |---|---|---|---|
-| 1 | Buy 2 instant jars, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
-| 2 | Buy 4 bags of beans, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
-| 3 | Buy 3 flavoured cold brew 6-packs, get a Classic 6-pack free | free item added by itself (named products) | 2 |
-| 4 | Buy 2 Hazelnut 6-packs, get a Vanilla 6-pack free | free item added by itself (named products) | 1 |
-| 5 | Buy 2 bags of beans, get paper filters free | free item added by itself (named products) | 1 |
-| 6 | Buy a French Press, get a Daily Brew mug free | free item added by itself (named products) | 1 |
-| 7 | Buy a pour-over dripper, get paper filters free | free item added by itself (named products) | 1 |
-| 8 | Buy a moka pot, get espresso roast beans at half price | one-tap half-price button (named products) | 1 |
-| 9 | Buy a cold brew jar, get a Classic 6-pack at half price | one-tap half-price button (named products) | 1 |
+| 1 | Buy 2 Instant Coffee jars, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 2 | Buy 2 Decaf instant jars, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 3 | Buy 2 Vanilla instant jars, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 4 | Buy 4 bags of Dark Roast, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 5 | Buy 3 bags of House Blend, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 6 | Buy 2 Hazelnut cold brew 6-packs, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 7 | Buy 2 cold brew concentrates, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 8 | Buy a French Press, get a Daily Brew mug free | free item added by itself (named products) | 1 |
+| 9 | Buy a pour-over dripper, get paper filters free | free item added by itself (named products) | 1 |
 | 10 | Buy a hand grinder, get Medium Roast beans free | free item added by itself (named products) | 1 |
 | 11 | Buy a steel tumbler, get instant coffee sticks free | free item added by itself (named products) | 1 |
-| 12 | Buy the 1 kg Medium Roast, get Decaf beans free | free item added by itself (named products) | 1 |
-| 13 | Buy 3 single-origin lots, get 1 free | free unit added by itself, a copy of the cheapest (a product type) | no limit |
-| 14 | Buy 5 cold brew batches, get 1 free | free unit added by itself, a copy of the cheapest (a product type) | no limit |
-| 15 | Buy 2 jars from the instant range, get 1 free | free unit added by itself, a copy of the cheapest (a product type) | no limit |
-| 16 | Buy 4 boxes of drip bags, get 2 free | free unit added by itself, a copy of the cheapest (a product type) | no limit |
-| 17 | Buy 2 single-origin lots, get a coffee scoop free | free item added by itself (a product type) | 1 |
-| 18 | Buy 3 cold brew batches, get a cold brew taster free | free item added by itself (a product type) | 2 |
-| 19 | Buy 2 boxes of drip bags, get bag clips free | free item added by itself (a product type) | 1 |
-| 20 | Buy 3 jars from the instant range, get a drip bag sampler free | free item added by itself (a product type) | 1 |
-| 21 | Buy any brewer, get a Daily Brew tote bag free | free item added by itself (a product type) | 1 |
-| 22 | Buy 2 Oat Milk Cold Brew Latte 6-packs, get cork coasters free | free item added by itself (named products) | 1 |
-| 23 | Buy 2 Hazelnut instant jars, get hazelnut syrup free | free item added by itself (named products) | 1 |
-| 24 | Buy a Mocha cold brew 6-pack, get caramel syrup at half price | one-tap half-price button (named products) | 1 |
-| 25 | Buy Araku single origin beans, get vanilla syrup at half price | one-tap half-price button (named products) | 1 |
+| 12 | Buy a coffee scale, get a Daily Brew tote bag free | free item added by itself (named products) | 1 |
+| 13 | Buy the 1 kg Medium Roast, get Decaf beans free | free item added by itself (named products) | 1 |
+| 14 | Buy 2 Vanilla cold brew 6-packs, get a cold brew taster free | free item added by itself (named products) | 1 |
+| 15 | Buy 2 Oat Milk Cold Brew Latte 6-packs, get cork coasters free | free item added by itself (named products) | 1 |
+| 16 | Buy 2 bags of Coorg beans, get bag clips free | free item added by itself (named products) | 1 |
+| 17 | Buy 2 Hazelnut instant jars, get hazelnut syrup free | free item added by itself (named products) | 1 |
+| 18 | Buy a moka pot, get espresso roast beans at half price | one-tap half-price button (named products) | 1 |
+| 19 | Buy a cold brew jar, get a Classic 6-pack at half price | one-tap half-price button (named products) | 1 |
+| 20 | Buy a Mocha cold brew 6-pack, get caramel syrup at half price | one-tap half-price button (named products) | 1 |
+| 21 | Buy Araku single origin beans, get vanilla syrup at half price | one-tap half-price button (named products) | 1 |
+| 22 | Buy 2 single-origin lots, get a coffee scoop free | free item added by itself (a product type) | 1 |
+| 23 | Buy 5 cold brew batches, get 1 free | free unit added by itself, a copy of the cheapest (a product type) | no limit |
+| 24 | Buy 4 boxes of drip bags, get 2 free | free unit added by itself, a copy of the cheapest (a product type) | no limit |
+| 25 | Buy 3 jars from the instant range, get a drip bag sampler free | free item added by itself (a product type) | 1 |
 <!-- offers:end -->
 
 ## How it stays fast with a big catalogue and many offers
@@ -134,17 +135,38 @@ order. The script handles that:
 `tests/guard_check.mjs` shows the re-read rule is needed: the same simulated shoppers, with and without it
 (numbers under Results).
 
+### Correct in Shopify's own pricing: no item is in two offers
+
+A free item is only free if Shopify's discount engine agrees. `check_offers.py` asks it directly: it
+builds carts, lets the drawer's own rules add the free items, and has Shopify price them (the Admin API's
+`draftOrderCalculate`, which saves nothing). The first run, on the earlier set of offers, found carts
+where a "free" item was charged. Experiments with the same tool showed why:
+
+- **each unit in the cart counts towards one offer only.** One French Press earned "free mug" and "any
+  brewer, free tote bag", but Shopify gave only one of them, and the tote was charged;
+- two offers that give the same item do not both apply, even with two of it in the cart;
+- a unit made free never counts towards another offer.
+
+So the 25 offers were redesigned so that **no product and no product type is in two offers**, as a buy
+item or as a gift (3 products were added to keep 25 offers). With that rule the drawer's arithmetic and
+Shopify's are the same, and a test (`tests/test_shopify_store.py`) stops anyone adding an overlapping offer.
+The check now prices every drawer cart twice, without and with the free items the drawer added: the two
+bills must be equal. That is what "free" means to the shopper, and it does not depend on which line
+Shopify puts the discount on (for "buy 4, get 2" it sometimes takes it off the shopper's own box at the
+same price). Numbers under Results.
+
 ## Results
 
 All numbers below are written by `python shopify/report.py` from the files in `shopify/results/`.
 
 <!-- results:start -->
 - **Script:** one file, 19.3 KB, 6.7 KB compressed, no libraries, loaded as a module (it never blocks the page).
-- **Offer data on every page:** 4.0 KB, 0.8 KB compressed, plus a few bytes per cart line.
-- **Catalogue:** 34 core products and gifts, plus 10,000 of 10,000 big-range products saved and 9,947 published, 0 errors (bulk run: 25 min to save; publishing stopped by hand once most products were live; the rest stay saved but hidden).
-- **Fast shoppers, simulated** (`node shopify/tests/soak.mjs 50000`): 50,000 shoppers, 1,500,000 cart requests, many of them overlapping on purpose, against the store's 25 offers (free gifts, half price, and buy N get M free, whose free unit must be a copy of the shopper's cheapest item). Shoppers left with a wrong free item: **0**. Requests the drawer added in this rough test: 0.421 per shopper request (214,501 adds, 122,485 updates, 293,843 re-reads after overlaps); a calm shopper causes one only when a free item changes.
-- **Time to decide** what free items a cart needs: 9.2 µs for 10 lines, 24.3 µs for 50, 53 µs for 100 (all 25 offers, Node v24.15.0).
-- **The re-read rule is needed** (`node shopify/tests/guard_check.mjs`): of the same 2,000 simulated shoppers, 78 ended with a wrong free item when the queue always trusted the cart a change brought back; 0 with the rule.
+- **Offer data on every page:** 3.7 KB, 0.7 KB compressed, plus a few bytes per cart line.
+- **Catalogue:** 37 core products and gifts, plus 10,000 of 10,000 big-range products saved and 9,947 published, 0 errors (bulk run: 25 min to save; publishing stopped by hand once most products were live; the rest stay saved but hidden).
+- **Fast shoppers, simulated** (`node shopify/tests/soak.mjs 50000`): 50,000 shoppers, 1,500,000 cart requests, many of them overlapping on purpose, against the store's 25 offers (free gifts, half price, and buy N get M free, whose free unit must be a copy of the shopper's cheapest item). Shoppers left with a wrong free item: **0**. Requests the drawer added in this rough test: 0.404 per shopper request (158,622 adds, 76,513 updates, 371,114 re-reads after overlaps); a calm shopper causes one only when a free item changes.
+- **Time to decide** what free items a cart needs: 12.3 µs for 10 lines, 31.4 µs for 50, 57.8 µs for 100 (all 25 offers, Node v24.15.0).
+- **The re-read rule is needed** (`node shopify/tests/guard_check.mjs`): of the same 2,000 simulated shoppers, 25 ended with a wrong free item when the queue always trusted the cart a change brought back; 0 with the rule.
+- **Offers in Shopify's own discount engine** (`python shopify/check_offers.py`): **64 of 64** checks passed: each of the 25 offers on its own, the free item alone (stays full price), per-order limits, one cart that earns every offer at once, and 29 random carts built by the drawer's own rules (47 free lines worth $160.50), each priced by Shopify without and with the free items: the free items must add $0 to the bill.
 <!-- results:end -->
 
 ## Honest limits
@@ -154,7 +176,8 @@ All numbers below are written by `python shopify/report.py` from the files in `s
   (`check_drawer.py`) cannot run unattended while that lasts, and we did not work around it. Scripted visits
   that got through on 3 and 4 December showed: the free mug added at $0, labelled, its remove button hidden;
   the new home page and product page with no Liquid errors; a French Press added to the cart bringing the
-  free mug and tote with it (3 items); and 3 suggestions drawn in the drawer's HTML. The coupon **Apply**
+  free mug and tote with it (3 items, under the earlier offers: the tote offer was later removed, see
+  "Correct in Shopify's own pricing"); and 3 suggestions drawn in the drawer's HTML. The coupon **Apply**
   button has not been pressed on the real store yet: it is tested against the simulated cart
   (`tests/bxgy-cart.test.mjs`), including the case where Shopify refuses a code and the old codes are put back.
 - **Load.** Shopify runs the storefront and the cart, and load-testing Shopify's servers is not ours to do,
@@ -182,14 +205,14 @@ All numbers below are written by `python shopify/report.py` from the files in `s
 | `catalog.py` | The products, the 10,000-product big range and the 25 offers: one list that drives everything |
 | `seed.py` | Puts the core products, pictures, collections and menu into the store |
 | `big_range.py` | Loads the 10,000 big-range products with two Shopify bulk operations |
-| `offers.py` | Creates or updates the 25 automatic discounts and the 4 coupon codes |
+| `offers.py` | Creates or updates the 25 automatic discounts and the 4 coupon codes; `--remove-others` first deletes Buy X Get Y discounts no longer in `catalog.py` |
 | `theme.py` | Copies Horizon and makes the edits below; `--publish` makes the copy the live theme |
 | `look.py` | The store's look: home page offers, product page offers, banner, announcement bar, colours and fonts |
 | `theme/sections/bxgy-offers.liquid`, `theme/blocks/bxgy-product-offers.liquid` | Generated by `look.py` (kept here for review) |
 | `theme/assets/bxgy-core.js` | The rules and the queue, with no browser code, so Node tests them |
 | `theme/assets/bxgy-cart.js` | Connects the core to the page: Horizon's cart events and Shopify's cart API |
 | `theme/snippets/*.liquid` | Generated: the offer panel and the page data (kept here for review) |
-| `check_offers.py` | Prices carts in Shopify's discount engine to check every offer, and the carts the drawer builds (`tests/drawer_carts.mjs`) |
+| `check_offers.py` | Prices carts in Shopify's discount engine to check every offer, and the carts the drawer builds (`tests/drawer_carts.mjs`), without and with their free items |
 | `check_drawer.py` | The browser scenarios on the real store |
 | `pictures.py` | Draws the product pictures |
 | `report.py` | Writes the tables and results in this file |
@@ -215,6 +238,7 @@ block after the buy buttons), `sections/header-group.json` (announcement bar) an
 node --test "shopify/tests/*.test.mjs"     # the rules and the queue, offline
 python -m pytest -q shopify/tests          # the catalogue, the offers and the theme generator, offline
 node shopify/tests/soak.mjs 50000          # 50,000 simulated shoppers; saves results/soak.json
+node shopify/tests/guard_check.mjs 2000    # the same shoppers with and without the re-read rule
 
 # Against the store (log in once: shopify store auth -s daily-brew-demo.myshopify.com --scopes ...)
 python shopify/pictures.py && python shopify/seed.py && python shopify/big_range.py && python shopify/offers.py

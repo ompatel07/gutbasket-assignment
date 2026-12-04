@@ -3,18 +3,18 @@
   "gift_offers": 25,
   "shopper_requests": 1500000,
   "queue_requests": {
-    "add": 214501,
-    "update": 122485,
-    "reread": 293843
+    "add": 158622,
+    "update": 76513,
+    "reread": 371114
   },
-  "queue_requests_per_shopper_request": 0.421,
+  "queue_requests_per_shopper_request": 0.404,
   "shoppers_with_a_wrong_free_item": 0,
   "first_problems": [],
-  "seconds": 84.2,
+  "seconds": 68,
   "decide_microseconds": {
-    "10 lines": 9.2,
-    "50 lines": 24.3,
-    "100 lines": 53
+    "10 lines": 12.3,
+    "50 lines": 31.4,
+    "100 lines": 57.8
   },
   "node": "v24.15.0"
 }

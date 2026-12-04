@@ -48,6 +48,25 @@ def test_only_free_or_half_price_items():
     assert {o["get_percent"] for o in catalog.OFFERS} <= {50, 100}
 
 
+def offer_items(offer):
+    """What an offer touches: the SKUs it names, and the product types it covers whole."""
+    found = set()
+    for side in (offer["buy"], offer["get"]):
+        found |= {side["type"]} if isinstance(side, dict) else set(side)
+    return found
+
+
+def test_no_product_or_product_type_is_in_two_offers():
+    # Shopify gives each unit to one offer only, so an item in two offers would be charged in one of them.
+    owner = {}
+    for offer in catalog.OFFERS:
+        for item in offer_items(offer):
+            assert item not in owner, f"{item} is in {owner.get(item)} and {offer['id']}"
+            owner[item] = offer["id"]
+    whole_types = {side["type"] for o in catalog.OFFERS for side in (o["buy"], o["get"]) if isinstance(side, dict)}
+    assert not whole_types & {p["type"] for p in catalog.products()}  # no named SKU is inside a whole type
+
+
 def test_the_big_range_is_10000_products_the_same_every_time():
     first, again = catalog.big_range(), catalog.big_range()
     assert first == again

@@ -3,6 +3,7 @@
 
     python shopify/offers.py              # offers and coupons
     python shopify/offers.py --coupons    # only the coupons
+    python shopify/offers.py --remove-others   # first delete Buy X Get Y discounts not in catalog.OFFERS
 
 An offer on a list of SKUs names those variants. An offer on a group (a product type, such as the
 3,736 single-origin lots) names the type's collection, so Shopify keeps it right as products come and go.
@@ -88,6 +89,14 @@ def coupons(now):
             print("created  coupon", coupon["code"])
 
 
+def remove(titles, have):
+    """Deletes Buy X Get Y discounts that are no longer in catalog.OFFERS (an old set of offers)."""
+    for title in titles:
+        run("""mutation($id: ID!) { discountAutomaticDelete(id: $id) { deletedAutomaticDiscountId
+            userErrors { field message } } }""", {"id": have[title]}, mutation=True)
+        print("removed ", title)
+
+
 def main():
     if "--coupons" in sys.argv:
         return coupons(datetime.now(timezone.utc))
@@ -97,8 +106,12 @@ def main():
     if missing or groups:
         sys.exit(f"Missing from the store: {missing + groups}. Run python shopify/seed.py first.")
     others = [title for title in have if title not in {o["title"] for o in OFFERS}]
+    if others and "--remove-others" in sys.argv:
+        remove(others, have)
+        others = []
     if len(OFFERS) + len(others) > LIMIT:
-        sys.exit(f"Shopify allows {LIMIT} active automatic discounts; the store has {len(others)} others: {others}")
+        sys.exit(f"Shopify allows {LIMIT} active automatic discounts; the store has {len(others)} others: {others}. "
+                 "If they are old offers from this script, run again with --remove-others to delete them.")
     for offer in OFFERS:
         data = discount_input(offer, ids, collections, now)
         if offer["title"] in have:

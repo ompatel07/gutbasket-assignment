@@ -6,7 +6,8 @@ For each offer it prices a cart with just enough to qualify plus the item the of
 Shopify took the offer's percentage off that item, under the offer's own title. Then the hard cases:
 the item alone (must stay full price), one cart that qualifies for all 25 offers at once, and the
 per-order limits. Last, the carts the drawer itself builds: random carts around every offer's threshold
-go through the drawer's own rules (bxgy-core.js, in Node), and every free line it adds must cost nothing.
+go through the drawer's own rules (bxgy-core.js, in Node), and Shopify prices each cart without and with
+the free items the drawer added: the two bills must be the same, so the free items cost nothing.
 Carts are priced with the Admin API's draftOrderCalculate with automatic discounts on: nothing is
 created or saved, and the storefront's bot check is not involved.
 Needs the CLI login to include write_draft_orders. Writes shopify/results/offers_check.json.
@@ -132,37 +133,27 @@ def drawer_result(carts):
     return json.loads(done.stdout)
 
 
-def free_lines_are_free(cart, pool):
-    """Prices one drawer cart; returns (every free line costs nothing, details). A free line counts as free
-    when Shopify took its whole price off it, or off another unit of the same item (the money is the same)."""
+def bill(cart):
+    """What Shopify charges for these cart lines with every automatic offer, in dollars, and the full price."""
     items = [{"variantId": f"{VARIANT}{l['variant_id']}", "quantity": l["quantity"],
               **({"customAttributes": [{"key": "_bxgy_gift", "value": l["gift"]}]} if l["gift"] else {})} for l in cart]
     order = run(LINES_CALC, {"input": {"lineItems": items, "acceptAutomaticDiscounts": True}},
                 mutation=True)["draftOrderCalculate"]["calculatedDraftOrder"]
-    off = {}
-    for d in order["platformDiscounts"]:
-        for a in d["allocations"]:
-            uuid = (a.get("target") or {}).get("uuid")
-            off[uuid] = off.get(uuid, 0.0) + float(a["reductionAmountSet"]["shopMoney"]["amount"])
-    by_sku = {}
-    for line in order["lineItems"]:
-        by_sku[line["sku"]] = by_sku.get(line["sku"], 0.0) + off.get(line["uuid"], 0.0)
-    problems, moved = [], 0
-    for line in order["lineItems"]:
-        tag = next((a["value"] for a in line["customAttributes"] if a["key"] == "_bxgy_gift"), None)
-        if not tag:
-            continue
-        full = float(line["originalUnitPriceSet"]["shopMoney"]["amount"]) * line["quantity"]
-        if off.get(line["uuid"], 0.0) >= full - 0.01:
-            continue
-        own_value = sum(float(l["originalUnitPriceSet"]["shopMoney"]["amount"]) * l["quantity"]
-                        for l in order["lineItems"] if l["sku"] == line["sku"] and l is not line)
-        if by_sku[line["sku"]] >= full - 0.01 and own_value > 0:
-            moved += 1  # Shopify put the discount on the customer's identical unit: same money
-            continue
-        problems.append({"sku": line["sku"], "offer": tag, "price": round(full, 2), "off": round(off.get(line["uuid"], 0.0), 2)})
-    return not problems, {"lines": len(cart), "free_lines": sum(1 for l in cart if l["gift"]),
-                          "discount_on_identical_unit": moved, "problems": problems}
+    full = sum(float(l["originalUnitPriceSet"]["shopMoney"]["amount"]) * l["quantity"] for l in order["lineItems"])
+    off = sum(float(a["reductionAmountSet"]["shopMoney"]["amount"]) for d in order["platformDiscounts"] for a in d["allocations"])
+    return round(full - off, 2), round(full, 2)
+
+
+def free_lines_are_free(cart):
+    """Prices one drawer cart twice in Shopify: the customer's own lines alone, then with the free items the
+    drawer added. The free items are free when they change the bill by nothing. Where Shopify puts the
+    discount does not matter: for "buy N, get M" it may take it off a customer's unit at the same price."""
+    without, full_without = bill([l for l in cart if not l["gift"]])
+    with_free, full_with = bill(cart)
+    return abs(with_free - without) < 0.01, {
+        "lines": len(cart), "free_lines": sum(1 for l in cart if l["gift"]),
+        "free_items_worth": round(full_with - full_without, 2),
+        "bill_without_free_items": without, "bill_with_free_items": with_free}
 
 
 def main():
@@ -212,14 +203,15 @@ def main():
            {"applied": len(off), "missing": missing})
 
     # 5. The carts the drawer really builds: random carts around every offer's threshold, the drawer's own
-    #    rules add the free items, then Shopify prices the result. Every free line must cost nothing.
+    #    rules add the free items, then Shopify prices the cart with and without them. Same bill = free.
     pool = shop_pool()
     carts = drawer_result(shopper_carts(pool, ids))
     for n, cart in enumerate(carts, 1):
         if not any(l["gift"] for l in cart):
             continue
-        ok, detail = free_lines_are_free(cart, pool)
-        record(f"drawer cart {n}: {detail['free_lines']} free line(s) cost nothing in Shopify", ok, detail)
+        ok, detail = free_lines_are_free(cart)
+        record(f"drawer cart {n}: the {detail['free_lines']} free line(s) worth ${detail['free_items_worth']} "
+               "add $0 to Shopify's bill", ok, detail)
 
     passed = sum(r["ok"] for r in results)
     summary = {"checks": len(results), "passed": passed, "seconds": round(time.perf_counter() - started), "results": results}

@@ -133,9 +133,9 @@ PUSH = ("{%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}"
         "{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}")
 
 # "Get a free gift": products that start an offer, suggested in the drawer unless already in the cart.
-SUGGEST = [("GR-FRP-350", "Free mug and tote bag"), ("AC-GRND-01", "Free Medium Roast beans"),
-           ("AC-TMB-500", "Free instant coffee sticks"), ("GR-POUR-02", "Free filters and tote bag"),
-           ("BN-MED-1K", "Free Decaf beans")]
+SUGGEST = [("GR-FRP-350", "Free Daily Brew mug"), ("AC-GRND-01", "Free Medium Roast beans"),
+           ("AC-TMB-500", "Free instant coffee sticks"), ("GR-POUR-02", "Free paper filters"),
+           ("AC-SCL-01", "Free tote bag")]
 SUGGEST_SHOWN = 3
 
 

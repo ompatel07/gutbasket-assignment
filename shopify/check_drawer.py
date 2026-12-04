@@ -118,8 +118,8 @@ def run(theme):
         s.settle()
         lines = s.lines()
         free = {l["sku"]: l for l in lines if l["gift"]}
-        results.append(scenario("French Press: the free mug and the free tote (any brewer) are added by themselves, at 0",
-                                set(free) == {"AC-MUG-350", "GF-TOTE-01"} and all(l["paid"] == 0 for l in free.values()),
+        results.append(scenario("French Press: the free mug is added by itself, at 0",
+                                set(free) == {"AC-MUG-350"} and all(l["paid"] == 0 for l in free.values()),
                                 json.dumps(lines)))
         drawer = s.open_drawer()
         results.append(scenario("the drawer shows the offers as done and labels the free items",
@@ -134,7 +134,7 @@ def run(theme):
         page.locator("#cart-drawer .cart-items__table-row", has_text="French Press").locator(".cart-items__remove").click()
         s.settle(3500)
         lines = s.lines()
-        results.append(scenario("removing the French Press removes the free items", lines == [], json.dumps(lines)))
+        results.append(scenario("removing the French Press removes the free mug", lines == [], json.dumps(lines)))
 
         # An offer on a whole product type: any 2 of the 3,736 single-origin lots earn a free scoop.
         s.empty_cart()
@@ -147,17 +147,21 @@ def run(theme):
         results.append(scenario("2 different single-origin lots: the free scoop is added (an offer on a product type)",
                                 scoop and scoop[0]["paid"] == 0, json.dumps(s.lines())))
 
+        # Buy 2 jars, get 1 free: the free third jar is added by itself, a copy of the jar bought.
         s.empty_cart()
         s.add("in-100", 2)
         s.settle()
-        drawer = s.open_drawer()
-        results.append(scenario("2 instant jars: the drawer says the next one is free", "Add 1 more: it's free" in drawer, drawer[:400]))
-        s.add("in-hzl-100")
+        lines = s.lines()
+        copy = [l for l in lines if l["gift"] == "jars-b2g1"]
+        results.append(scenario("2 instant jars: a free third jar is added by itself, at 0",
+                                len(copy) == 1 and copy[0]["sku"] == "IN-100" and copy[0]["qty"] == 1
+                                and copy[0]["paid"] == 0, json.dumps(lines)))
+        s.add("in-100")
         s.settle()
         lines = s.lines()
-        free = sum(l["qty"] for l in lines if l["paid"] == 0 or l["offers"])
-        results.append(scenario("3rd jar: Shopify makes one jar free (no copy added)", any(l["offers"] for l in lines)
-                                and not any(l["gift"] for l in lines), json.dumps(lines)))
+        own = sum(l["qty"] for l in lines if l["sku"] == "IN-100" and not l["gift"])
+        results.append(scenario("a 3rd jar bought: the copy goes, Shopify makes one of the 3 free", own == 3
+                                and not any(l["gift"] for l in lines) and any(l["offers"] for l in lines), json.dumps(lines)))
 
         s.empty_cart()
         s.add("gr-moka-3")
@@ -176,14 +180,14 @@ def run(theme):
         s.add("cb-hzl-6")
         s.settle()
         s.open_drawer()
-        s.drawer_plus("Hazelnut", times=5)  # 6 Hazelnut packs, tapped quickly
+        s.drawer_plus("Hazelnut", times=4)  # 5 Hazelnut packs, tapped quickly
         s.settle(6000)
         lines = s.lines()
         hazelnut = sum(l["qty"] for l in lines if l["sku"] == "CB-HZL-6" and not l["gift"])
-        classic = sum(l["qty"] for l in lines if l["gift"] == "cold-brew-3-classic")
-        vanilla = sum(l["qty"] for l in lines if l["gift"] == "hazelnut-2-vanilla")
-        results.append(scenario("6 quick taps: 2 free Classic and 1 free Vanilla, exactly", (hazelnut, classic, vanilla) == (6, 2, 1)
-                                and all(l["paid"] == 0 for l in lines if l["gift"]), json.dumps(lines)))
+        copies = sum(l["qty"] for l in lines if l["gift"] == "hazelnut-b2g1")
+        results.append(scenario("5 Hazelnut packs by quick taps (buy 2, get 1): exactly 1 free copy, so 6 packs and 2 free",
+                                (hazelnut, copies) == (5, 1) and all(l["paid"] == 0 for l in lines if l["gift"]),
+                                json.dumps(lines)))
         results.append(scenario("no script errors on any page", not s.errors, "; ".join(s.errors[:3])))
         browser.close()
     print(f"{sum(results)} of {len(results)} passed")

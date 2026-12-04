@@ -83,7 +83,9 @@ def results_block():
                    f"**{offers['passed']} of {offers['checks']}** checks passed: each of the {len(OFFERS)} offers on its "
                    "own, the free item alone (stays full price), per-order limits, one cart that earns every offer at "
                    f"once, and {len(drawer_carts)} random carts built by the drawer's own rules "
-                   f"({sum(r.get('free_lines', 0) for r in drawer_carts)} free lines), each free line priced at $0 by Shopify.")
+                   f"({sum(r.get('free_lines', 0) for r in drawer_carts)} free lines worth "
+                   f"${sum(r.get('free_items_worth', 0) for r in drawer_carts):,.2f}), each priced by Shopify without "
+                   "and with the free items: the free items must add $0 to the bill.")
         failed = [r["check"] for r in offers["results"] if not r["ok"]]
         if failed:
             out.append("  Failed: " + "; ".join(failed))

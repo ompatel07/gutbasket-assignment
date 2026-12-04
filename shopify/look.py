@@ -267,10 +267,10 @@ def home(index, hero_image):
     hero["blocks"].update({"bxgy_lead": lead, "bxgy_offers_button": offers_button})
     hero["block_order"] = [text_key, "bxgy_lead", "bxgy_offers_button", button_key]
     template = sections[list_key]
-    rows = [product_row(template, "bxgy_brewers", "brewers", "Brewers: every one comes with a free tote bag"),
-            product_row(template, "bxgy_cold_brew", "cold-brew", "Cold brew: buy 3 flavours, get a Classic free"),
-            product_row(template, "bxgy_beans", "coffee-beans", "Beans: buy 4 bags, get 1 free"),
-            product_row(template, "bxgy_lots", "single-origin-lots", "From the big range: 3,736 single-origin lots", 8)]
+    rows = [product_row(template, "bxgy_brewers", "brewers", "Brewers: a free mug or filters, or half-price extras"),
+            product_row(template, "bxgy_cold_brew", "cold-brew", "Cold brew: buy 2 Hazelnut or 2 concentrates, get 1 free"),
+            product_row(template, "bxgy_beans", "coffee-beans", "Beans: buy 4 Dark Roast or 3 House Blend, get 1 free"),
+            product_row(template, "bxgy_lots", "single-origin-lots", "From the big range: buy 2 single-origin lots, get a free scoop", 8)]
     new = {hero_key: hero, "bxgy_offers": {"type": "bxgy-offers", "settings": {}}}
     new.update(dict(rows))
     index["sections"] = new

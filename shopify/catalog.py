@@ -4,7 +4,7 @@ theme's offer snippets, and drives the tests.
 Three parts:
 - the core range (25 products) from the shop in `cart/` (shop/seed.py RANGE): the knowledge base's real
   items plus labelled samples. Prices there are in paise;
-- 9 gifts and extras that the new offers give away;
+- 12 extras: 9 gifts that the offers give away, and 3 products so every offer has items of its own;
 - the big range: 10,000 generated sample products in 4 product types, to run the store with a large
   catalogue, like the load tests of the shop in `cart/`. Offers on the big range name a product TYPE,
   never thousands of ids: Shopify matches them through a collection, the theme by `product.type`.
@@ -31,6 +31,13 @@ EXTRAS = [  # sku, title, category, price and MRP in paise, stock, description
     ("SY-VAN-250", "Vanilla Syrup (250 ml)", "gifts", 34_900, 34_900, 2_000, "For lattes and cold brew. " + GIFT),
     ("SY-CAR-250", "Caramel Syrup (250 ml)", "gifts", 34_900, 34_900, 2_000, "For lattes and cold brew. " + GIFT),
     ("SY-HZL-250", "Hazelnut Syrup (250 ml)", "gifts", 34_900, 34_900, 2_000, "For lattes and cold brew. " + GIFT),
+    # Three more products, so that every one of the 25 offers has items of its own (see OFFERS).
+    ("BN-HSE-250", "House Blend Beans (250 g)", "beans", 34_900, 39_900, 2_000,
+     "A smooth everyday blend for any brewer. Sample item for the demo store."),
+    ("CB-CON-1L", "Cold Brew Concentrate (1 litre)", "cold-brew", 79_900, 89_900, 2_000,
+     "Mix one part with three parts milk or water: about 16 glasses. Sample item for the demo store."),
+    ("IN-VAN-100", "Vanilla Instant Coffee (100 g jar)", "instant", 27_900, 29_900, 2_000,
+     "Instant coffee with natural vanilla. Sample item for the demo store."),
 ]
 
 
@@ -80,11 +87,6 @@ def big_range(size=BIG_SIZE, seed=7):
 
 
 # --- the offers ------------------------------------------------------------------------------------------
-COLD_BREW = ["CB-CLS-6", "CB-HZL-6", "CB-VAN-6", "CB-MOC-6", "CB-OAT-6"]
-BEANS_250 = ["BN-MED-250", "BN-DRK-250", "BN-DCF-250", "BN-ESP-250", "BN-COO-250", "BN-ARK-250"]
-JARS = ["IN-100", "IN-HZL-100", "IN-DCF-100"]
-
-
 def group(product_type):
     """Every product of one type (a Shopify collection by product type)."""
     return {"type": product_type}
@@ -98,45 +100,50 @@ def offer(id, title, buy, buy_qty, get, get_qty=1, percent=100, kind="gift", lim
 # Every offer: buy `buy_qty` of `buy` and get `get_qty` of `get` at `get_percent` off. `buy` and `get` are a
 # list of SKUs or a group (a product type). "gift" offers give a different item: the cart drawer adds it by
 # itself when it is free (Shopify only applies the discount when the item is in the cart), and offers a
-# one-click button when it is only discounted, so nobody pays for an item they did not choose. A gift item
-# is never one of the items that earn that same gift, and a free item (tagged in the cart) never counts
-# towards any offer in the drawer's arithmetic. "same" offers give one more of what the customer is
-# buying, so the drawer shows how close they are. `limit`: uses per order (None = no limit).
-# Shopify allows 25 active automatic discounts per store: this is all 25.
+# one-click button when it is only discounted, so nobody pays for an item they did not choose. "same"
+# offers give more of what the customer is buying: the drawer adds the free unit by itself too, as a copy
+# of their cheapest item. A free item (tagged in the cart) never counts towards any offer. `limit`: uses
+# per order (None = no limit). Shopify allows 25 active automatic discounts per store: this is all 25.
+#
+# NO ITEM IS IN TWO OFFERS. Shopify gives each unit in a cart to one offer only: a French Press that
+# earned both "free mug" and "any brewer, free tote" got one of them, and the other "free" item was
+# charged (check_offers.py found it). Two offers giving the same item do not both apply either. So every
+# product and product type below belongs to exactly one offer, which keeps the drawer's arithmetic and
+# Shopify's the same. tests/test_shopify_store.py checks it.
 OFFERS = [
-    offer("jars-b2g1", "Buy 2 instant jars, get 1 free", JARS, 2, JARS, kind="same", limit=None),
-    offer("beans-b4g1", "Buy 4 bags of beans, get 1 free", BEANS_250, 4, BEANS_250, kind="same", limit=None),
-    offer("cold-brew-3-classic", "Buy 3 flavoured cold brew 6-packs, get a Classic 6-pack free",
-          ["CB-HZL-6", "CB-VAN-6", "CB-MOC-6", "CB-OAT-6"], 3, ["CB-CLS-6"], limit=2),
-    offer("hazelnut-2-vanilla", "Buy 2 Hazelnut 6-packs, get a Vanilla 6-pack free", ["CB-HZL-6"], 2, ["CB-VAN-6"]),
-    offer("beans-2-filters", "Buy 2 bags of beans, get paper filters free", BEANS_250, 2, ["AC-FLT-100"]),
+    # Buy N, get M free on the same item.
+    offer("jars-b2g1", "Buy 2 Instant Coffee jars, get 1 free", ["IN-100"], 2, ["IN-100"], kind="same", limit=None),
+    offer("decaf-jars-b2g1", "Buy 2 Decaf instant jars, get 1 free", ["IN-DCF-100"], 2, ["IN-DCF-100"], kind="same", limit=None),
+    offer("vanilla-jars-b2g1", "Buy 2 Vanilla instant jars, get 1 free", ["IN-VAN-100"], 2, ["IN-VAN-100"], kind="same", limit=None),
+    offer("dark-b4g1", "Buy 4 bags of Dark Roast, get 1 free", ["BN-DRK-250"], 4, ["BN-DRK-250"], kind="same", limit=None),
+    offer("house-b3g1", "Buy 3 bags of House Blend, get 1 free", ["BN-HSE-250"], 3, ["BN-HSE-250"], kind="same", limit=None),
+    offer("hazelnut-b2g1", "Buy 2 Hazelnut cold brew 6-packs, get 1 free", ["CB-HZL-6"], 2, ["CB-HZL-6"], kind="same", limit=None),
+    offer("concentrate-b2g1", "Buy 2 cold brew concentrates, get 1 free", ["CB-CON-1L"], 2, ["CB-CON-1L"], kind="same", limit=None),
+    # A free gift.
     offer("press-mug", "Buy a French Press, get a Daily Brew mug free", ["GR-FRP-350"], 1, ["AC-MUG-350"]),
     offer("dripper-filters", "Buy a pour-over dripper, get paper filters free", ["GR-POUR-02"], 1, ["AC-FLT-100"]),
-    offer("moka-espresso", "Buy a moka pot, get espresso roast beans at half price", ["GR-MOKA-3"], 1, ["BN-ESP-250"], percent=50),
-    offer("jar-classic", "Buy a cold brew jar, get a Classic 6-pack at half price", ["GR-CBJ-1L"], 1, ["CB-CLS-6"], percent=50),
     offer("grinder-beans", "Buy a hand grinder, get Medium Roast beans free", ["AC-GRND-01"], 1, ["BN-MED-250"]),
     offer("tumbler-sticks", "Buy a steel tumbler, get instant coffee sticks free", ["AC-TMB-500"], 1, ["IN-STK-10"]),
+    offer("scale-tote", "Buy a coffee scale, get a Daily Brew tote bag free", ["AC-SCL-01"], 1, ["GF-TOTE-01"]),
     offer("kilo-decaf", "Buy the 1 kg Medium Roast, get Decaf beans free", ["BN-MED-1K"], 1, ["BN-DCF-250"]),
-    # On the big range: one product type each, thousands of products.
-    offer("lots-b3g1", "Buy 3 single-origin lots, get 1 free", group(LOTS), 3, group(LOTS), kind="same", limit=None),
-    offer("batches-b5g1", "Buy 5 cold brew batches, get 1 free", group(BATCHES), 5, group(BATCHES), kind="same", limit=None),
-    offer("range-jars-b2g1", "Buy 2 jars from the instant range, get 1 free", group(RANGE_JARS), 2, group(RANGE_JARS),
-          kind="same", limit=None),
-    offer("drip-b4g2", "Buy 4 boxes of drip bags, get 2 free", group(DRIP_BAGS), 4, group(DRIP_BAGS), get_qty=2,
-          kind="same", limit=None),
-    offer("lots-2-scoop", "Buy 2 single-origin lots, get a coffee scoop free", group(LOTS), 2, ["GF-SCP-01"]),
-    offer("batches-3-taster", "Buy 3 cold brew batches, get a cold brew taster free", group(BATCHES), 3, ["GF-CBT-02"], limit=2),
-    offer("drip-2-clips", "Buy 2 boxes of drip bags, get bag clips free", group(DRIP_BAGS), 2, ["GF-CLP-02"]),
-    offer("range-3-sampler", "Buy 3 jars from the instant range, get a drip bag sampler free", group(RANGE_JARS), 3,
-          ["GF-DRP-05"]),
-    # More on the core range.
-    offer("brewer-tote", "Buy any brewer, get a Daily Brew tote bag free", group("Brewers"), 1, ["GF-TOTE-01"]),
+    offer("vanilla-2-taster", "Buy 2 Vanilla cold brew 6-packs, get a cold brew taster free", ["CB-VAN-6"], 2, ["GF-CBT-02"]),
     offer("oat-2-coasters", "Buy 2 Oat Milk Cold Brew Latte 6-packs, get cork coasters free", ["CB-OAT-6"], 2, ["GF-CST-04"]),
+    offer("coorg-2-clips", "Buy 2 bags of Coorg beans, get bag clips free", ["BN-COO-250"], 2, ["GF-CLP-02"]),
     offer("hazelnut-jars-syrup", "Buy 2 Hazelnut instant jars, get hazelnut syrup free", ["IN-HZL-100"], 2, ["SY-HZL-250"]),
+    # Half price: one tap in the drawer.
+    offer("moka-espresso", "Buy a moka pot, get espresso roast beans at half price", ["GR-MOKA-3"], 1, ["BN-ESP-250"], percent=50),
+    offer("jar-classic", "Buy a cold brew jar, get a Classic 6-pack at half price", ["GR-CBJ-1L"], 1, ["CB-CLS-6"], percent=50),
     offer("mocha-caramel", "Buy a Mocha cold brew 6-pack, get caramel syrup at half price", ["CB-MOC-6"], 1, ["SY-CAR-250"],
           percent=50),
     offer("araku-vanilla", "Buy Araku single origin beans, get vanilla syrup at half price", ["BN-ARK-250"], 1, ["SY-VAN-250"],
           percent=50),
+    # On the big range: one product type each, thousands of products.
+    offer("lots-2-scoop", "Buy 2 single-origin lots, get a coffee scoop free", group(LOTS), 2, ["GF-SCP-01"]),
+    offer("batches-b5g1", "Buy 5 cold brew batches, get 1 free", group(BATCHES), 5, group(BATCHES), kind="same", limit=None),
+    offer("drip-b4g2", "Buy 4 boxes of drip bags, get 2 free", group(DRIP_BAGS), 4, group(DRIP_BAGS), get_qty=2,
+          kind="same", limit=None),
+    offer("range-3-sampler", "Buy 3 jars from the instant range, get a drip bag sampler free", group(RANGE_JARS), 3,
+          ["GF-DRP-05"]),
 ]
 
 

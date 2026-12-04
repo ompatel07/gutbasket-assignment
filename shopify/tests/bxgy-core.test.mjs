@@ -7,7 +7,9 @@ import { codesAfter, createSyncer, giftOf, merge, plan, refusedCode, wanted, wit
 import { FakeShop, randomFrom } from './fake_shop.mjs';
 import { session, storeOffers, storeProducts, totals } from './shoppers.mjs';
 
-// Variant ids for the test, named after the real products.
+// Variant ids for the test, named after the real products. These test offers overlap on purpose (Hazelnut
+// is in two of them) to stress the free-item queue. The store's own 25 offers never overlap, because
+// Shopify lets each unit count for one offer only: see "NO ITEM IS IN TWO OFFERS" in shopify/catalog.py.
 const V = { PRESS: 101, MUG: 102, HZL: 201, VAN: 202, CLS: 203, MOC: 204, OAT: 205, MOKA: 301, ESP: 302,
   GRINDER: 401, SCALE: 402, SCOOP: 501, LOT1: 9001, LOT2: 9002, LOT3: 9003 };
 const LOTS = 'Single-origin lots';

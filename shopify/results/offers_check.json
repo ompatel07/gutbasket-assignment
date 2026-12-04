@@ -1,0 +1,473 @@
+{
+  "checks": 64,
+  "passed": 64,
+  "seconds": 338,
+  "results": [
+    {
+      "check": "offer: Buy 2 Instant Coffee jars, get 1 free",
+      "ok": true,
+      "off": 2.99,
+      "expected": 2.99
+    },
+    {
+      "check": "offer: Buy 2 Decaf instant jars, get 1 free",
+      "ok": true,
+      "off": 2.99,
+      "expected": 2.99
+    },
+    {
+      "check": "offer: Buy 2 Vanilla instant jars, get 1 free",
+      "ok": true,
+      "off": 2.99,
+      "expected": 2.99
+    },
+    {
+      "check": "offer: Buy 4 bags of Dark Roast, get 1 free",
+      "ok": true,
+      "off": 4.99,
+      "expected": 4.99
+    },
+    {
+      "check": "offer: Buy 3 bags of House Blend, get 1 free",
+      "ok": true,
+      "off": 3.99,
+      "expected": 3.99
+    },
+    {
+      "check": "offer: Buy 2 Hazelnut cold brew 6-packs, get 1 free",
+      "ok": true,
+      "off": 6.99,
+      "expected": 6.99
+    },
+    {
+      "check": "offer: Buy 2 cold brew concentrates, get 1 free",
+      "ok": true,
+      "off": 8.99,
+      "expected": 8.99
+    },
+    {
+      "check": "offer: Buy a French Press, get a Daily Brew mug free",
+      "ok": true,
+      "off": 3.99,
+      "expected": 3.99
+    },
+    {
+      "check": "offer: Buy a pour-over dripper, get paper filters free",
+      "ok": true,
+      "off": 1.99,
+      "expected": 1.99
+    },
+    {
+      "check": "offer: Buy a hand grinder, get Medium Roast beans free",
+      "ok": true,
+      "off": 4.99,
+      "expected": 4.99
+    },
+    {
+      "check": "offer: Buy a steel tumbler, get instant coffee sticks free",
+      "ok": true,
+      "off": 0.99,
+      "expected": 0.99
+    },
+    {
+      "check": "offer: Buy a coffee scale, get a Daily Brew tote bag free",
+      "ok": true,
+      "off": 4.99,
+      "expected": 4.99
+    },
+    {
+      "check": "offer: Buy the 1 kg Medium Roast, get Decaf beans free",
+      "ok": true,
+      "off": 4.99,
+      "expected": 4.99
+    },
+    {
+      "check": "offer: Buy 2 Vanilla cold brew 6-packs, get a cold brew taster free",
+      "ok": true,
+      "off": 1.99,
+      "expected": 1.99
+    },
+    {
+      "check": "offer: Buy 2 Oat Milk Cold Brew Latte 6-packs, get cork coasters free",
+      "ok": true,
+      "off": 2.99,
+      "expected": 2.99
+    },
+    {
+      "check": "offer: Buy 2 bags of Coorg beans, get bag clips free",
+      "ok": true,
+      "off": 0.99,
+      "expected": 0.99
+    },
+    {
+      "check": "offer: Buy 2 Hazelnut instant jars, get hazelnut syrup free",
+      "ok": true,
+      "off": 3.99,
+      "expected": 3.99
+    },
+    {
+      "check": "offer: Buy a moka pot, get espresso roast beans at half price",
+      "ok": true,
+      "off": 2.49,
+      "expected": 2.5
+    },
+    {
+      "check": "offer: Buy a cold brew jar, get a Classic 6-pack at half price",
+      "ok": true,
+      "off": 2.99,
+      "expected": 3.0
+    },
+    {
+      "check": "offer: Buy a Mocha cold brew 6-pack, get caramel syrup at half price",
+      "ok": true,
+      "off": 1.99,
+      "expected": 2.0
+    },
+    {
+      "check": "offer: Buy Araku single origin beans, get vanilla syrup at half price",
+      "ok": true,
+      "off": 1.99,
+      "expected": 2.0
+    },
+    {
+      "check": "offer: Buy 2 single-origin lots, get a coffee scoop free",
+      "ok": true,
+      "off": 1.99,
+      "expected": 1.99
+    },
+    {
+      "check": "offer: Buy 5 cold brew batches, get 1 free",
+      "ok": true,
+      "off": 5.99,
+      "expected": 5.99
+    },
+    {
+      "check": "offer: Buy 4 boxes of drip bags, get 2 free",
+      "ok": true,
+      "off": 7.98,
+      "expected": 7.98
+    },
+    {
+      "check": "offer: Buy 3 jars from the instant range, get a drip bag sampler free",
+      "ok": true,
+      "off": 1.99,
+      "expected": 1.99
+    },
+    {
+      "check": "alone, AC-MUG-350 is not discounted by 'Buy a French Press, get a Daily Brew mug free'",
+      "ok": true,
+      "discounts": []
+    },
+    {
+      "check": "alone, AC-FLT-100 is not discounted by 'Buy a pour-over dripper, get paper filters free'",
+      "ok": true,
+      "discounts": []
+    },
+    {
+      "check": "alone, BN-MED-250 is not discounted by 'Buy a hand grinder, get Medium Roast beans free'",
+      "ok": true,
+      "discounts": []
+    },
+    {
+      "check": "alone, IN-STK-10 is not discounted by 'Buy a steel tumbler, get instant coffee sticks free'",
+      "ok": true,
+      "discounts": []
+    },
+    {
+      "check": "alone, GF-TOTE-01 is not discounted by 'Buy a coffee scale, get a Daily Brew tote bag free'",
+      "ok": true,
+      "discounts": []
+    },
+    {
+      "check": "limit 1: 'Buy a French Press, get a Daily Brew mug free' stops at the limit",
+      "ok": true,
+      "off": 3.99,
+      "expected": 3.99
+    },
+    {
+      "check": "limit 1: 'Buy a pour-over dripper, get paper filters free' stops at the limit",
+      "ok": true,
+      "off": 1.99,
+      "expected": 1.99
+    },
+    {
+      "check": "limit 1: 'Buy a hand grinder, get Medium Roast beans free' stops at the limit",
+      "ok": true,
+      "off": 4.99,
+      "expected": 4.99
+    },
+    {
+      "check": "limit 1: 'Buy a steel tumbler, get instant coffee sticks free' stops at the limit",
+      "ok": true,
+      "off": 0.99,
+      "expected": 0.99
+    },
+    {
+      "check": "one cart, 43 lines: all 25 offers apply together",
+      "ok": true,
+      "applied": 25,
+      "missing": []
+    },
+    {
+      "check": "drawer cart 1: the 1 free line(s) worth $4.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 3,
+      "free_lines": 1,
+      "free_items_worth": 4.99,
+      "bill_without_free_items": 39.96,
+      "bill_with_free_items": 39.96
+    },
+    {
+      "check": "drawer cart 7: the 2 free line(s) worth $8.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 4,
+      "free_lines": 2,
+      "free_items_worth": 8.98,
+      "bill_without_free_items": 35.98,
+      "bill_with_free_items": 35.98
+    },
+    {
+      "check": "drawer cart 8: the 3 free line(s) worth $9.96 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 8,
+      "free_lines": 3,
+      "free_items_worth": 9.96,
+      "bill_without_free_items": 52.91,
+      "bill_with_free_items": 52.91
+    },
+    {
+      "check": "drawer cart 9: the 1 free line(s) worth $1.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 3,
+      "free_lines": 1,
+      "free_items_worth": 1.99,
+      "bill_without_free_items": 11.96,
+      "bill_with_free_items": 11.96
+    },
+    {
+      "check": "drawer cart 10: the 1 free line(s) worth $2.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 3,
+      "free_lines": 1,
+      "free_items_worth": 2.99,
+      "bill_without_free_items": 35.96,
+      "bill_with_free_items": 35.96
+    },
+    {
+      "check": "drawer cart 11: the 1 free line(s) worth $4.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 6,
+      "free_lines": 1,
+      "free_items_worth": 4.99,
+      "bill_without_free_items": 104.89,
+      "bill_with_free_items": 104.89
+    },
+    {
+      "check": "drawer cart 12: the 1 free line(s) worth $7.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 3,
+      "free_lines": 1,
+      "free_items_worth": 7.98,
+      "bill_without_free_items": 19.96,
+      "bill_with_free_items": 19.96
+    },
+    {
+      "check": "drawer cart 13: the 1 free line(s) worth $2.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 2,
+      "free_lines": 1,
+      "free_items_worth": 2.99,
+      "bill_without_free_items": 31.96,
+      "bill_with_free_items": 31.96
+    },
+    {
+      "check": "drawer cart 14: the 3 free line(s) worth $8.97 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 7,
+      "free_lines": 3,
+      "free_items_worth": 8.97,
+      "bill_without_free_items": 69.93,
+      "bill_with_free_items": 69.93
+    },
+    {
+      "check": "drawer cart 15: the 2 free line(s) worth $6.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 5,
+      "free_lines": 2,
+      "free_items_worth": 6.98,
+      "bill_without_free_items": 61.95,
+      "bill_with_free_items": 61.95
+    },
+    {
+      "check": "drawer cart 16: the 1 free line(s) worth $4.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 4,
+      "free_lines": 1,
+      "free_items_worth": 4.99,
+      "bill_without_free_items": 94.91,
+      "bill_with_free_items": 94.91
+    },
+    {
+      "check": "drawer cart 18: the 1 free line(s) worth $4.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 3,
+      "free_lines": 1,
+      "free_items_worth": 4.99,
+      "bill_without_free_items": 27.98,
+      "bill_with_free_items": 27.98
+    },
+    {
+      "check": "drawer cart 19: the 2 free line(s) worth $2.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 7,
+      "free_lines": 2,
+      "free_items_worth": 2.98,
+      "bill_without_free_items": 53.93,
+      "bill_with_free_items": 53.93
+    },
+    {
+      "check": "drawer cart 20: the 3 free line(s) worth $10.97 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 6,
+      "free_lines": 3,
+      "free_items_worth": 10.97,
+      "bill_without_free_items": 31.96,
+      "bill_with_free_items": 31.96
+    },
+    {
+      "check": "drawer cart 21: the 2 free line(s) worth $11.97 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 5,
+      "free_lines": 2,
+      "free_items_worth": 11.97,
+      "bill_without_free_items": 29.95,
+      "bill_with_free_items": 29.95
+    },
+    {
+      "check": "drawer cart 22: the 2 free line(s) worth $2.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 4,
+      "free_lines": 2,
+      "free_items_worth": 2.98,
+      "bill_without_free_items": 33.96,
+      "bill_with_free_items": 33.96
+    },
+    {
+      "check": "drawer cart 23: the 1 free line(s) worth $4.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 2,
+      "free_lines": 1,
+      "free_items_worth": 4.99,
+      "bill_without_free_items": 19.96,
+      "bill_with_free_items": 19.96
+    },
+    {
+      "check": "drawer cart 25: the 2 free line(s) worth $3.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 7,
+      "free_lines": 2,
+      "free_items_worth": 3.98,
+      "bill_without_free_items": 48.92,
+      "bill_with_free_items": 48.92
+    },
+    {
+      "check": "drawer cart 26: the 1 free line(s) worth $0.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 4,
+      "free_lines": 1,
+      "free_items_worth": 0.99,
+      "bill_without_free_items": 42.92,
+      "bill_with_free_items": 42.92
+    },
+    {
+      "check": "drawer cart 27: the 1 free line(s) worth $4.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 2,
+      "free_lines": 1,
+      "free_items_worth": 4.99,
+      "bill_without_free_items": 21.99,
+      "bill_with_free_items": 21.99
+    },
+    {
+      "check": "drawer cart 28: the 1 free line(s) worth $1.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 3,
+      "free_lines": 1,
+      "free_items_worth": 1.99,
+      "bill_without_free_items": 38.96,
+      "bill_with_free_items": 38.96
+    },
+    {
+      "check": "drawer cart 29: the 1 free line(s) worth $3.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 4,
+      "free_lines": 1,
+      "free_items_worth": 3.99,
+      "bill_without_free_items": 30.91,
+      "bill_with_free_items": 30.91
+    },
+    {
+      "check": "drawer cart 31: the 2 free line(s) worth $4.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 7,
+      "free_lines": 2,
+      "free_items_worth": 4.98,
+      "bill_without_free_items": 29.9,
+      "bill_with_free_items": 29.9
+    },
+    {
+      "check": "drawer cart 32: the 1 free line(s) worth $4.99 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 3,
+      "free_lines": 1,
+      "free_items_worth": 4.99,
+      "bill_without_free_items": 56.93,
+      "bill_with_free_items": 56.93
+    },
+    {
+      "check": "drawer cart 33: the 2 free line(s) worth $6.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 6,
+      "free_lines": 2,
+      "free_items_worth": 6.98,
+      "bill_without_free_items": 47.96,
+      "bill_with_free_items": 47.96
+    },
+    {
+      "check": "drawer cart 34: the 2 free line(s) worth $8.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 5,
+      "free_lines": 2,
+      "free_items_worth": 8.98,
+      "bill_without_free_items": 52.94,
+      "bill_with_free_items": 52.94
+    },
+    {
+      "check": "drawer cart 37: the 2 free line(s) worth $4.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 4,
+      "free_lines": 2,
+      "free_items_worth": 4.98,
+      "bill_without_free_items": 16.97,
+      "bill_with_free_items": 16.97
+    },
+    {
+      "check": "drawer cart 39: the 2 free line(s) worth $4.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 5,
+      "free_lines": 2,
+      "free_items_worth": 4.98,
+      "bill_without_free_items": 23.96,
+      "bill_with_free_items": 23.96
+    },
+    {
+      "check": "drawer cart 40: the 2 free line(s) worth $3.98 add $0 to Shopify's bill",
+      "ok": true,
+      "lines": 5,
+      "free_lines": 2,
+      "free_items_worth": 3.98,
+      "bill_without_free_items": 38.95,
+      "bill_with_free_items": 38.95
+    }
+  ]
+}

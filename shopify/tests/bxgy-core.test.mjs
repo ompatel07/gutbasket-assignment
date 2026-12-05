@@ -3,7 +3,7 @@
 // A longer run that saves its numbers: node shopify/tests/soak.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { codesAfter, createSyncer, giftOf, merge, plan, refusedCode, wanted, withOneMore } from '../theme/assets/bxgy-core.js';
+import { cartInHtml, codesAfter, createSyncer, formItem, giftOf, merge, plan, refusedCode, wanted, withAdded } from '../theme/assets/bxgy-core.js';
 import { FakeShop, randomFrom } from './fake_shop.mjs';
 import { session, storeOffers, storeProducts, totals } from './shoppers.mjs';
 
@@ -202,15 +202,65 @@ test('when the customer adds the third jar themselves, the free one is taken bac
   assert.deepEqual(plan([priced(J.CLASSIC, 3, 500), free], [JARS]), { add: [], update: { [free.key]: 0 } });
 });
 
-test("withOneMore grows the customer's own line or adds a new one, never a free line", () => {
+test("withAdded grows the customer's own line or adds a new one, never a free line", () => {
   const free = priced(J.CLASSIC, 1, 500, 'jars-b2g1');
   const own = priced(J.CLASSIC, 2, 500);
-  const more = withOneMore([own, free], { variant_id: J.CLASSIC });
+  const more = withAdded([own, free], { variant_id: J.CLASSIC });
   assert.equal(more.find((l) => l.key === own.key).quantity, 3);
   assert.equal(more.find((l) => l.key === free.key).quantity, 1);
-  const added = withOneMore([own], { variant_id: J.HAZEL, product_type: '', original_price: 650 });
+  const added = withAdded([own], { variant_id: J.HAZEL, product_type: '', original_price: 650 });
   assert.equal(added.length, 2);
   assert.equal(added[1].variant_id, J.HAZEL);
+  assert.equal(withAdded([own], { variant_id: J.CLASSIC }, 3)[0].quantity, 5); // a product page can add several
+  assert.equal(withAdded([], { variant_id: J.HAZEL }, 2)[0].quantity, 2);
+});
+
+test('formItem reads a product form as one JSON item, and leaves any form it does not know to the theme', () => {
+  const form = [['form_type', 'product'], ['utf8', '✓'], ['id', '101'], ['quantity', '2'], ['product-id', '9'],
+    ['section-id', 'main'], ['sections', 'cart-drawer-section']];
+  assert.deepEqual(formItem(form), { id: 101, quantity: 2 });
+  assert.deepEqual(formItem([['id', '101'], ['properties[Engraving]', 'Om'], ['selling_plan', '']]),
+    { id: 101, quantity: 1, properties: { Engraving: 'Om' } });
+  assert.deepEqual(formItem([['id', '101'], ['selling_plan', '77']]), { id: 101, quantity: 1, selling_plan: 77 });
+  assert.equal(formItem([['id', '101'], ['some-app-field', 'x']]), null, 'an unknown field: the theme sends the form');
+  assert.equal(formItem([['id', '101'], ['properties[Photo]', { name: 'photo.png' }]]), null, 'a file');
+  assert.equal(formItem([['quantity', '1']]), null, 'no variant');
+  assert.equal(formItem([['id', '101'], ['quantity', '0']]), null);
+  assert.equal(formItem([['id', '101'], ['quantity', '1.5']]), null);
+});
+
+test('cartInHtml finds the cart the drawer carries, and refuses one that is missing or incomplete', () => {
+  const cart = { token: 't', currency: 'USD', item_count: 2, total_price: 4500,
+    items: [{ key: '101:a', id: 101, variant_id: 101, quantity: 1, final_line_price: 4500, product_type: 'Brewers',
+      original_price: 4500, properties: { _bxgy_gift: null } },
+    { key: '102:b', id: 102, variant_id: 102, quantity: 1, final_line_price: 0, product_type: 'Mugs',
+      original_price: 900, properties: { _bxgy_gift: 'press-mug' } }] };
+  const html = (json) => `<div id="cart-drawer"><ul></ul><script type="application/json" data-bxgy-cart>${json}</script><p>more</p></div>`;
+  assert.deepEqual(cartInHtml(html(JSON.stringify(cart))), cart);
+  assert.equal(giftOf(cartInHtml(html(JSON.stringify(cart))).items[1]), 'press-mug');
+  assert.equal(cartInHtml('<div>no cart here</div>'), null);
+  assert.equal(cartInHtml(undefined), null);
+  assert.equal(cartInHtml(html('{"items": [')), null, 'cut short');
+  assert.equal(cartInHtml(html(JSON.stringify({ ...cart, currency: null }))), null, 'the theme needs the currency');
+  const noPrice = { ...cart, items: [{ ...cart.items[0], final_line_price: undefined }] };
+  assert.equal(cartInHtml(html(JSON.stringify(noPrice))), null);
+});
+
+test('quiet() is true only while nothing else changes the cart and no sync is queued', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  const syncer = createSyncer({ offers: [], post: shop.post, read: shop.read, announce: () => {} });
+  assert.equal(syncer.quiet(), true);
+  syncer.begin(); // the caller's own change
+  assert.deepEqual([syncer.quiet(), syncer.quiet(1)], [false, true]);
+  syncer.begin(); // and another one
+  assert.equal(syncer.quiet(1), false);
+  syncer.finish();
+  syncer.finish();
+  const running = syncer.schedule(null); // reads the cart first
+  assert.equal(syncer.quiet(), false);
+  await running;
+  await syncer.idle();
+  assert.equal(syncer.quiet(), true);
 });
 
 // --- coupon codes ------------------------------------------------------------------------------------------

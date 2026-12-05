@@ -52,7 +52,12 @@ def results_block():
     out.append(f"- **Offer data on every page:** {len(offers_json) / 1024:.1f} KB, "
                f"{len(gzip.compress(offers_json)) / 1024:.1f} KB compressed, plus a few bytes per cart line.")
     big = load("big_range.json")
-    if big:
+    if big and "products_kept" in big:  # after big_range.py --trim
+        out.append(f"- **Catalogue:** {len(products())} core products and gifts, plus {big['products_kept']:,} big-range "
+                   f"products, {big['published']:,} of them published. The first load had 10,000; "
+                   f"`big_range.py --trim 1000` deleted {big['products_deleted']:,} in one bulk run "
+                   f"({big['seconds_to_delete'] // 60} min, {big['delete_errors']} errors).")
+    elif big:
         publish_time = (f", {big['seconds_to_publish'] // 60} min to publish" if big.get("seconds_to_publish") is not None
                         else f"; publishing {big['publishing']}" if big.get("publishing") else "")
         errors = big["product_errors"] + (big.get("publish_errors") or 0)

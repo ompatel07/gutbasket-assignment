@@ -5,8 +5,8 @@ Three parts:
 - the core range (25 products) from the shop in `cart/` (shop/seed.py RANGE): the knowledge base's real
   items plus labelled samples. Prices there are in paise;
 - 12 extras: 9 gifts that the offers give away, and 3 products so every offer has items of its own;
-- the big range: 10,000 generated sample products in 4 product types, to run the store with a large
-  catalogue, like the load tests of the shop in `cart/`. Offers on the big range name a product TYPE,
+- the big range: 1,000 generated sample products in 4 product types, to run the store with a large
+  catalogue (10,000 at first, trimmed: the extra 9,000 added nothing to the demo). Offers on the big range name a product TYPE,
   never thousands of ids: Shopify matches them through a collection, the theme by `product.type`.
 """
 import random
@@ -76,7 +76,7 @@ def handle(sku):
 # --- the big range ---------------------------------------------------------------------------------------
 LOTS, BATCHES, RANGE_JARS, DRIP_BAGS = "Single-origin lots", "Cold brew batches", "Instant range", "Drip bags"
 BIG_TYPES = {"LOT": LOTS, "BAT": BATCHES, "JAR": RANGE_JARS, "DRP": DRIP_BAGS}
-BIG_SIZE = 10_000
+BIG_SIZE = 1_000  # 10,000 at first; trimmed: a big catalogue added nothing to the demo
 ORIGINS = "Chikmagalur Coorg Araku Wayanad Nilgiris Bababudangiri Yercaud Shevaroy Pulney Biligiri".split()
 ROASTS = "Light Medium Dark Espresso".split()
 FLAVOURS = "Classic Hazelnut Vanilla Caramel Mocha Cinnamon Coconut Orange Almond Cardamom".split()

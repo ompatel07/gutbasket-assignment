@@ -158,7 +158,7 @@ def run(theme):
         lines = s.lines()
         results.append(scenario("removing the French Press removes the free mug", lines == [], json.dumps(lines)))
 
-        # An offer on a whole product type: any 2 of the 3,736 single-origin lots earn a free scoop.
+        # An offer on a whole product type: any 2 of the 375 single-origin lots earn a free scoop.
         s.empty_cart()
         first, second = lot_handles()
         s.add(first)

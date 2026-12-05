@@ -1,4 +1,4 @@
-# Final QA: both assignments, 3 and 4 December 2026
+# Final QA: both assignments, 3 to 5 December 2026
 
 The last rounds of testing before the review, on the live sites and on the code. Every result below
 was produced by a test run on the date given; nothing was typed in from memory.
@@ -11,9 +11,36 @@ was produced by a test run on the date given; nothing was typed in from memory.
 
 ## Automated tests
 
-`python -m pytest -q` from the repository root: **652 passed** on 4 December (Part B, the shop and the
+`python -m pytest -q` from the repository root: **663 passed** on 5 December (Part B, the shop and the
 Shopify store together, about 30 seconds, no keys or network needed). The Shopify drawer's JavaScript
-has its own tests: `node --test "shopify/tests/*.test.mjs"`, **38 passed**.
+has its own tests: `node --test "shopify/tests/*.test.mjs"`, **54 passed**.
+
+## 5 December: the Shopify store, faster and with a smaller catalogue
+
+A few direct requests to the store showed where the time goes. A cart change takes Shopify about
+0.85 to 1.2 seconds (it works out all 25 automatic offers each time); drawing the drawer alone took about
+0.2 seconds, reading the cart about 0.2. So the delay a shopper feels is the number of requests made one
+after another. Changes, live on the store:
+
+| What | Before | Now |
+|---|---|---|
+| Add to cart on a product page, earning a free item (French Press and mug) | 3 requests in a row: add, read the cart, add the mug | **1**: the product and the mug together |
+| Add to cart on a product page, nothing free | 2 in a row: add, read the cart | **1**: the cart comes back inside the redrawn drawer |
+| Add from a drawer suggestion | 1 | 1, and the cart count comes from the redrawn drawer |
+| Opening another page | requested on click | requested when the link is hovered (Chrome and Edge), never the cart, checkout, account or discount links |
+| Big range | 10,000 products | **1,000**: 9,000 deleted in one bulk run, 0 errors, all 1,000 still published |
+
+| Check | Result |
+|---|---|
+| Live theme files, read back through the Admin API | Horizon's product form carries the two edits, the drawer renders the cart JSON, the page head has the hover rules |
+| One real add on the live store (direct request, as the new product form sends it) | The French Press at $13.99 and the free mug at $0 added in one request; the cart read back from the redrawn drawer had every field the script checks |
+| A product page, as the store renders it | carries the product's type and price (`"product":{"type": "Brewers", ...}`), which the script needs to work out the free items |
+| Simulated cart (`node --test`) | 11 new tests: one request for a product page Add with a free item, Horizon's own request when nothing is free, an unknown form field, a product not on the page, another change on its way, a free item or the product sold out, a page opened from hover while the cart changed |
+| Simulated shoppers (`node shopify/tests/soak.mjs 5000`), rerun after the change | 150,000 random cart requests: **0** shoppers with a wrong free item |
+
+Not checked by a script: clicking through the product page in a real browser. The bot check came back
+after the first scripted visits of the day, and it was not worked around. The fallback is safe by
+design: if the script is not loaded or answers null, Horizon's product form runs its own code unchanged.
 
 ## 4 December: the Shopify store
 

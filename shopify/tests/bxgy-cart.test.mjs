@@ -58,7 +58,7 @@ async function page(shop) {
   globalThis.document = {
     addEventListener: (type, fn) => (type === 'click' ? clicks.push(fn) : target.addEventListener(type, fn)),
     dispatchEvent: (event) => target.dispatchEvent(event),
-    getElementById: () => ({ textContent: JSON.stringify({ offers: OFFERS, cart: shop.copy(), coupons: ['SAVE5', 'BREW10', 'BREW15'],
+    getElementById: () => ({ textContent: JSON.stringify({ offers: OFFERS, cart: shop.pageCart || shop.copy(), coupons: ['SAVE5', 'BREW10', 'BREW15'],
       declined: shop.declined || [], product: shop.product || null, fly: Boolean(shop.fly) }) }),
     createElement: (tag) => globalThis.__fakeCreate(tag),
     querySelectorAll: () => [{ dataset: { sectionId: 'cart-drawer-section' } }],
@@ -73,8 +73,11 @@ async function page(shop) {
       codes.sent.push(body.discount);
       codes.now = body.discount ? body.discount.split(',') : [];
       answer = { ok: true, json: { ...shop.cart(), discount_codes: codeList() } };
-    } else if (url === '/cart/add.js') answer = await shop.post('add', body);
-    else if (url === '/cart/update.js') {
+    } else if (url === '/cart/add.js') {
+      answer = await shop.post('add', body);
+      // The redrawn drawer, with the cart inside it as snippets/bxgy-cart-json.liquid writes it.
+      if (answer.ok && shop.cartInDrawer) answer = { ...answer, json: { ...answer.json, sections: { 'cart-drawer-section': drawerHtml(shop) } } };
+    } else if (url === '/cart/update.js') {
       if (body.attributes) attributes.push(body.attributes); // cart attributes: the offers the shopper declined
       answer = await shop.post('update', { updates: body.updates || {} });
     } else throw new Error(`unexpected ${url}`);
@@ -88,7 +91,13 @@ async function page(shop) {
   const code = bundle.replace(EVENTS_IMPORT, EVENTS_STUB)
     .replace("const FLY_MODULE = '@theme/fly-to-cart';", "const FLY_MODULE = 'data:text/javascript,export default 1';")
     + `\n// copy ${copies}`;
-  await import('data:text/javascript,' + encodeURIComponent(code));
+  const entries = globalThis.performance.getEntriesByType; // a page Chrome fetched on hover says so here
+  if (shop.prefetched) globalThis.performance.getEntriesByType = (type) => (type === 'navigation' ? [{ deliveryType: 'navigational-prefetch' }] : []);
+  try {
+    await import('data:text/javascript,' + encodeURIComponent(code));
+  } finally {
+    globalThis.performance.getEntriesByType = entries;
+  }
 
   /** What Horizon does for a shopper's change: announce at the start, resolve with the new cart. */
   async function horizon(action, { kind, lines = [], during = () => {}, error = false } = {}) {
@@ -99,13 +108,38 @@ async function page(shop) {
     const items = await action();
     resolve({ detail: { items, sections: {}, itemCount: items.length, source: 'cart-items', didError: error } });
   }
+  /** What Horizon's product form does after theme.py's two edits: announce the Add, let bxgyAdd send it (else
+   * send its own add, which asks for the redrawn drawer), then take the cart from the drawer (else read it). */
+  async function productForm(fields) {
+    const formData = new FormData();
+    for (const [name, value] of fields) formData.append(name, value);
+    let resolve;
+    const promise = new Promise((r) => { resolve = r; });
+    target.dispatchEvent(Object.assign(new Event('cart:lines-update'), { promise, action: 'add', lines: [] }));
+    const ours = globalThis.window.bxgyAdd(formData);
+    const theirs = () => globalThis.fetch('/cart/add.js', { body: JSON.stringify({ sections: 'cart-drawer-section',
+      items: [{ id: Number(formData.get('id')), quantity: Number(formData.get('quantity') || 1) }] }) }).then((r) => r.json());
+    const response = await (ours || theirs());
+    const cart = response.status ? { items: await shop.read() }
+      : await (globalThis.window.bxgyCartFrom(response) || shop.read().then((items) => ({ items })));
+    resolve({ detail: { items: cart.items, sections: response.sections, source: 'product-form-component', didError: Boolean(response.status) } });
+    return { ours: Boolean(ours), response };
+  }
   const click = (variant) => clicks.forEach((fn) => fn({ target: new Element({ bxgyAdd: String(variant) }), preventDefault() {} }));
   const apply = (code) => clicks.forEach((fn) => fn({ target: new Element({ bxgyCode: code }), preventDefault() {} }));
   const press = (dataset) => clicks.forEach((fn) => fn({ target: new Element(dataset), preventDefault() {} }));
   const decline = (offer, key) => press({ bxgyDecline: offer, bxgyKey: key }); // Remove on a free line
   const undecline = (offer) => press({ bxgyUndecline: offer }); // "Add it back" in the panel
   const settle = () => new Promise((r) => setTimeout(r, 120));
-  return { horizon, click, apply, press, decline, undecline, settle, announced, codes, attributes };
+  return { horizon, productForm, click, apply, press, decline, undecline, settle, announced, codes, attributes };
+}
+
+/** The drawer's HTML with the cart inside, as Shopify renders snippets/bxgy-cart-json.liquid. */
+function drawerHtml(shop) {
+  const items = shop.copy().map((line) => ({ ...line, id: line.variant_id, final_line_price: line.original_price * line.quantity }));
+  const cart = { token: 'c1', currency: 'USD', item_count: items.reduce((sum, line) => sum + line.quantity, 0),
+    total_price: items.reduce((sum, line) => sum + line.final_line_price, 0), items };
+  return `<div class="cart-drawer"><script type="application/json" data-bxgy-cart>${JSON.stringify(cart)}</script></div>`;
 }
 
 const free = (shop, offer) => shop.lines.filter((l) => giftOf(l) === offer).reduce((s, l) => s + l.quantity, 0);
@@ -164,6 +198,97 @@ test('a suggestion tapped in the drawer arrives with its free gift in one reques
   assert.equal(free(shop, 'press-mug'), 1);
   assert.deepEqual([shop.calls.add, shop.calls.update, shop.calls.read], [1, 0, 0]);
   assert.equal(p.announced.length, 1);
+});
+
+test('a drawer Add takes the whole cart from the redrawn drawer: the right count, and nothing read again', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.cartInDrawer = true;
+  const p = await page(shop);
+  p.click(V.PRESS);
+  await p.settle();
+  assert.deepEqual([shop.calls.add, shop.calls.update, shop.calls.read], [1, 0, 0]);
+  assert.equal(p.announced.length, 1);
+  assert.equal(p.announced[0].itemCount, 2); // the French Press and its free mug
+});
+
+const PRESS_PAGE = { type: 'Brewers', prices: { [V.PRESS]: 4500, [V.MUG]: 900 } };
+
+test('product page: an Add that earns a free gift sends the product and the gift in ONE request, and no cart read', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  Object.assign(shop, { cartInDrawer: true, product: PRESS_PAGE });
+  const p = await page(shop);
+  const result = await p.productForm([['form_type', 'product'], ['utf8', '✓'], ['id', String(V.PRESS)], ['quantity', '1'],
+    ['product-id', '1'], ['section-id', 'main'], ['sections', 'cart-drawer-section']]);
+  await p.settle();
+  assert.equal(result.ours, true);
+  assert.equal(shop.units(V.PRESS), 1);
+  assert.equal(free(shop, 'press-mug'), 1);
+  // Before: Horizon's add, its read of the cart, then a second add for the mug, one after the other.
+  assert.deepEqual([shop.calls.add, shop.calls.update, shop.calls.read], [1, 0, 0]);
+});
+
+test('product page: an Add of 2 French Presses still earns one free mug (the offer has a limit of 1)', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  Object.assign(shop, { cartInDrawer: true, product: PRESS_PAGE });
+  const p = await page(shop);
+  await p.productForm([['id', String(V.PRESS)], ['quantity', '2']]);
+  await p.settle();
+  assert.deepEqual([shop.units(V.PRESS), free(shop, 'press-mug'), shop.calls.add], [2, 1, 1]);
+});
+
+test('product page: with nothing free to add, Horizon sends its own add, and the cart still comes with the drawer', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  Object.assign(shop, { cartInDrawer: true, product: PRESS_PAGE });
+  const p = await page(shop);
+  const result = await p.productForm([['id', String(V.MUG)], ['quantity', '1']]);
+  await p.settle();
+  assert.equal(result.ours, false);
+  assert.deepEqual([shop.calls.add, shop.calls.read], [1, 0]);
+});
+
+test('product page: a form with a field we do not send, or a product not on this page, is left to Horizon', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  Object.assign(shop, { cartInDrawer: true, product: PRESS_PAGE });
+  const p = await page(shop);
+  const unknown = await p.productForm([['id', String(V.PRESS)], ['an-app-field', 'x']]);
+  assert.equal(unknown.ours, false);
+  const elsewhere = await p.productForm([['id', String(V.MOKA)], ['quantity', '1']]); // a quick add of another product
+  assert.equal(elsewhere.ours, false);
+  await p.settle();
+  assert.equal(free(shop, 'press-mug'), 1, 'the queue still adds the free mug afterwards');
+  assert.equal(free(shop, 'moka-espresso'), 0, 'a half-price item is never added for the shopper');
+});
+
+test('product page: while another cart change is on its way, the free item is not sent with the Add', async () => {
+  const shop = new FakeShop({ latency: 15 });
+  Object.assign(shop, { cartInDrawer: true, product: PRESS_PAGE });
+  const p = await page(shop);
+  const other = p.horizon(() => shop.customerAdd(V.ESP, 1)); // the shopper's earlier change, not answered yet
+  const result = await p.productForm([['id', String(V.PRESS)], ['quantity', '1']]);
+  await other;
+  await p.settle();
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(result.ours, false);
+  assert.equal(free(shop, 'press-mug'), 1, 'exactly one free mug, added by the queue');
+  assert.equal(free(shop, 'esp-beans'), 1);
+});
+
+test('product page: a free gift sold out still adds the product; a product sold out is refused for the page to say why', async () => {
+  const shop = new FakeShop({ latency: 5, stock: { [V.MUG]: 0 } });
+  Object.assign(shop, { cartInDrawer: true, product: PRESS_PAGE });
+  const p = await page(shop);
+  const result = await p.productForm([['id', String(V.PRESS)], ['quantity', '1']]);
+  await p.settle();
+  assert.equal(result.ours, true);
+  assert.deepEqual([shop.units(V.PRESS), shop.units(V.MUG)], [1, 0]);
+
+  const empty = new FakeShop({ latency: 5, stock: { [V.PRESS]: 0 } });
+  Object.assign(empty, { cartInDrawer: true, product: PRESS_PAGE });
+  const q = await page(empty);
+  const refused = await q.productForm([['id', String(V.PRESS)], ['quantity', '1']]);
+  await q.settle();
+  assert.equal(refused.response.status, 422); // Horizon shows Shopify's message, as before
+  assert.deepEqual(empty.lines, []);
 });
 
 test('if the free gift is sold out, the tapped item is still added and the gift is not asked for again', async () => {
@@ -243,6 +368,23 @@ test('"Add it back" forgets the choice and the free mug returns', async () => {
   await p.settle();
   assert.deepEqual(p.attributes, [{ _bxgy_declined: 'press-mug' }, { _bxgy_declined: '' }]);
   assert.equal(free(shop, 'press-mug'), 1);
+});
+
+test('a page fetched on hover reads the cart once; if it changed since, the drawer and the count are redrawn', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.addNow([{ id: V.PRESS, quantity: 1 }, { id: V.MUG, quantity: 1, properties: { _bxgy_gift: 'press-mug' } }]);
+  Object.assign(shop, { prefetched: true, pageCart: [] }); // fetched while the cart was still empty
+  const p = await page(shop);
+  await p.settle();
+  assert.deepEqual([shop.calls.read, shop.calls.add, shop.calls.update], [1, 0, 0]);
+  assert.equal(p.announced.length, 1);
+  assert.deepEqual([p.announced[0].itemCount, p.announced[0].sections], [2, undefined]); // no HTML: the theme refetches the drawer
+
+  const same = new FakeShop({ latency: 5 });
+  same.prefetched = true; // the cart did not change: nothing is redrawn
+  const q = await page(same);
+  await q.settle();
+  assert.deepEqual([same.calls.read, q.announced.length], [1, 0]);
 });
 
 test('a free item declined on an earlier page is not added when the next page loads', async () => {

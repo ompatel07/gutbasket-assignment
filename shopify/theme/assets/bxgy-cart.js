@@ -7,10 +7,12 @@
  * "buy N, get M free" offers. A half-price item is never added for the customer: the drawer shows a
  * one-click button for it (snippets/bxgy-progress.liquid).
  *
- * Speed rules:
+ * Speed rules (a cart change takes Shopify about 0.85 s, mostly working out all the offers, so the number of
+ * requests in a row is what the shopper feels):
  *   - It decides from the cart the theme already received with its own update: no extra fetch.
- *   - It sends a request only when a free item has to change, and that request asks Shopify for the
- *     redrawn cart at the same time (Section Rendering API), so there is no second round trip.
+ *   - An Add, on the product page or in the drawer, sends the item and the free items it earns together.
+ *   - Every request asks Shopify for the redrawn cart at the same time (Section Rendering API), and the
+ *     redrawn drawer carries the cart as JSON, so nothing reads the cart again afterwards.
  *   - One sync at a time, always from the newest cart: rapid taps cannot add a gift twice.
  *   - It never blocks the drawer: it runs after the theme's own update has finished.
  *
@@ -18,7 +20,7 @@
  * The offers come from snippets/bxgy-data.liquid, generated from shopify/catalog.py.
  */
 import { CartLinesUpdateEvent, StandardEvents } from '@shopify/events';
-import { codesAfter, createSyncer, merge, plan, refusedCode, withOneMore } from './bxgy-core.js'; // theme.py puts bxgy-core.js here on upload
+import { cartInHtml, codesAfter, createSyncer, formItem, merge, plan, refusedCode, withAdded } from './bxgy-core.js'; // theme.py puts bxgy-core.js here on upload
 
 const SOURCE = 'bxgy-cart';
 const data = JSON.parse(document.getElementById('bxgy-data')?.textContent || '{}');
@@ -114,6 +116,44 @@ function release(button) {
   button.disabled = false;
   if (button.dataset.bxgyLabel) button.textContent = button.dataset.bxgyLabel;
 }
+
+/** The cart that came back inside a redrawn drawer (snippets/bxgy-cart-json.liquid), or null. */
+function cartFrom(answer) {
+  for (const html of Object.values(answer?.sections || {})) {
+    const cart = cartInHtml(html);
+    if (cart) return cart;
+  }
+  return null;
+}
+
+/** An item and the free items it earns, in ONE request. If Shopify refuses that (a free item sold out), the
+ * item goes alone; a refusal of the item itself is then shown as usual. */
+async function addWithFree(item, free) {
+  const answer = await post('add', { items: [item, ...free] });
+  return answer.ok || !free.length ? answer : post('add', { items: [item] });
+}
+
+// Horizon's product form asks these first (theme.py makes two small edits to assets/product-form.js). Before
+// this script has loaded, or when it answers null, the form does exactly what Horizon wrote.
+// bxgyAdd: when an Add earns free items, the product and its free items go in the same request, so the drawer
+// is drawn once, already right. Before, it was the add, a read of the cart, then a second add for the gift.
+// Null (the theme sends it) when nothing free is earned, the form has fields we do not send, the product's
+// prices are not on this page, or another cart change is on its way (the cart on the page may be out of date).
+window.bxgyAdd = (formData) => {
+  const item = formItem([...formData.entries()]);
+  const price = item ? data.product?.prices?.[item.id] : undefined;
+  if (!item || !Number.isInteger(price) || !syncer.quiet(1)) return null; // 1: this Add, begun by the listener below
+  const line = { variant_id: item.id, product_type: data.product.type || '', original_price: price };
+  const earned = plan(withAdded(known, line, item.quantity), offers, syncer.skipped());
+  if (Object.keys(earned.update).length || !earned.add.length) return null;
+  return addWithFree(item, earned.add).then((answer) => answer.json);
+};
+
+// bxgyCartFrom: the cart from the redrawn drawer, so the theme does not send a second request to read it.
+window.bxgyCartFrom = (answer) => {
+  const cart = cartFrom(answer);
+  return cart ? Promise.resolve(cart) : null;
+};
 
 // The theme announces a cart change when its request starts and resolves it with the new cart.
 document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
@@ -218,13 +258,13 @@ document.addEventListener('click', async (event) => {
   flyIntoCart(button).catch(() => {}); // runs alongside the request, never delays it
   const id = Number(button.dataset.bxgyAdd);
   const item = { variant_id: id, product_type: button.dataset.bxgyType || '', original_price: Number(button.dataset.bxgyPrice) || 0 };
-  const earned = plan(withOneMore(known, item), offers, syncer.skipped());
-  const together = Object.keys(earned.update).length ? [] : earned.add; // a change to a free line waits for the check
+  const earned = plan(withAdded(known, item), offers, syncer.skipped());
+  // Sent together only from a cart that is surely current; a change to a free line waits for the queue's check.
+  const together = syncer.quiet() && !Object.keys(earned.update).length ? earned.add : [];
   const ticket = syncer.begin(); // a cart change like any other
   let answer = { ok: false };
   try {
-    answer = await post('add', { items: [{ id, quantity: 1 }, ...together] });
-    if (!answer.ok && together.length) answer = await post('add', { items: [{ id, quantity: 1 }] }); // a free item sold out
+    answer = await addWithFree({ id, quantity: 1 }, together);
   } catch (error) {
     console.error('bxgy-cart', error); // offline or a bad answer: let the shopper try again
   } finally {
@@ -235,8 +275,9 @@ document.addEventListener('click', async (event) => {
     release(button);
     return;
   }
-  const lines = merge(known, answer.json.items || []);
-  announce(answer.json, lines);
+  const cart = cartFrom(answer.json); // the whole cart, from the redrawn drawer
+  const lines = cart ? cart.items : merge(known, answer.json.items || []);
+  announce(cart ? { ...cart, sections: answer.json.sections } : answer.json, lines);
   showAdded(answer.json.items || []); // the new lines light up where they land
   syncer.schedule(lines, ticket); // one more look; it sends nothing when the cart is right
 });
@@ -324,5 +365,27 @@ document.addEventListener('click', (event) => {
   change(button, 'Adding…', 'update', { attributes: { _bxgy_declined: declinedValue() } }, () => declined.add(offer));
 });
 
-// A cart kept from an earlier visit may already qualify: put it right once, without fetching anything.
-if (known.length) syncer.schedule(known, syncer.pageTicket());
+/** True when Chrome fetched this page on hover (layout/theme.liquid): it may be a few seconds old. */
+function fetchedOnHover() {
+  return globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.deliveryType === 'navigational-prefetch';
+}
+
+/** Same lines and quantities, in any order. */
+function sameCart(a, b) {
+  const sign = (lines) => lines.map((line) => `${line.key}*${line.quantity}`).sort().join(',');
+  return sign(a) === sign(b);
+}
+
+if (fetchedOnHover()) {
+  // The cart may have changed between the hover and the click: read it once; if it did, the drawer and the
+  // cart count are redrawn from Shopify (the theme fetches the drawer when an update brings no HTML).
+  read()
+    .then((lines) => {
+      if (!sameCart(lines, known)) announce(null, lines);
+      syncer.schedule(lines, syncer.pageTicket());
+    })
+    .catch((error) => console.error('bxgy-cart', error));
+} else if (known.length) {
+  // A cart kept from an earlier visit may already qualify: put it right once, without fetching anything.
+  syncer.schedule(known, syncer.pageTicket());
+}

@@ -1,9 +1,11 @@
-"""Loads the big range: 10,000 generated products (catalog.big_range) through Shopify bulk operations, so
+"""Loads the big range: 1,000 generated products (catalog.big_range) through Shopify bulk operations, so
 the store runs with a large catalogue. One bulk run creates or updates the products, a second publishes
 them to the Online Store. Products are matched by handle, so running it again updates them in place.
+The store first held 10,000; `--trim 1000` deleted the other 9,000 in a third bulk run.
 
-    python shopify/big_range.py               # all 10,000
+    python shopify/big_range.py               # all 1,000
     python shopify/big_range.py --size 20     # a quick trial with the first 20
+    python shopify/big_range.py --trim 1000   # keep the first 1,000 generated products, delete the rest
     python shopify/big_range.py --count       # write results/big_range.json from what the store holds
 
 Each type shares one picture (shopify/images/range-<type>.png), uploaded once and attached by id.
@@ -99,6 +101,42 @@ def errors_in(results):
     return out
 
 
+PRODUCT_DELETE = """mutation call($input: ProductDeleteInput!) {
+  productDelete(input: $input) { deletedProductId userErrors { field message } } }"""
+
+
+def listed():
+    """[{id, handle}] of every product tagged "Big range", from one bulk query."""
+    RESULTS.mkdir(exist_ok=True)
+    output_file = RESULTS / "big_range_list.output.jsonl"
+    done = subprocess.run([SHOPIFY, "store", "bulk", "execute", "--store", STORE, "--query",
+                           """{ products(query: "tag:'Big range'") { edges { node { id handle } } } }""",
+                           "--watch", "--output-file", str(output_file), "--no-color", "--no-input"],
+                          capture_output=True, text=True, encoding="utf-8")
+    if done.returncode != 0 or not output_file.exists():
+        sys.exit(f"big_range_list: bulk query failed\n{(done.stdout + done.stderr)[-1500:]}")
+    rows = [json.loads(line) for line in output_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [r for r in rows if r.get("id") and r.get("handle")]
+
+
+def trim(keep):
+    """Keeps the first `keep` generated products and deletes the rest. catalog.big_range is the same every time,
+    so the first N of the 10,000 are exactly big_range(N): what stays is what `--size N` would load."""
+    wanted = {handle(p["sku"]) for p in big_range(keep)}
+    have = listed()
+    extra = [r["id"] for r in have if r["handle"] not in wanted]
+    print(f"{len(have)} generated products in the store; keeping {len(have) - len(extra)}, deleting {len(extra)}")
+    results, seconds = bulk("big_range_trim", PRODUCT_DELETE, [{"input": {"id": i}} for i in extra]) if extra else ([], 0)
+    tag = "tag:'Big range'"
+    summary = {"products_kept": count(tag), "products_deleted": sum(1 for r in results if (r.get("data") or {}).get(
+                   "productDelete", {}).get("deletedProductId")), "delete_errors": len(errors_in(results)),
+               "seconds_to_delete": round(seconds), "published": count(f"{tag} AND published_status:published"),
+               "by_type": {t: count(f"{tag} AND product_type:'{t}'") for t in BIG_TYPES.values()},
+               "note": f"trimmed from 10,000 to the first {keep}: a big catalogue added nothing to the demo"}
+    (RESULTS / "big_range.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+
+
 def count(query):
     return run("""query($q: String!) { productsCount(query: $q, limit: null) { count } }""", {"q": query})["productsCount"]["count"]
 
@@ -125,9 +163,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--size", type=int, default=None, help="only the first N products (a trial)")
     parser.add_argument("--count", action="store_true", help="only count what the store holds now")
+    parser.add_argument("--trim", type=int, default=None, help="keep the first N generated products, delete the rest")
     args = parser.parse_args()
     if args.count:
         return recount()
+    if args.trim is not None:
+        return trim(args.trim)
     shop = run("""query { shop { currencyCode } locations(first: 1) { nodes { id } }
                   publications(first: 10) { nodes { id name } } }""")
     currency, location = shop["shop"]["currencyCode"], shop["locations"]["nodes"][0]["id"]

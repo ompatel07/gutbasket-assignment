@@ -74,19 +74,24 @@ def test_no_product_or_product_type_is_in_two_offers():
     assert not whole_types & {p["type"] for p in catalog.products()}  # no named SKU is inside a whole type
 
 
-def test_the_big_range_is_10000_products_the_same_every_time():
+def test_the_big_range_is_1000_products_the_same_every_time():
     first, again = catalog.big_range(), catalog.big_range()
     assert first == again
-    assert len(first) == 10_000 and len({p["sku"] for p in first}) == 10_000
+    assert len(first) == 1_000 and len({p["sku"] for p in first}) == 1_000
     assert {p["type"] for p in first} == set(catalog.BIG_TYPES.values())
     assert all(p["price_inr"] > 0 for p in first)
     assert not {p["sku"] for p in first} & PRODUCT_SKUS
 
 
+def test_the_trimmed_range_is_exactly_the_first_1000_of_the_old_10000():
+    # big_range.py --trim kept the products whose handles big_range(1000) gives, and deleted the rest.
+    assert catalog.big_range(10_000)[:1_000] == catalog.big_range()
+
+
 def test_the_big_range_has_sold_out_and_nearly_gone_items():
     stock = [p["stock"] for p in catalog.big_range()]
-    assert 100 < stock.count(0) < 400
-    assert 300 < sum(1 for s in stock if 0 < s <= 10) < 800
+    assert 10 < stock.count(0) < 40
+    assert 30 < sum(1 for s in stock if 0 < s <= 10) < 80
 
 
 def data_offers(snippet):
@@ -247,7 +252,21 @@ def horizon_like():
                                           '  on:click="/onLineItemRemove/{{ item.index | plus: 1 }}">\n'
                                           """  <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>\n"""
                                           "</button>\n</div>\n"),
-        "layout/theme.liquid": "<body>\n</body>",
+        "layout/theme.liquid": "<head>\n  </head>\n<body>\n</body>",
+        # assets/product-form.js, the add-to-cart request and the cart read after it, as Horizon writes them
+        "assets/product-form.js": ("    const fetchCfg = fetchConfig('javascript', { body: formData });\n\n"
+                                   "    fetch(Theme.routes.cart_add_url, {\n"
+                                   "      ...fetchCfg,\n"
+                                   "      headers: {\n"
+                                   "        ...fetchCfg.headers,\n"
+                                   "        Accept: 'text/html',\n"
+                                   "      },\n"
+                                   "    })\n"
+                                   "      .then((response) => response.json())\n"
+                                   "      .then(async (response) => {\n"
+                                   "          const cart = await this.#refreshCart()\n"
+                                   "            .then((ajaxCart) => {\n"
+                                   "          const cart = await this.#refreshCart();\n"),
     }
 
 
@@ -264,7 +283,50 @@ def test_the_patches_lock_free_items_label_them_and_load_the_script():
     # the shopper's products first: strip, then the lines, then the panel, all inside the scrolling list
     assert drawer.index("render 'bxgy-strip'") < drawer.index("render 'cart-products'") < drawer.index("render 'bxgy-progress'")
     assert drawer.index("render 'bxgy-progress'") < drawer.index("</scroll-hint>")
+    assert drawer.index("render 'bxgy-cart-json'") < drawer.index("</scroll-hint>")  # inside the drawer section
     assert "bxgy-cart.js" in out["layout/theme.liquid"] and "render 'bxgy-data'" in out["layout/theme.liquid"]
+
+
+def test_the_product_form_asks_our_script_first_and_keeps_horizons_own_request_and_read_as_the_fallback():
+    form = theme.patched("assets/product-form.js", horizon_like()["assets/product-form.js"])
+    assert "(window.bxgyAdd?.(formData) ||\n      fetch(Theme.routes.cart_add_url, {" in form
+    assert "}).then((response) => response.json()))\n      .then(async (response) => {" in form
+    assert "await (window.bxgyCartFrom?.(response) || this.#refreshCart())" in form
+    assert form.count("this.#refreshCart()") == 2  # the fallback, and the other read Horizon makes, untouched
+    assert form.count("fetch(Theme.routes.cart_add_url") == 1
+
+
+def test_the_drawer_carries_the_cart_in_the_form_the_script_reads():
+    snippet = theme.cart_json_snippet()
+    core = (Path(theme.__file__).parent / "theme" / "assets" / "bxgy-core.js").read_text(encoding="utf-8")
+    start = """const CART_START = '<script type="application/json" data-bxgy-cart>';"""
+    assert start in core and '<script type="application/json" data-bxgy-cart>' in snippet
+    for field in ['"currency": {{ cart.currency.iso_code | json }}', '"item_count": {{ cart.item_count }}',
+                  '"total_price": {{ cart.total_price }}', '"key": {{ item.key | json }}', '"variant_id": {{ item.variant_id }}',
+                  '"quantity": {{ item.quantity }}', '"final_line_price": {{ item.final_line_price }}',
+                  '"product_type": {{ item.product.type | json }}', '"original_price": {{ item.original_price }}',
+                  """"_bxgy_gift": {{ item.properties['_bxgy_gift'] | json }}"""]:
+        assert field in snippet, field
+    assert snippet.count("for item in cart.items") == 1
+
+
+def test_a_product_page_tells_the_script_its_type_and_prices():
+    snippet = theme.data_snippet(IDS)
+    assert '"product": {%- if template.name == "product" and product -%}' in snippet
+    assert '"type": {{ product.type | json }}' in snippet and '"{{ v.id }}": {{ v.price }}' in snippet
+    assert "{%- else -%}null{%- endif -%}" in snippet  # every other page: null
+
+
+def test_pages_load_on_hover_but_never_the_cart_checkout_account_or_a_discount_link():
+    import json as json_module
+    head = theme.patched("layout/theme.liquid", horizon_like()["layout/theme.liquid"])
+    rules = head[head.index('<script type="speculationrules">') + len('<script type="speculationrules">'):head.index("</script>")]
+    rule = json_module.loads(rules)["prefetch"][0]
+    assert rule["eagerness"] == "moderate"  # on hover, not every link on the page
+    never = rule["where"]["and"][1]["not"]["href_matches"]
+    for path in ["/cart*", "/checkout*", "/account*", "/password*", "/discount/*", "/*/cart*", "/*/discount/*"]:
+        assert path in never
+    assert head.index("speculationrules") < head.index("</head>")
 
 
 def test_a_free_item_has_a_remove_that_declines_it_and_every_line_says_remove():
@@ -488,5 +550,6 @@ def test_the_pairs_are_the_first_offers_on_the_home_and_offers_pages():
 def test_no_generated_liquid_opens_an_output_tag_by_accident():
     # "{" right before "{%" reads as "{{%", an output tag Shopify refuses ("not properly terminated").
     generated = [theme.data_snippet(IDS), theme.progress_snippet(IDS, TITLES, COLLECTIONS), theme.strip_snippet(),
+                 theme.cart_json_snippet(), theme.PREFETCH,
                  look.offers_section(SHOP, COLLECTIONS, {}), look.product_offers_block(SHOP, COLLECTIONS)]
     assert not any("{{%" in text for text in generated)

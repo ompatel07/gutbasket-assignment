@@ -4,7 +4,7 @@
  * theme.py puts this file inside bxgy-cart.js when it uploads the theme, so the store loads one script.
  *
  * An offer's "buy" items are either a list of variant ids or every product of one product type, such as
- * all 3,736 single-origin lots. A type costs the same to check for 4 products or 4,000: no id lists.
+ * all 375 single-origin lots. A type costs the same to check for 4 products or 4,000: no id lists.
  */
 
 /** The offer a cart line was added for, or null for the customer's own lines. */
@@ -108,13 +108,59 @@ export function plan(lines, offers, skip = new Set()) {
   return { add, update };
 }
 
-/** The cart with one more unit of `item` ({variant_id, product_type, original_price}): the customer's own
- * line of that item grows, or a new line is added. Used to send an item and the free items it earns in
- * one request. */
-export function withOneMore(lines, item) {
+/** The cart with `quantity` more units of `item` ({variant_id, product_type, original_price}): the
+ * customer's own line of that item grows, or a new line is added. Used to send an item and the free items
+ * it earns in one request. */
+export function withAdded(lines, item, quantity = 1) {
   const own = lines.find((line) => !giftOf(line) && line.variant_id === item.variant_id);
-  if (own) return lines.map((line) => (line === own ? { ...line, quantity: line.quantity + 1 } : line));
-  return [...lines, { key: `new:${item.variant_id}`, quantity: 1, properties: {}, ...item }];
+  if (own) return lines.map((line) => (line === own ? { ...line, quantity: line.quantity + quantity } : line));
+  return [...lines, { key: `new:${item.variant_id}`, quantity, properties: {}, ...item }];
+}
+
+// The fields a product form may send. Anything else (a file upload, a field an app added) and the form is
+// left to the theme as it is: we only send what we know Shopify reads the same way in JSON.
+const FORM_FIELDS = new Set(['form_type', 'utf8', 'id', 'quantity', 'product-id', 'section-id', 'sections', 'selling_plan']);
+
+/** The product form's fields ([name, value] pairs) as one item for /cart/add.js in JSON:
+ * {id, quantity, properties, selling_plan}. Null when the form holds anything else. */
+export function formItem(entries) {
+  const item = { id: 0, quantity: 1 };
+  const properties = {};
+  for (const [name, value] of entries) {
+    if (typeof value !== 'string') return null; // a file
+    if (name.startsWith('properties[') && name.endsWith(']')) properties[name.slice('properties['.length, -1)] = value;
+    else if (!FORM_FIELDS.has(name)) return null;
+    else if (name === 'id') item.id = Number(value);
+    else if (name === 'quantity') item.quantity = Number(value);
+    else if (name === 'selling_plan' && value) item.selling_plan = Number(value);
+  }
+  if (!Number.isInteger(item.id) || item.id <= 0 || !Number.isInteger(item.quantity) || item.quantity <= 0) return null;
+  if (Object.keys(properties).length) item.properties = properties;
+  return item;
+}
+
+const CART_START = '<script type="application/json" data-bxgy-cart>';
+const CART_END = '</script>';
+
+/** The cart that snippets/bxgy-cart-json.liquid writes into the drawer's HTML, so a request that redraws the
+ * drawer also brings the cart back and nothing has to read it again. The fields are the ones /cart.js uses.
+ * Null when it is not there or not complete: then the theme reads the cart as before. */
+export function cartInHtml(html) {
+  if (typeof html !== 'string') return null;
+  const start = html.indexOf(CART_START);
+  const end = start < 0 ? -1 : html.indexOf(CART_END, start);
+  if (end < 0) return null;
+  let cart;
+  try {
+    cart = JSON.parse(html.slice(start + CART_START.length, end));
+  } catch {
+    return null;
+  }
+  const whole = (n) => Number.isInteger(n) && n >= 0;
+  const lineOk = (line) => line && typeof line.key === 'string' && whole(line.variant_id) && whole(line.quantity) && whole(line.final_line_price);
+  const ok = cart && typeof cart.currency === 'string' && cart.currency.length === 3 && whole(cart.item_count)
+    && whole(cart.total_price) && Array.isArray(cart.items) && cart.items.every(lineOk);
+  return ok ? cart : null;
 }
 
 /** The discount codes to send when the shopper applies `code`. Order coupons (catalog.COUPONS) do not combine
@@ -164,6 +210,7 @@ export function createSyncer({ offers, post, read, announce, onError = () => {},
   let newest = null;
   let changes = 0; // cart changes started on this page: the theme's and ours
   let inFlight = 0; // cart changes on their way now
+  let waiting = 0; // syncs queued or running
 
   /** A cart change starts. The ticket records whether it was alone and where it came in the order. */
   function begin() {
@@ -241,9 +288,18 @@ export function createSyncer({ offers, post, read, announce, onError = () => {},
      */
     schedule(lines, ticket = null) {
       newest = { lines, ticket };
-      queue = queue.then(next).catch(onError);
+      waiting += 1;
+      queue = queue.then(next).catch(onError).finally(() => {
+        waiting -= 1;
+      });
       return queue;
     },
+    /**
+     * True when nothing else is changing the cart: at most `own` changes on their way (the caller's own,
+     * already begun) and no sync queued or running. Only then is the cart on the page the cart Shopify
+     * holds, so free items can be worked out from it and sent with the shopper's item.
+     */
+    quiet: (own = 0) => inFlight <= own && waiting === 0,
     /** A ticket for the cart drawn into the page: current while nothing has changed since. */
     pageTicket: () => ({ alone: true, number: -1 }),
     /** Resolves when every queued sync has finished (for tests). */

@@ -56,16 +56,6 @@ def group_json(side, ids):
     return {"type": side["type"]} if isinstance(side, dict) else {"ids": [ids[s] for s in side]}
 
 
-PAGE_PRODUCT = (
-    '"product": {%- if template.name == "product" and product -%}'
-    '{"title": {{ product.title | json }}, "image": '
-    '{%- if product.featured_image -%}{{ product.featured_image | image_url: width: 120 | json }}{%- else -%}""{%- endif -%}'
-    ', "variants": { '  # the space keeps "{" and "{%" apart: "{{%" would open an output tag
-    '{%- for v in product.variants -%}"{{ v.id }}": {"title": {{ v.title | json }}, "price": {{ v.price | money | json }}}'
-    "{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}}}"
-    "{%- else -%}null{%- endif -%},\n")
-
-
 def data_snippet(ids):
     """The offers and the cart lines as JSON, for the script. A "same" offer has no fixed free item: the
     script gives the customer's cheapest item of the group, so each line carries its unit price."""
@@ -83,11 +73,8 @@ def data_snippet(ids):
             "{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],\n"
             # Offers whose free item the shopper removed, kept in the cart's _bxgy_declined attribute.
             '''"declined": {{ cart.attributes['_bxgy_declined'] | default: '' | split: ',' | json }},''' + "\n"
-            # On a product page: its name, picture and sizes, so the drawer can show "Adding ..." the moment
-            # Add is pressed, before Shopify answers.
-            + PAGE_PRODUCT +
             # The theme's "add to cart animation" setting: the drawer's Add buttons use the same flying picture.
-            '"fly": {{ settings.add_to_cart_animation | json }},\n' +
+            + '"fly": {{ settings.add_to_cart_animation | json }},\n' +
             '"coupons": ' + json.dumps([c["code"] for c in order_coupons()]) + "}\n</script>\n")
 
 
@@ -412,15 +399,19 @@ def progress_snippet(ids, titles, collections):
   /* The drawer opens the moment a product is added; an empty cart says "Adding" until the new cart is drawn. */
   .bxgy-adding .cart-drawer--empty .theme-drawer__title {{ font-size: 0; }}
   .bxgy-adding .cart-drawer--empty .theme-drawer__title::after {{ content: "Adding to your cart..."; font-size: 1.25rem; }}
-  /* What is being added, shown the moment Add is pressed (bxgy-cart.js), until Shopify's answer is drawn. */
-  .bxgy-pending {{ display: flex; align-items: center; gap: 12px; margin: 8px var(--drawer-padding, 16px); padding: 10px 12px;
-    border-radius: 12px; background: #eef6f1; color: #0b3d2c; font-size: 0.875rem; }}
-  .bxgy-pending img {{ width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #fff; }}
-  .bxgy-pending__text {{ display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }}
-  .bxgy-pending__spinner {{ width: 18px; height: 18px; border: 2px solid #b9dccb; border-top-color: #0b6a4d;
-    border-radius: 50%; animation: bxgy-spin 0.7s linear infinite; }}
-  @keyframes bxgy-spin {{ to {{ transform: rotate(360deg); }} }}
-  @media (prefers-reduced-motion: reduce) {{ .bxgy-pending__spinner {{ animation: none; }} }}
+  /* A drawer Add (bxgy-cart.js): the row pulses while Shopify works, then the new lines drop in with a soft
+     glow and the cart heading bounces once. */
+  .bxgy-suggest__item--adding {{ animation: bxgy-pulse 0.9s ease-in-out infinite; }}
+  .cart-items__table-row.bxgy-just-added {{ animation: bxgy-drop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }}
+  .cart-items__table-row.bxgy-just-added > td {{ animation: bxgy-glow 1.8s ease-out; }}
+  .bxgy-bump {{ transform-origin: left center; animation: bxgy-bump 0.45s ease-out; }}
+  @keyframes bxgy-pulse {{ 50% {{ background-color: #dff0e6; }} }}
+  @keyframes bxgy-drop {{ from {{ transform: translateY(-12px); opacity: 0.2; }} to {{ transform: none; opacity: 1; }} }}
+  @keyframes bxgy-glow {{ 0%, 35% {{ background-color: #dff0e6; }} 100% {{ background-color: transparent; }} }}
+  @keyframes bxgy-bump {{ 40% {{ transform: scale(1.06); }} }}
+  @media (prefers-reduced-motion: reduce) {{
+    .bxgy-suggest__item--adding, .bxgy-just-added, .bxgy-just-added > td, .bxgy-bump {{ animation: none; }}
+  }}
 {{% endstylesheet %}}
 """
 

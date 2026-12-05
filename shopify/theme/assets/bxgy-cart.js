@@ -131,81 +131,21 @@ document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
   );
 });
 
-/** What is being added, for the drawer to show at once: from the product page's own data (name, size, price,
- * picture), or the picture of the product card it was added from. Null when neither is there. */
-function adding(event) {
-  const line = Array.isArray(event.lines) ? event.lines[0] : null;
-  const id = line ? String(line.merchandiseId || '').split('/').pop() : '';
-  const quantity = (line && Number(line.quantity)) || 1;
-  const variant = data.product?.variants?.[id];
-  if (variant) {
-    const size = variant.title === 'Default Title' ? '' : variant.title;
-    return { title: data.product.title, detail: [size, variant.price].filter(Boolean).join(' · '), image: data.product.image, quantity };
-  }
-  const card = event.target instanceof Element ? event.target.closest('product-card') : null;
-  const picture = card ? card.querySelector('img') : null;
-  return picture && picture.alt ? { title: picture.alt, detail: '', image: picture.currentSrc || picture.src, quantity } : null;
-}
-
-/** "Adding French Press · 100 g · $2.00", with its picture: shown at the top of the drawer until Shopify's
- * answer is drawn. Built with textContent, never HTML. */
-function pendingRow(item) {
-  const row = document.createElement('div');
-  row.className = 'bxgy-pending';
-  row.setAttribute('role', 'status');
-  if (item.image) {
-    const picture = document.createElement('img');
-    picture.src = item.image;
-    picture.alt = '';
-    picture.width = 56;
-    picture.height = 56;
-    row.append(picture);
-  }
-  const text = document.createElement('span');
-  text.className = 'bxgy-pending__text';
-  const title = document.createElement('strong');
-  title.textContent = `Adding ${item.quantity > 1 ? `${item.quantity} x ` : ''}${item.title}`;
-  text.append(title);
-  if (item.detail) {
-    const detail = document.createElement('span');
-    detail.textContent = item.detail;
-    text.append(detail);
-  }
-  const spinner = document.createElement('span');
-  spinner.className = 'bxgy-pending__spinner';
-  spinner.setAttribute('aria-hidden', 'true');
-  row.append(text, spinner);
-  return row;
-}
-
 // A product added anywhere on the page: the drawer slides in at once, before Shopify answers, not after the
 // round trip. Horizon opens it at once only when the cart already has items; an empty cart waits for the
-// answer, so here it opens too. Horizon draws the new cart only after two requests (the add, then the cart
-// again), so until then the drawer shows what is being added, with its picture, name, size and price.
+// answer, so here it opens too and says "Adding to your cart..." (CSS) until the new cart is drawn.
 document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
   if (announcing || event.action !== 'add') return;
   const drawer = document.querySelector('cart-drawer-component[auto-open]'); // the theme setting is on
   const shell = drawer ? drawer.closest('theme-drawer') : null;
-  if (!shell) return;
+  if (!shell || shell.isOpen) return;
   if (event.target instanceof Element && event.target.closest('dialog:modal')) return; // quick add: Horizon opens it after that window closes
-  const item = adding(event);
-  const row = item ? pendingRow(item) : null;
-  if (row) {
-    drawer.querySelector('.bxgy-pending')?.remove(); // a quicker second tap replaces the first
-    const anchor = drawer.querySelector('.cart-drawer--empty .theme-drawer__title') || drawer.querySelector('.theme-drawer__header');
-    if (anchor) anchor.after(row);
-    else drawer.prepend(row);
-  }
-  if (shell.isOpen && !row) return;
   const wasEmpty = known.length === 0;
   drawer.classList.add('bxgy-adding');
-  if (!shell.isOpen) shell.open();
+  shell.open();
   const done = (result) => {
     if (result?.detail?.didError && wasEmpty) shell.close(); // nothing was added: back to the product and its message
-    requestAnimationFrame(() => requestAnimationFrame(() => { // after the redraw
-      drawer.classList.remove('bxgy-adding');
-      row?.remove();
-    }));
+    requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.remove('bxgy-adding'))); // after the redraw
   };
   if (event.promise) event.promise.then(done, () => done({ detail: { didError: true } }));
   else done();
@@ -237,6 +177,35 @@ async function flyIntoCart(button) {
   panel.append(fly);
 }
 
+/** Restarts a one-time CSS animation on an element (removing the class and adding it back in the same frame
+ * would not replay it). */
+function replay(element, name) {
+  element.classList.remove(name);
+  void element.offsetWidth; // a layout read in between makes the browser start the animation again
+  element.classList.add(name);
+}
+
+/** After a drawer Add, once the redraw is in: the new lines (the item and its free gift) drop in with a soft
+ * glow, the drawer scrolls just enough to show them, and the cart heading bounces once. It looks for up to
+ * 20 frames, since the theme's redraw can land a frame or two later. */
+function showAdded(items, tries = 20) {
+  const keys = items.map((item) => item.key).filter(Boolean);
+  if (!keys.length) return;
+  requestAnimationFrame(() => {
+    const escape = (key) => (globalThis.CSS?.escape ? CSS.escape(key) : key);
+    const lines = keys.map((key) => document.querySelector(`cart-drawer-component tr[data-key="${escape(key)}"]`)).filter(Boolean);
+    if (!lines.length) {
+      if (tries > 1) showAdded(items, tries - 1);
+      return;
+    }
+    lines.forEach((line) => replay(line, 'bxgy-just-added'));
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    lines[0].scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+    const heading = document.querySelector('cart-drawer-component #cart-drawer-heading');
+    if (heading) replay(heading, 'bxgy-bump');
+  });
+}
+
 // The drawer's Add buttons: suggestions, "Add 1 more", half price (one listener survives every redraw).
 // The item and the free items it earns go in ONE request, so the drawer redraws once, already right.
 document.addEventListener('click', async (event) => {
@@ -244,6 +213,8 @@ document.addEventListener('click', async (event) => {
   if (!button || button.disabled) return;
   event.preventDefault();
   press(button, 'Adding…');
+  const suggestion = button.closest('.bxgy-suggest__item');
+  suggestion?.classList.add('bxgy-suggest__item--adding'); // pulses while Shopify works
   flyIntoCart(button).catch(() => {}); // runs alongside the request, never delays it
   const id = Number(button.dataset.bxgyAdd);
   const item = { variant_id: id, product_type: button.dataset.bxgyType || '', original_price: Number(button.dataset.bxgyPrice) || 0 };
@@ -259,12 +230,14 @@ document.addEventListener('click', async (event) => {
   } finally {
     syncer.finish();
   }
+  suggestion?.classList.remove('bxgy-suggest__item--adding');
   if (!answer.ok) {
     release(button);
     return;
   }
   const lines = merge(known, answer.json.items || []);
   announce(answer.json, lines);
+  showAdded(answer.json.items || []); // the new lines light up where they land
   syncer.schedule(lines, ticket); // one more look; it sends nothing when the cart is right
 });
 

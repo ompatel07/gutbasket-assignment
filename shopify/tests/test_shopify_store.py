@@ -425,11 +425,10 @@ def test_the_cart_drawer_opens_by_itself_when_a_product_is_added():
     assert current["auto_open_cart_drawer"] is True and current["cart_type"] == "drawer"
     assert current["add_to_cart_animation"] is True  # the picture flies into the cart, also from the drawer
     assert '"fly": {{ settings.add_to_cart_animation | json }},' in theme.data_snippet(IDS)
-    data = theme.data_snippet(IDS)
-    assert '"product": {%- if template.name == "product" and product -%}' in data  # for "Adding <name>" at once
-    assert '"{{ v.id }}": {"title": {{ v.title | json }}, "price": {{ v.price | money | json }}}' in data
-    assert ".bxgy-pending__spinner" in theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     css = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
+    for rule in (".bxgy-suggest__item--adding", ".cart-items__table-row.bxgy-just-added", ".bxgy-bump",
+                 "prefers-reduced-motion"):  # a drawer Add: pulse, the new lines drop in, the heading bounces
+        assert rule in css
     assert ".bxgy-adding .cart-drawer--empty .theme-drawer__title" in css  # "Adding to your cart" while it fills
 
 

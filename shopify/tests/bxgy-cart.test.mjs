@@ -62,7 +62,7 @@ async function page(shop) {
       declined: shop.declined || [], product: shop.product || null, fly: Boolean(shop.fly) }) }),
     createElement: (tag) => globalThis.__fakeCreate(tag),
     querySelectorAll: () => [{ dataset: { sectionId: 'cart-drawer-section' } }],
-    querySelector: (selector) => (selector === 'cart-drawer-component[auto-open]' ? shop.drawer || null : null),
+    querySelector: (selector) => (selector === 'cart-drawer-component[auto-open]' ? shop.drawer || null : shop.find?.(selector) || null),
   };
   globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
   globalThis.fetch = async (url, options = {}) => {
@@ -298,33 +298,44 @@ test('an add Shopify refuses on an empty cart closes the drawer again, so the pr
   assert.deepEqual([shop.drawer.shell.opened, shop.drawer.shell.closed, shop.drawer.classes.size], [1, 1, 0]);
 });
 
-/** A stand-in DOM element: enough for the "Adding ..." row the script builds. */
+/** A stand-in DOM element: children, and the class list and style the script touches. */
 class FakeNode {
-  constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.textContent = ''; this.parent = null; }
-  setAttribute(k, v) { this.attrs[k] = v; }
+  constructor(tag) {
+    this.tag = tag; this.children = []; this.parent = null; this.offsetWidth = 0;
+    const names = new Set();
+    this.classes = names;
+    this.classList = { add: (c) => names.add(c), remove: (c) => names.delete(c), contains: (c) => names.has(c), list: [] };
+    this.style = { props: {}, setProperty(k, v) { this.props[k] = v; } };
+  }
   append(...nodes) { nodes.forEach((n) => { n.parent = this; this.children.push(n); }); }
-  after(node) { node.parent = this.parent || this; (this.parent || this).children.push(node); }
-  remove() { if (this.parent) this.parent.children = this.parent.children.filter((n) => n !== this); this.parent = null; }
-  text() { return [this.textContent, ...this.children.map((c) => c.text())].join(' ').trim(); }
 }
 
-test('on a product page the drawer shows "Adding <product> · <size> · <price>" at once, then the real cart', async () => {
-  const shop = new FakeShop({ latency: 5 });
-  shop.drawer = fakeDrawer();
-  const header = new FakeNode('div');
-  shop.drawer.querySelector = (selector) => (selector === '.theme-drawer__header' ? header : null);
-  shop.product = { title: 'French Press', image: 'https://cdn.example/press.png',
-    variants: { [V.PRESS]: { title: '350 ml', price: '$34.99' } } };
-  globalThis.__fakeCreate = (tag) => new FakeNode(tag);
+test('a drawer Add: the row pulses while Shopify works, then the new lines drop in and the heading bounces', async () => {
+  const shop = new FakeShop({ latency: 20 });
+  const suggestion = new FakeNode('li');
+  suggestion.querySelector = () => null;
+  const heading = new FakeNode('h2');
+  const landed = {}; // the cart lines the redraw drew, by key
+  const scrolled = [];
+  shop.find = (selector) => {
+    if (selector === 'cart-drawer-component #cart-drawer-heading') return heading;
+    const key = (selector.match(/data-key="([^"]+)"/) || [])[1];
+    if (!key) return null;
+    landed[key] ||= Object.assign(new FakeNode('tr'), { scrollIntoView: (o) => scrolled.push(o) });
+    return landed[key];
+  };
   const p = await page(shop);
-  let atThePress;
-  await p.horizon(() => shop.customerAdd(V.PRESS, 1), { kind: 'add', lines: [{ merchandiseId: String(V.PRESS), quantity: 1 }],
-    during: () => { atThePress = { open: shop.drawer.shell.isOpen, row: header.children.map((c) => c.text()) }; } });
-  assert.equal(atThePress.open, true);
-  assert.deepEqual(atThePress.row, ['Adding French Press 350 ml · $34.99']); // before Shopify answered
+  p.press({ bxgyAdd: String(V.PRESS), row: suggestion });
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(suggestion.classes.has('bxgy-suggest__item--adding'), true); // while Shopify works
   await p.settle();
-  assert.deepEqual(header.children, []); // gone once the real cart is drawn
-  assert.equal(free(shop, 'press-mug'), 1);
+  assert.equal(suggestion.classes.has('bxgy-suggest__item--adding'), false);
+  const lines = Object.values(landed);
+  assert.equal(lines.length, 2); // the French Press and its free mug
+  assert.ok(lines.every((line) => line.classes.has('bxgy-just-added')));
+  assert.equal(heading.classes.has('bxgy-bump'), true);
+  assert.deepEqual(scrolled, [{ behavior: 'smooth', block: 'nearest' }]); // just enough to show the first new line
+  assert.equal(shop.calls.add, 1); // still one request
 });
 
 test('Add on a drawer suggestion flies its picture to the cart heading while the one request runs', async () => {
@@ -336,7 +347,7 @@ test('Add on a drawer suggestion flies its picture to the cart heading while the
   const heading = { id: 'cart-drawer-heading' };
   const panel = new FakeNode('dialog');
   panel.querySelector = (selector) => (selector === '#cart-drawer-heading' ? heading : null);
-  const row = { querySelector: (selector) => (selector === 'img' ? picture : null) };
+  const row = Object.assign(new FakeNode('li'), { querySelector: (selector) => (selector === 'img' ? picture : null) });
   const p = await page(shop);
   p.press({ bxgyAdd: String(V.PRESS), row, panel });
   await new Promise((r) => setTimeout(r, 5)); // the picture is flying; Shopify has not answered yet

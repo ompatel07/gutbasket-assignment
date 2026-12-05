@@ -170,13 +170,13 @@ same price). Numbers under Results.
 All numbers below are written by `python shopify/report.py` from the files in `shopify/results/`.
 
 <!-- results:start -->
-- **Script:** one file, 22.9 KB, 7.6 KB compressed, no libraries, loaded as a module (it never blocks the page).
+- **Script:** one file, 25.5 KB, 8.4 KB compressed, no libraries, loaded as a module (it never blocks the page).
 - **Offer data on every page:** 3.7 KB, 0.7 KB compressed, plus a few bytes per cart line.
 - **Catalogue:** 40 core products and gifts, plus 10,000 of 10,000 big-range products saved and 9,947 published, 0 errors (bulk run: 25 min to save; publishing stopped by hand once most products were live; the rest stay saved but hidden).
 - **Fast shoppers, simulated** (`node shopify/tests/soak.mjs 5000`): 5,000 shoppers, 150,000 cart requests, many of them overlapping on purpose, against the store's 22 offers (free gifts, half price, and buy N get M free, whose free unit must be a copy of the shopper's cheapest item). Shoppers left with a wrong free item: **0**. Requests the drawer added in this rough test: 0.401 per shopper request (15,299 adds, 7,136 updates, 37,693 re-reads after overlaps); a calm shopper causes one only when a free item changes.
 - **Time to decide** what free items a cart needs: 8.4 µs for 10 lines, 27.6 µs for 50, 52.1 µs for 100 (all 22 offers, Node v24.15.0).
 - **The re-read rule is needed** (`node shopify/tests/guard_check.mjs`): of the same 2,000 simulated shoppers, 34 ended with a wrong free item when the queue always trusted the cart a change brought back; 0 with the rule.
-- **Offers in Shopify's own discount engine** (`python shopify/check_offers.py`): **68 of 68** checks passed: each of the 25 offers on its own, the free item alone (stays full price), per-order limits, one cart that earns every offer at once, and 29 random carts built by the drawer's own rules (47 free lines worth $160.50), each priced by Shopify without and with the free items: the free items must add $0 to the bill.
+- **Offers in Shopify's own discount engine** (`python shopify/check_offers.py`): **71 of 71** checks passed: each of the 25 offers on its own, the free item alone (stays full price), per-order limits, one cart that earns every offer at once, and 30 random carts built by the drawer's own rules (47 free lines worth $151.51), each priced by Shopify without and with the free items: the free items must add $0 to the bill.
   4 more check coupon minimums: Shopify counts the spend after the free items, and refused or applied each coupon just as the drawer's spend-more line said.
 <!-- results:end -->
 

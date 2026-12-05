@@ -1082,4 +1082,13 @@
   /* The drawer opens the moment a product is added; an empty cart says "Adding" until the new cart is drawn. */
   .bxgy-adding .cart-drawer--empty .theme-drawer__title { font-size: 0; }
   .bxgy-adding .cart-drawer--empty .theme-drawer__title::after { content: "Adding to your cart..."; font-size: 1.25rem; }
+  /* What is being added, shown the moment Add is pressed (bxgy-cart.js), until Shopify's answer is drawn. */
+  .bxgy-pending { display: flex; align-items: center; gap: 12px; margin: 8px var(--drawer-padding, 16px); padding: 10px 12px;
+    border-radius: 12px; background: #eef6f1; color: #0b3d2c; font-size: 0.875rem; }
+  .bxgy-pending img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #fff; }
+  .bxgy-pending__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .bxgy-pending__spinner { width: 18px; height: 18px; border: 2px solid #b9dccb; border-top-color: #0b6a4d;
+    border-radius: 50%; animation: bxgy-spin 0.7s linear infinite; }
+  @keyframes bxgy-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .bxgy-pending__spinner { animation: none; } }
 {% endstylesheet %}

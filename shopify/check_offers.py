@@ -93,7 +93,7 @@ VARIANT = "gid://shopify/ProductVariant/"
 def shop_pool():
     """{variant id: (sku, product type, price in cents)}: the core range and 3 in-stock products per big type."""
     nodes = run("""query { products(first: 100, query: "tag_not:'Big range'") { nodes { productType
-        variants(first: 1) { nodes { id sku price } } } } }""")["products"]["nodes"]
+        variants(first: 10) { nodes { id sku price } } } } }""")["products"]["nodes"]  # every size of a sized product
     for product_type in BIG_TYPES.values():
         nodes += run("""query($q: String!) { products(first: 3, query: $q) { nodes { productType
             variants(first: 1) { nodes { id sku price } } } } }""",

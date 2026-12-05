@@ -423,6 +423,11 @@ def test_the_colours_and_heading_font_are_set_from_a_preset_name_too():
 def test_the_cart_drawer_opens_by_itself_when_a_product_is_added():
     current = look.settings({"current": {"cart_type": "drawer"}})["current"]
     assert current["auto_open_cart_drawer"] is True and current["cart_type"] == "drawer"
+    assert current["add_to_cart_animation"] is False  # no flying picture competing with the drawer
+    data = theme.data_snippet(IDS)
+    assert '"product": {%- if template.name == "product" and product -%}' in data  # for "Adding <name>" at once
+    assert '"{{ v.id }}": {"title": {{ v.title | json }}, "price": {{ v.price | money | json }}}' in data
+    assert ".bxgy-pending__spinner" in theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     css = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
     assert ".bxgy-adding .cart-drawer--empty .theme-drawer__title" in css  # "Adding to your cart" while it fills
 
@@ -478,3 +483,10 @@ def test_the_pairs_are_the_first_offers_on_the_home_and_offers_pages():
     section = look.offers_section(SHOP, COLLECTIONS, {})
     assert section.index('id="bxgy-pairs"') < section.index('id="bxgy-free-gifts"')
     assert "2nd one half price" in section and "Daily Brew Coffee Jar (100 g)" in section
+
+
+def test_no_generated_liquid_opens_an_output_tag_by_accident():
+    # "{" right before "{%" reads as "{{%", an output tag Shopify refuses ("not properly terminated").
+    generated = [theme.data_snippet(IDS), theme.progress_snippet(IDS, TITLES, COLLECTIONS), theme.strip_snippet(),
+                 look.offers_section(SHOP, COLLECTIONS, {}), look.product_offers_block(SHOP, COLLECTIONS)]
+    assert not any("{{%" in text for text in generated)

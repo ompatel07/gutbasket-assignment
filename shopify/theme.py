@@ -56,6 +56,16 @@ def group_json(side, ids):
     return {"type": side["type"]} if isinstance(side, dict) else {"ids": [ids[s] for s in side]}
 
 
+PAGE_PRODUCT = (
+    '"product": {%- if template.name == "product" and product -%}'
+    '{"title": {{ product.title | json }}, "image": '
+    '{%- if product.featured_image -%}{{ product.featured_image | image_url: width: 120 | json }}{%- else -%}""{%- endif -%}'
+    ', "variants": { '  # the space keeps "{" and "{%" apart: "{{%" would open an output tag
+    '{%- for v in product.variants -%}"{{ v.id }}": {"title": {{ v.title | json }}, "price": {{ v.price | money | json }}}'
+    "{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}}}"
+    "{%- else -%}null{%- endif -%},\n")
+
+
 def data_snippet(ids):
     """The offers and the cart lines as JSON, for the script. A "same" offer has no fixed free item: the
     script gives the customer's cheapest item of the group, so each line carries its unit price."""
@@ -73,6 +83,9 @@ def data_snippet(ids):
             "{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],\n"
             # Offers whose free item the shopper removed, kept in the cart's _bxgy_declined attribute.
             '''"declined": {{ cart.attributes['_bxgy_declined'] | default: '' | split: ',' | json }},''' + "\n"
+            # On a product page: its name, picture and sizes, so the drawer can show "Adding ..." the moment
+            # Add is pressed, before Shopify answers.
+            + PAGE_PRODUCT +
             '"coupons": ' + json.dumps([c["code"] for c in order_coupons()]) + "}\n</script>\n")
 
 
@@ -397,6 +410,15 @@ def progress_snippet(ids, titles, collections):
   /* The drawer opens the moment a product is added; an empty cart says "Adding" until the new cart is drawn. */
   .bxgy-adding .cart-drawer--empty .theme-drawer__title {{ font-size: 0; }}
   .bxgy-adding .cart-drawer--empty .theme-drawer__title::after {{ content: "Adding to your cart..."; font-size: 1.25rem; }}
+  /* What is being added, shown the moment Add is pressed (bxgy-cart.js), until Shopify's answer is drawn. */
+  .bxgy-pending {{ display: flex; align-items: center; gap: 12px; margin: 8px var(--drawer-padding, 16px); padding: 10px 12px;
+    border-radius: 12px; background: #eef6f1; color: #0b3d2c; font-size: 0.875rem; }}
+  .bxgy-pending img {{ width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #fff; }}
+  .bxgy-pending__text {{ display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }}
+  .bxgy-pending__spinner {{ width: 18px; height: 18px; border: 2px solid #b9dccb; border-top-color: #0b6a4d;
+    border-radius: 50%; animation: bxgy-spin 0.7s linear infinite; }}
+  @keyframes bxgy-spin {{ to {{ transform: rotate(360deg); }} }}
+  @media (prefers-reduced-motion: reduce) {{ .bxgy-pending__spinner {{ animation: none; }} }}
 {{% endstylesheet %}}
 """
 

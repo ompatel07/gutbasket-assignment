@@ -131,21 +131,81 @@ document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
   );
 });
 
+/** What is being added, for the drawer to show at once: from the product page's own data (name, size, price,
+ * picture), or the picture of the product card it was added from. Null when neither is there. */
+function adding(event) {
+  const line = Array.isArray(event.lines) ? event.lines[0] : null;
+  const id = line ? String(line.merchandiseId || '').split('/').pop() : '';
+  const quantity = (line && Number(line.quantity)) || 1;
+  const variant = data.product?.variants?.[id];
+  if (variant) {
+    const size = variant.title === 'Default Title' ? '' : variant.title;
+    return { title: data.product.title, detail: [size, variant.price].filter(Boolean).join(' · '), image: data.product.image, quantity };
+  }
+  const card = event.target instanceof Element ? event.target.closest('product-card') : null;
+  const picture = card ? card.querySelector('img') : null;
+  return picture && picture.alt ? { title: picture.alt, detail: '', image: picture.currentSrc || picture.src, quantity } : null;
+}
+
+/** "Adding French Press · 100 g · $2.00", with its picture: shown at the top of the drawer until Shopify's
+ * answer is drawn. Built with textContent, never HTML. */
+function pendingRow(item) {
+  const row = document.createElement('div');
+  row.className = 'bxgy-pending';
+  row.setAttribute('role', 'status');
+  if (item.image) {
+    const picture = document.createElement('img');
+    picture.src = item.image;
+    picture.alt = '';
+    picture.width = 56;
+    picture.height = 56;
+    row.append(picture);
+  }
+  const text = document.createElement('span');
+  text.className = 'bxgy-pending__text';
+  const title = document.createElement('strong');
+  title.textContent = `Adding ${item.quantity > 1 ? `${item.quantity} x ` : ''}${item.title}`;
+  text.append(title);
+  if (item.detail) {
+    const detail = document.createElement('span');
+    detail.textContent = item.detail;
+    text.append(detail);
+  }
+  const spinner = document.createElement('span');
+  spinner.className = 'bxgy-pending__spinner';
+  spinner.setAttribute('aria-hidden', 'true');
+  row.append(text, spinner);
+  return row;
+}
+
 // A product added anywhere on the page: the drawer slides in at once, before Shopify answers, not after the
 // round trip. Horizon opens it at once only when the cart already has items; an empty cart waits for the
-// answer, so here it opens too and says "Adding to your cart..." (CSS) until the new cart is drawn.
+// answer, so here it opens too. Horizon draws the new cart only after two requests (the add, then the cart
+// again), so until then the drawer shows what is being added, with its picture, name, size and price.
 document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
   if (announcing || event.action !== 'add') return;
   const drawer = document.querySelector('cart-drawer-component[auto-open]'); // the theme setting is on
   const shell = drawer ? drawer.closest('theme-drawer') : null;
-  if (!shell || shell.isOpen) return;
+  if (!shell) return;
   if (event.target instanceof Element && event.target.closest('dialog:modal')) return; // quick add: Horizon opens it after that window closes
+  const item = adding(event);
+  const row = item ? pendingRow(item) : null;
+  if (row) {
+    drawer.querySelector('.bxgy-pending')?.remove(); // a quicker second tap replaces the first
+    const anchor = drawer.querySelector('.cart-drawer--empty .theme-drawer__title') || drawer.querySelector('.theme-drawer__header');
+    if (anchor) anchor.after(row);
+    else drawer.prepend(row);
+  }
+  if (shell.isOpen && !row) return;
   const wasEmpty = known.length === 0;
   drawer.classList.add('bxgy-adding');
-  shell.open();
+  if (!shell.isOpen) shell.open();
   const done = (result) => {
     if (result?.detail?.didError && wasEmpty) shell.close(); // nothing was added: back to the product and its message
-    requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.remove('bxgy-adding'))); // after the redraw
+    requestAnimationFrame(() => requestAnimationFrame(() => { // after the redraw
+      drawer.classList.remove('bxgy-adding');
+      row?.remove();
+    }));
   };
   if (event.promise) event.promise.then(done, () => done({ detail: { didError: true } }));
   else done();

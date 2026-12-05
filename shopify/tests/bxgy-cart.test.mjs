@@ -57,7 +57,8 @@ async function page(shop) {
     addEventListener: (type, fn) => (type === 'click' ? clicks.push(fn) : target.addEventListener(type, fn)),
     dispatchEvent: (event) => target.dispatchEvent(event),
     getElementById: () => ({ textContent: JSON.stringify({ offers: OFFERS, cart: shop.copy(), coupons: ['SAVE5', 'BREW10', 'BREW15'],
-      declined: shop.declined || [] }) }),
+      declined: shop.declined || [], product: shop.product || null }) }),
+    createElement: (tag) => globalThis.__fakeCreate(tag),
     querySelectorAll: () => [{ dataset: { sectionId: 'cart-drawer-section' } }],
     querySelector: (selector) => (selector === 'cart-drawer-component[auto-open]' ? shop.drawer || null : null),
   };
@@ -86,10 +87,10 @@ async function page(shop) {
   await import('data:text/javascript,' + encodeURIComponent(code));
 
   /** What Horizon does for a shopper's change: announce at the start, resolve with the new cart. */
-  async function horizon(action, { kind, during = () => {}, error = false } = {}) {
+  async function horizon(action, { kind, lines = [], during = () => {}, error = false } = {}) {
     let resolve;
     const promise = new Promise((r) => { resolve = r; });
-    target.dispatchEvent(Object.assign(new Event('cart:lines-update'), { promise, action: kind }));
+    target.dispatchEvent(Object.assign(new Event('cart:lines-update'), { promise, action: kind, lines }));
     during(); // the moment the shopper pressed the button, before Shopify answers
     const items = await action();
     resolve({ detail: { items, sections: {}, itemCount: items.length, source: 'cart-items', didError: error } });
@@ -291,4 +292,33 @@ test('an add Shopify refuses on an empty cart closes the drawer again, so the pr
   await p.horizon(async () => [], { kind: 'add', error: true });
   await p.settle();
   assert.deepEqual([shop.drawer.shell.opened, shop.drawer.shell.closed, shop.drawer.classes.size], [1, 1, 0]);
+});
+
+/** A stand-in DOM element: enough for the "Adding ..." row the script builds. */
+class FakeNode {
+  constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.textContent = ''; this.parent = null; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  append(...nodes) { nodes.forEach((n) => { n.parent = this; this.children.push(n); }); }
+  after(node) { node.parent = this.parent || this; (this.parent || this).children.push(node); }
+  remove() { if (this.parent) this.parent.children = this.parent.children.filter((n) => n !== this); this.parent = null; }
+  text() { return [this.textContent, ...this.children.map((c) => c.text())].join(' ').trim(); }
+}
+
+test('on a product page the drawer shows "Adding <product> · <size> · <price>" at once, then the real cart', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.drawer = fakeDrawer();
+  const header = new FakeNode('div');
+  shop.drawer.querySelector = (selector) => (selector === '.theme-drawer__header' ? header : null);
+  shop.product = { title: 'French Press', image: 'https://cdn.example/press.png',
+    variants: { [V.PRESS]: { title: '350 ml', price: '$34.99' } } };
+  globalThis.__fakeCreate = (tag) => new FakeNode(tag);
+  const p = await page(shop);
+  let atThePress;
+  await p.horizon(() => shop.customerAdd(V.PRESS, 1), { kind: 'add', lines: [{ merchandiseId: String(V.PRESS), quantity: 1 }],
+    during: () => { atThePress = { open: shop.drawer.shell.isOpen, row: header.children.map((c) => c.text()) }; } });
+  assert.equal(atThePress.open, true);
+  assert.deepEqual(atThePress.row, ['Adding French Press 350 ml · $34.99']); // before Shopify answered
+  await p.settle();
+  assert.deepEqual(header.children, []); // gone once the real cart is drawn
+  assert.equal(free(shop, 'press-mug'), 1);
 });

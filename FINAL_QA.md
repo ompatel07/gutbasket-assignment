@@ -11,9 +11,28 @@ was produced by a test run on the date given; nothing was typed in from memory.
 
 ## Automated tests
 
-`python -m pytest -q` from the repository root: **663 passed** on 5 December (Part B, the shop and the
-Shopify store together, about 30 seconds, no keys or network needed). The Shopify drawer's JavaScript
-has its own tests: `node --test "shopify/tests/*.test.mjs"`, **54 passed**.
+`python -m pytest -q` from the repository root: **669 passed** on 5 December (Part B, the shop and the
+Shopify store together, about 35 seconds, no keys or network needed). The Shopify drawer's JavaScript
+has its own tests: `node --test "shopify/tests/*.test.mjs"`, **62 passed**.
+
+## 5 December, later: an Add is drawn before Shopify answers
+
+Add to cart now shows the new line in the drawer at once, with its free items, the offer names, the count,
+the total and the savings strip, drawn in Horizon's own markup. About a second later Shopify's answer
+takes its place; if Shopify refuses, the drawing is taken back. Live on the store.
+
+| Check | Result |
+|---|---|
+| Forecast of the cart (`node --test`) | 8 new tests: the shop's money format, reading the drawer's cart JSON, and 6 on the forecast, written from Shopify's real answers: a new item goes on top, and of a French Press and its mug sent together the mug ends on top; a line with a discount keeps new units on a line of their own above it; the second coffee jar of a size makes a full-price line on top and the first jar half price; plain items grow in place; several adds in a row keep unique keys |
+| Theme generator (`pytest`) | 6 new tests: the product page carries each size's price, picture and options; drawing data only in the shop's currency; offer names in the page data; every item a drawer button or free gift can add is listed (28); picture links and prices; the new CSS rules |
+| Local Chrome, the store's own page and assets, Shopify's real answers saved from the store played back | Empty cart to French Press and mug, a second French Press, a second coffee jar ("Add 1 more"), and a phone-sized screen: the drawn rows matched the rows Shopify then sent (names, quantities, prices, sale prices, offer names, row heights), and so did the count, the total and the cart bubble. A refused add: the drawing taken back, the drawer closed again, Horizon's own error shown. A suggestion's Add (grinder and free beans): drawn with the fly-to-cart animation, but no real answer was saved to compare it with. No script errors in the console. |
+| A bug the browser run found | One variable was declared inside a `try` and used after it, so a drawing that succeeded threw an error. Fixed before the deploy; the unit tests had not reached that code. |
+| Live store, read back after the deploy | The product page renders the new data with no Liquid errors and no missing translations; the cart JSON carries the cart's savings (399 cents on the test cart) and each line's offer names; the test cart was emptied afterwards |
+| Live theme compared with a snapshot taken just before | Exactly 4 of 517 files changed (`assets/bxgy-cart.js`, `snippets/bxgy-cart-json.liquid`, `snippets/bxgy-data.liquid`, `snippets/bxgy-progress.liquid`); none added or removed. The earlier state is git tag `before-instant-lines`. |
+
+Cost: the script grew from 33 KB to 66 KB (10.7 to 20.3 KB compressed), and every page carries about 5 KB
+more data (numbers in [shopify/README.md](shopify/README.md), written by `report.py`). Not checked by a
+script: clicking through on the live store in a real browser, because of the bot check below.
 
 ## 5 December: the Shopify store, faster and with a smaller catalogue
 

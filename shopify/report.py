@@ -51,6 +51,15 @@ def results_block():
     offers_json = data[data.index('{"offers": '):data.index(',\n"cart"')].encode("utf-8")
     out.append(f"- **Offer data on every page:** {len(offers_json) / 1024:.1f} KB, "
                f"{len(gzip.compress(offers_json)) / 1024:.1f} KB compressed, plus a few bytes per cart line.")
+    instant = data[data.index('"instant": '):data.index('"coupons"')]
+    items = instant[instant.index('"products": ') + len('"products": '):instant.rindex("}{%- else")]
+    if items != "{}":
+        listed = items.encode("utf-8")
+        count = len(json.loads(items))
+        out.append(f"- **Data for drawing an Add at once, on every page:** {len(listed) / 1024:.1f} KB for the "
+                   f"{count} items a drawer button or a free gift can add "
+                   f"({len(gzip.compress(listed)) / 1024:.1f} KB compressed), plus the shop's money formats, its words "
+                   "for the cart and 3 of Horizon's icons, written by Liquid.")
     big = load("big_range.json")
     if big and "products_kept" in big:  # after big_range.py --trim
         out.append(f"- **Catalogue:** {len(products())} core products and gifts, plus {big['products_kept']:,} big-range "

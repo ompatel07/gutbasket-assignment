@@ -211,7 +211,7 @@ test('a drawer Add takes the whole cart from the redrawn drawer: the right count
   assert.equal(p.announced[0].itemCount, 2); // the French Press and its free mug
 });
 
-const PRESS_PAGE = { type: 'Brewers', prices: { [V.PRESS]: 4500, [V.MUG]: 900 } };
+const PRESS_PAGE = { type: 'Brewers', title: 'French Press', variants: { [V.PRESS]: { price: 4500 }, [V.MUG]: { price: 900 } } };
 
 test('product page: an Add that earns a free gift sends the product and the gift in ONE request, and no cart read', async () => {
   const shop = new FakeShop({ latency: 5 });
@@ -410,9 +410,10 @@ test('adding a product to an empty cart opens the drawer at once, says "Adding",
   shop.drawer = fakeDrawer();
   const p = await page(shop);
   let atThePress;
+  // Read once the press's own task is over (a microtask: before the browser paints), as the shopper sees it.
   await p.horizon(() => shop.customerAdd(V.PRESS, 1), { kind: 'add',
-    during: () => { atThePress = { open: shop.drawer.shell.isOpen, adding: shop.drawer.classes.has('bxgy-adding') }; } });
-  assert.deepEqual(atThePress, { open: true, adding: true }); // before Shopify answered
+    during: () => queueMicrotask(() => { atThePress = { open: shop.drawer.shell.isOpen, adding: shop.drawer.classes.has('bxgy-adding') }; }) });
+  assert.deepEqual(atThePress, { open: true, adding: true }); // before Shopify answered; no drawer to draw in here
   await p.settle();
   assert.equal(shop.drawer.shell.opened, 1);
   assert.equal(shop.drawer.classes.has('bxgy-adding'), false);

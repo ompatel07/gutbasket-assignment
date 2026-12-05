@@ -149,10 +149,14 @@ export function cartInHtml(html) {
   if (typeof html !== 'string') return null;
   const start = html.indexOf(CART_START);
   const end = start < 0 ? -1 : html.indexOf(CART_END, start);
-  if (end < 0) return null;
+  return end < 0 ? null : readCart(html.slice(start + CART_START.length, end));
+}
+
+/** The cart from the JSON text of snippets/bxgy-cart-json.liquid, or null when it is not complete. */
+export function readCart(text) {
   let cart;
   try {
-    cart = JSON.parse(html.slice(start + CART_START.length, end));
+    cart = JSON.parse(text);
   } catch {
     return null;
   }
@@ -161,6 +165,125 @@ export function cartInHtml(html) {
   const ok = cart && typeof cart.currency === 'string' && cart.currency.length === 3 && whole(cart.item_count)
     && whole(cart.total_price) && Array.isArray(cart.items) && cart.items.every(lineOk);
   return ok ? cart : null;
+}
+
+/** Money in cents written with the shop's money format, as Shopify's `money` filter writes it: "${{amount}}"
+ * gives "$13.99", "${{amount}} USD" gives "$13.99 USD". */
+export function formatMoney(cents, format) {
+  const amount = (decimals, thousands, point) => {
+    const [whole, part] = (Math.abs(cents) / 100).toFixed(decimals).split('.');
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+    return (cents < 0 ? '-' : '') + (part ? grouped + point + part : grouped);
+  };
+  const values = {
+    amount: () => amount(2, ',', '.'),
+    amount_no_decimals: () => amount(0, ',', '.'),
+    amount_with_comma_separator: () => amount(2, '.', ','),
+    amount_no_decimals_with_comma_separator: () => amount(0, '.', ','),
+    amount_with_apostrophe_separator: () => amount(2, "'", '.'),
+  };
+  return String(format || '{{amount}}').replace(/{{\s*(\w+)\s*}}/g, (all, name) => (values[name] ? values[name]() : all));
+}
+
+/** The line key the drawer gives a line it shows before Shopify has made it (n: its number on the page). */
+export const instantKey = (id, gift, n = 0) => `instant:${n}:${id}:${gift || ''}`;
+
+/** What a line costs under a "second one at half price" offer (kind "pair"): in every set of buy_qty + get_qty
+ * units, get_qty are cheaper by the offer's percent. Null when no such offer covers the line, or its price
+ * before discounts is not known: then the line keeps its price per unit. */
+export function pairPrice(line, offers) {
+  const offer = offers.find((o) => o.kind === 'pair' && !giftOf(line) && matches(line, o.buy));
+  if (!offer || !Number.isInteger(line.original_price)) return null;
+  const sets = Math.min(Math.floor(line.quantity / (offer.buy_qty + offer.get_qty)), offer.limit ?? Infinity);
+  return line.original_price * line.quantity - Math.round((sets * offer.get_qty * line.original_price * offer.percent) / 100);
+}
+
+/** A "second one half price" offer's lines once more of its item came in: the cart's price for all of them is
+ * pairPrice; the difference goes to an older line that was not in a pair yet (as Shopify moves the discount).
+ * Each line in a pair lists the offer's name: Shopify fills the pairs from the oldest line, at the bottom. */
+function settlePairs(lines, id, offer, made) {
+  const own = lines.filter((l) => l.variant_id === id && !giftOf(l));
+  const quantity = own.reduce((sum, l) => sum + l.quantity, 0);
+  const original = own.find((l) => Number.isInteger(l.original_price))?.original_price;
+  const target = pairPrice({ variant_id: id, product_type: own[0].product_type, quantity, original_price: original }, [offer]);
+  if (target === null) return;
+  const name = offer.title || offer.id;
+  const unpaired = own.find((l) => !made.has(l.key) && !l.discounts.includes(name)) || own[0];
+  unpaired.final_line_price += target - own.reduce((sum, l) => sum + l.final_line_price, 0);
+  let covered = Math.min(Math.floor(quantity / (offer.buy_qty + offer.get_qty)), offer.limit ?? Infinity) * (offer.buy_qty + offer.get_qty);
+  for (const line of [...own].reverse()) {
+    const inPair = covered > 0;
+    covered -= line.quantity;
+    line.discounts = line.discounts.filter((d) => d !== name);
+    if (inPair) line.discounts.push(name);
+  }
+}
+
+/**
+ * The cart as it will be once `items` are added, worked out before Shopify answers, so the drawer can show it
+ * at once (as gutbasket.com does). Shopify's answer, a second later, is drawn over it. What Shopify does, as
+ * seen on the store's own answers:
+ *   - A new item is a new line at the top; of several sent together, the last one ends on top.
+ *   - More of an item adds to its line, at that line's price per unit, unless the line carries an offer (its
+ *     discounts are listed under it) or a "second one half price": Shopify then keeps the new units on a line
+ *     of their own, just above it, at the full price, and moves a pair's discount to the line it now pairs.
+ *   - A free item lists its offer's name, and so does the line that earns it.
+ * @param {{items: Array<object>, item_count: number, total_price: number}} cart - from bxgy-cart-json (each
+ *   line with `discounts`: the names Shopify lists under it), or an earlier preview
+ * @param {Array<{id: number, quantity: number, gift?: string|null, unit?: number|null, original?: number}>} items -
+ *   unit: cents per unit as the shopper will pay (0 for a free item, null when only its line knows);
+ *   original: before discounts, when it differs (a half-price item)
+ * @param {Array<object>} [offers] - every offer (data.offers): free items' and pairs' names
+ * @returns {{cart: object, fresh: Array<object>, grown: Array<object>}} fresh: new lines; grown: lines already
+ *   there that change. Both {key, id, quantity, gift, unit, original, line_price, names}; cart.items in order.
+ */
+export function preview(cart, items, offers = []) {
+  const lines = cart.items.map((line) => ({ ...line, discounts: [...(line.discounts || [])] }));
+  const made = new Set();
+  let serial = lines.filter((l) => String(l.key).startsWith('instant:')).length;
+  const nameOf = (id) => offers.filter((o) => o.id === id).map((o) => o.title || o.id);
+  for (const item of items) {
+    const gift = item.gift || null;
+    const at = lines.findIndex((l) => l.variant_id === item.id && giftOf(l) === gift);
+    const same = at < 0 ? null : lines[at];
+    const probe = same || { variant_id: item.id, product_type: item.type || '' };
+    const pair = gift ? null : offers.find((o) => o.kind === 'pair' && matches(probe, o.buy)) || null;
+    if (same && (gift || made.has(same.key) || (!same.discounts.length && !pair))) {
+      const unit = same.quantity ? same.final_line_price / same.quantity : item.unit ?? 0;
+      same.quantity += item.quantity;
+      same.final_line_price = Math.round(unit * same.quantity);
+    } else {
+      const unit = item.unit ?? same?.original_price ?? 0;
+      const line = { key: instantKey(item.id, gift, serial++), variant_id: item.id, quantity: item.quantity,
+        final_line_price: unit * item.quantity, original_price: item.original ?? same?.original_price ?? unit,
+        product_type: probe.product_type, properties: { _bxgy_gift: gift }, discounts: gift ? nameOf(gift) : [] };
+      lines.splice(same ? at : 0, 0, line);
+      made.add(line.key);
+    }
+    if (pair) settlePairs(lines, item.id, pair, made);
+  }
+  for (const line of lines.filter((l) => made.has(l.key) && giftOf(l))) { // the line that earns a free item
+    const offer = offers.find((o) => o.id === giftOf(line) && o.kind === 'gift');
+    const buyer = offer && lines.find((l) => made.has(l.key) && !giftOf(l) && matches(l, offer.buy));
+    if (buyer && !buyer.discounts.includes(offer.title || offer.id)) buyer.discounts.push(offer.title || offer.id);
+  }
+  const before = new Map(cart.items.map((l) => [l.key, l]));
+  const sum = (list) => list.reduce((total, l) => total + l.final_line_price, 0);
+  const saved = (list) => list.reduce((total, l) => total + (Number.isInteger(l.original_price) ? l.original_price * l.quantity - l.final_line_price : 0), 0);
+  const view = (l) => ({ key: l.key, id: l.variant_id, quantity: l.quantity, gift: giftOf(l), line_price: l.final_line_price,
+    unit: l.quantity ? Math.round(l.final_line_price / l.quantity) : 0, original: l.original_price, names: l.discounts });
+  const changed = (l) => {
+    const was = before.get(l.key);
+    return was.quantity !== l.quantity || was.final_line_price !== l.final_line_price
+      || (was.discounts || []).join('\n') !== l.discounts.join('\n');
+  };
+  return {
+    cart: { ...cart, items: lines, item_count: cart.item_count + items.reduce((n, item) => n + item.quantity, 0),
+      total_price: cart.total_price + sum(lines) - sum(cart.items),
+      total_discount: (cart.total_discount || 0) + saved(lines) - saved(cart.items) }, // "you save", in the strip
+    fresh: lines.filter((l) => made.has(l.key)).map(view),
+    grown: lines.filter((l) => !made.has(l.key) && changed(l)).map(view),
+  };
 }
 
 /** The discount codes to send when the shopper applies `code`. Order coupons (catalog.COUPONS) do not combine

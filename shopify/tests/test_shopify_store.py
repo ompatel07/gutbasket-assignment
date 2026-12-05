@@ -313,8 +313,62 @@ def test_the_drawer_carries_the_cart_in_the_form_the_script_reads():
 def test_a_product_page_tells_the_script_its_type_and_prices():
     snippet = theme.data_snippet(IDS)
     assert '"product": {%- if template.name == "product" and product -%}' in snippet
-    assert '"type": {{ product.type | json }}' in snippet and '"{{ v.id }}": {{ v.price }}' in snippet
+    assert '"type": {{ product.type | json }}' in snippet and '"{{ v.id }}": {"price": {{ v.price }}' in snippet
     assert "{%- else -%}null{%- endif -%}" in snippet  # every other page: null
+
+
+def test_a_product_page_gives_what_the_drawer_needs_to_draw_its_line_at_once():
+    product = theme.PAGE_PRODUCT
+    for field in ['"title": {{ product.title | json }}', '"compare": {{ v.compare_at_price | default: "null" }}',
+                  '"url": {{ v.url | json }}', "{{ bxgy_pic | image_url: width: 250 | json }}",  # the cart line's picture size
+                  "{%- unless product.has_only_default_variant -%}", "[{{ product.options[forloop.index0] | json }}, {{ value | json }}]"]:
+        assert field in product, field
+    assert "v.image | default: product.featured_image" in product  # the variant's picture, as the cart line uses
+
+
+def test_the_instant_data_is_drawn_only_in_the_shops_own_currency():
+    snippet = theme.data_snippet(IDS, {"7": {"title": "Mug", "handle": "mug", "image": None, "price": 399, "compare": None, "options": []}})
+    instant = snippet[snippet.index('"instant": '):snippet.index('"coupons"')]
+    assert instant.startswith('"instant": {%- if cart.currency.iso_code == shop.currency -%}')
+    assert instant.rstrip().endswith("{%- else -%}null{%- endif -%},")  # another currency: the drawer waits for Shopify
+    assert '"products": {"7": {"compare": null, "handle": "mug", "image": null, "options": [], "price": 399, "title": "Mug"}}' in instant
+    for key, translation in theme.INSTANT_LABELS.items():
+        assert f'"{key}": {{{{ \'{translation}\' | t | json }}}}' in instant  # the shop's own words, its language
+    for key, icon in theme.INSTANT_ICONS.items():
+        assert f'"{key}": {{{{ \'{icon}\' | inline_asset_content | json }}}}' in instant  # Horizon's own icons
+    # The formats Horizon's cart uses: lines and total each follow their "show currency code" setting.
+    assert "settings.currency_code_enabled_cart_items" in instant and "settings.currency_code_enabled_cart_total" in instant
+    assert "{% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}" in instant
+
+
+def test_offers_carry_shopifys_name_for_them_which_the_cart_line_lists():
+    assert [o["title"] for o in data_offers(theme.data_snippet(IDS))] == [o["title"] for o in catalog.OFFERS]
+
+
+def test_the_items_drawn_at_once_cover_every_free_half_price_and_suggested_item():
+    skus = set(theme.instant_skus())
+    for offer in catalog.OFFERS:
+        if offer["kind"] == "gift":
+            assert set(offer["get"]) <= skus, offer["id"]
+        if offer["kind"] == "pair":
+            assert set(offer["buy"]) <= skus, offer["id"]  # the jars: their price per unit changes with a pair
+    assert {sku for sku, _ in theme.SUGGEST} <= skus
+    assert len(skus) < 40  # every page carries them: kept short
+
+
+def test_product_pictures_come_from_the_stores_own_address_at_the_cart_lines_size():
+    url = "https://cdn.shopify.com/s/files/1/0985/1234/5678/files/ac-mug-350.png?v=1796381752"
+    assert theme.storefront_image(url) == "/cdn/shop/files/ac-mug-350.png?v=1796381752&width=250"
+    assert theme.storefront_image("https://example.com/a.png") == "https://example.com/a.png?width=250"
+    assert theme.storefront_image(None) is None
+    assert theme.cents("13.99") == 1399 and theme.cents("0.29") == 29 and theme.cents(None) is None
+
+
+def test_the_drawer_hides_its_empty_message_while_drawn_lines_show_and_mutes_horizons_second_animation():
+    css = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
+    assert ".cart-drawer__inner.bxgy-instant-open > cart-items-component { display: none; }" in css
+    assert ".bxgy-settling .cart-items__table-row.adding { animation: none; }" in css
+    assert ".bxgy-instant-line .quantity-selector" in css and "pointer-events: none" in css
 
 
 def test_pages_load_on_hover_but_never_the_cart_checkout_account_or_a_discount_link():

@@ -3,7 +3,8 @@
 // A longer run that saves its numbers: node shopify/tests/soak.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cartInHtml, codesAfter, createSyncer, formItem, giftOf, merge, plan, refusedCode, wanted, withAdded } from '../theme/assets/bxgy-core.js';
+import { cartInHtml, codesAfter, createSyncer, formatMoney, formItem, giftOf, instantKey, merge, pairPrice, plan, preview, readCart,
+  refusedCode, wanted, withAdded } from '../theme/assets/bxgy-core.js';
 import { FakeShop, randomFrom } from './fake_shop.mjs';
 import { session, storeOffers, storeProducts, totals } from './shoppers.mjs';
 
@@ -301,4 +302,108 @@ test('the queue never adds back a free item the shopper declined, until "Add it 
   syncer.schedule(shop.copy());
   await syncer.idle();
   assert.equal(shop.lines.filter((l) => giftOf(l) === 'press-mug').length, 1);
+});
+
+// ---- Instant lines: the cart worked out before Shopify answers (bxgy-cart.js draws it in the drawer) ----
+
+test('formatMoney writes cents as the shop\'s money format does', () => {
+  assert.equal(formatMoney(1399, '${{amount}}'), '$13.99');
+  assert.equal(formatMoney(6394, '${{amount}} USD'), '$63.94 USD');
+  assert.equal(formatMoney(0, '${{amount}}'), '$0.00');
+  assert.equal(formatMoney(123456789, '${{ amount }}'), '$1,234,567.89');
+  assert.equal(formatMoney(123456, '{{amount_no_decimals}} kr'), '1,235 kr');
+  assert.equal(formatMoney(123456, '€{{amount_with_comma_separator}}'), '€1.234,56');
+  assert.equal(formatMoney(123456, '{{amount_no_decimals_with_comma_separator}} ₫'), '1.235 ₫');
+  assert.equal(formatMoney(123456, "CHF {{amount_with_apostrophe_separator}}"), "CHF 1'234.56");
+  assert.equal(formatMoney(1399, 'Rs. {{amount}}'), 'Rs. 13.99');
+  assert.equal(formatMoney(1399, '{{unknown}}'), '{{unknown}}', 'an unknown placeholder is left as it is');
+});
+
+test('readCart takes the drawer\'s cart JSON only when every field the drawing needs is there', () => {
+  const good = { currency: 'USD', item_count: 1, total_price: 1399, items: [{ key: '101:a', variant_id: 101, quantity: 1, final_line_price: 1399 }] };
+  assert.deepEqual(readCart(JSON.stringify(good)), good);
+  assert.equal(readCart('{not json'), null);
+  assert.equal(readCart(JSON.stringify({ ...good, currency: 'US' })), null);
+  assert.equal(readCart(JSON.stringify({ ...good, total_price: 13.99 })), null);
+  assert.equal(readCart(JSON.stringify({ ...good, items: [{ ...good.items[0], key: 5 }] })), null);
+  assert.equal(readCart(JSON.stringify({ ...good, items: [{ ...good.items[0], final_line_price: -1 }] })), null);
+});
+
+const PAIR = { id: 'jar-100-pair', kind: 'pair', percent: 50, buy: { ids: [V.LOT1] }, buy_qty: 1, get: null, get_qty: 1, limit: null };
+const shown = (items) => ({ currency: 'USD', item_count: items.reduce((s, l) => s + l.quantity, 0),
+  total_price: items.reduce((s, l) => s + l.final_line_price, 0), items });
+
+// The store's own answers on 5 December (French Press $13.99, Daily Brew mug $3.99, coffee jar 100 g $2.00):
+// these tests copy what Shopify did, line by line.
+const PRESS_MUG = { id: 'press-mug', kind: 'gift', percent: 100, buy: { ids: [V.PRESS] }, buy_qty: 1, get: V.MUG, get_qty: 1, limit: 1,
+  title: 'Buy a French Press, get a Daily Brew mug free' };
+const shopLine = (key, variant_id, quantity, final_line_price, original_price, gift = null, discounts = []) =>
+  ({ key, variant_id, quantity, final_line_price, original_price, product_type: '', properties: { _bxgy_gift: gift }, discounts });
+
+test('preview: a French Press and its free mug from an empty cart: the mug on top, both naming the offer', () => {
+  const view = preview(shown([]), [{ id: V.PRESS, quantity: 1, unit: 1399 }, { id: V.MUG, quantity: 1, gift: 'press-mug', unit: 0, original: 399 }],
+    [PRESS_MUG]);
+  assert.deepEqual(view.cart.items.map((l) => [l.variant_id, l.final_line_price]), [[V.MUG, 0], [V.PRESS, 1399]], 'the last one sent ends on top');
+  assert.deepEqual(view.fresh.map((l) => [l.id, l.gift, l.unit, l.original, l.names]), [
+    [V.MUG, 'press-mug', 0, 399, [PRESS_MUG.title]], [V.PRESS, null, 1399, 1399, [PRESS_MUG.title]]]);
+  assert.deepEqual([view.cart.item_count, view.cart.total_price], [2, 1399]);
+  assert.deepEqual(view.grown, []);
+  assert.ok(view.fresh.every((l) => l.key.startsWith('instant:')));
+});
+
+test('preview: a second French Press goes on a line of its own, just above the one that carries the offer', () => {
+  const cart = shown([shopLine('mug:a', V.MUG, 1, 0, 399, 'press-mug', [PRESS_MUG.title]), shopLine('press:a', V.PRESS, 1, 1399, 1399, null, [PRESS_MUG.title])]);
+  const view = preview(cart, [{ id: V.PRESS, quantity: 1, unit: 1399 }], [PRESS_MUG]);
+  assert.deepEqual(view.cart.items.map((l) => l.key.startsWith('instant:') ? 'new' : l.key), ['mug:a', 'new', 'press:a']);
+  assert.deepEqual(view.fresh.map((l) => [l.id, l.quantity, l.line_price, l.names]), [[V.PRESS, 1, 1399, []]]);
+  assert.deepEqual(view.grown, []);
+  assert.deepEqual([view.cart.item_count, view.cart.total_price], [3, 2798]);
+  assert.equal(cart.items.length, 2, 'the cart given is not changed');
+});
+
+test('preview: more of an item no offer touches adds to its line, at the line\'s own price per unit', () => {
+  const cart = shown([shopLine('hse:a', V.OAT, 2, 798, 499)]);
+  const view = preview(cart, [{ id: V.OAT, quantity: 1, unit: null }]);
+  assert.deepEqual(view.grown.map((l) => [l.key, l.quantity, l.line_price, l.unit]), [['hse:a', 3, 1197, 399]]);
+  assert.deepEqual([view.fresh, view.cart.total_price, view.cart.item_count], [[], 1197, 3]);
+  // A free line of the same item is never the shopper's line, and more free units add to the free line.
+  assert.equal(preview(cart, [{ id: V.OAT, quantity: 1, gift: 'x', unit: 0 }]).fresh.length, 1);
+  const free = shown([shopLine('f:a', V.OAT, 1, 0, 499, 'x', ['Free'])]);
+  assert.deepEqual(preview(free, [{ id: V.OAT, quantity: 1, gift: 'x', unit: 0 }]).grown.map((l) => [l.quantity, l.line_price]), [[2, 0]]);
+});
+
+test('preview: a second Add before Shopify answers builds on the first one\'s drawn lines', () => {
+  const first = preview(shown([]), [{ id: V.ESP, quantity: 1, unit: 700 }]);
+  const second = preview(first.cart, [{ id: V.ESP, quantity: 1, unit: 700 }]);
+  assert.deepEqual(second.grown.map((l) => [l.key, l.quantity, l.line_price]), [[instantKey(V.ESP, null, 0), 2, 1400]]);
+  assert.deepEqual([second.cart.item_count, second.cart.total_price], [2, 1400]);
+  const third = preview(second.cart, [{ id: V.MUG, quantity: 1, unit: 399 }]);
+  assert.equal(third.fresh[0].key, instantKey(V.MUG, null, 1), 'every drawn line has a key of its own');
+});
+
+test('pairPrice: a "second one half price" line costs one and a half for each pair', () => {
+  const jar = (quantity, gift = null) => ({ variant_id: V.LOT1, quantity, original_price: 1000, properties: { _bxgy_gift: gift } });
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => pairPrice(jar(n), [PAIR])), [1000, 1500, 2500, 3000, 4000]);
+  assert.equal(pairPrice(jar(2), [{ ...PAIR, limit: 1 }]), 1500);
+  assert.equal(pairPrice({ ...jar(4) }, [{ ...PAIR, limit: 1 }]), 3500, 'the limit caps the pairs');
+  assert.equal(pairPrice(jar(2), []), null, 'no pair offer: the line keeps its price per unit');
+  assert.equal(pairPrice({ variant_id: V.LOT1, quantity: 2 }, [PAIR]), null, 'price not known');
+  assert.equal(pairPrice(jar(2, 'x'), [PAIR]), null, 'a free line is not a pair');
+});
+
+test('preview: the second coffee jar: a full-price line on top, the first jar now at half price, both naming the offer', () => {
+  const jar = { ...PAIR, title: 'Buy 2 Coffee Jars (100 g), get the second at half price' };
+  const one = shown([shopLine('j:a', V.LOT1, 1, 200, 200)]);
+  const view = preview(one, [{ id: V.LOT1, quantity: 1, unit: 200 }], [jar]);
+  // As the store answered: [$2.00 with the offer's name, $1.00 "sale" with $2.00 struck out, also named].
+  assert.deepEqual(view.cart.items.map((l) => [l.final_line_price, l.discounts]), [[200, [jar.title]], [100, [jar.title]]]);
+  assert.deepEqual(view.grown.map((l) => [l.key, l.quantity, l.unit, l.original, l.names]), [['j:a', 1, 100, 200, [jar.title]]]);
+  assert.deepEqual([view.cart.total_price, view.cart.item_count], [300, 2]);
+  // A third jar has no pair yet: full price, no name; the two before keep theirs.
+  const third = preview(view.cart, [{ id: V.LOT1, quantity: 1, unit: 200 }], [jar]);
+  assert.deepEqual(third.cart.items.map((l) => [l.final_line_price, l.discounts.length]), [[200, 0], [200, 1], [100, 1]]);
+  assert.equal(third.cart.total_price, 500);
+  // Two jars at once from an empty cart: drawn as one line at the pair's price.
+  const fresh = preview(shown([]), [{ id: V.LOT1, quantity: 2, unit: 200 }], [jar]);
+  assert.deepEqual([fresh.fresh[0].line_price, fresh.fresh[0].names, fresh.cart.total_price], [300, [jar.title], 300]);
 });

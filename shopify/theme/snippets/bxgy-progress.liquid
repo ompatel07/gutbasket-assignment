@@ -1095,4 +1095,12 @@
   @media (prefers-reduced-motion: reduce) {
     .bxgy-suggest__item--adding, .bxgy-just-added, .bxgy-just-added > td, .bxgy-bump { animation: none; }
   }
+  /* Instant lines (bxgy-cart.js): an Add shows in the drawer at once, in Horizon's own markup. Until Shopify's
+     answer is drawn over it, a second later: an empty drawer shows the drawn lines in place of "Your cart is
+     empty", the drawn lines' buttons and Check out do nothing, and Horizon's "new line" animation does not
+     play a second time on the real lines. */
+  .cart-drawer__inner.bxgy-instant-open > cart-items-component { display: none; }
+  .bxgy-instant-line .quantity-selector, .bxgy-instant-line .cart-items__remove, .bxgy-instant-line a,
+  .bxgy-instant-cart .cart__checkout-button, .bxgy-instant-cart .cart-discount__summary { pointer-events: none; }
+  .bxgy-settling .cart-items__table-row.adding { animation: none; }
 {% endstylesheet %}

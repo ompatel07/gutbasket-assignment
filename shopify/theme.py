@@ -38,7 +38,8 @@ ORIGINAL = "Horizon"
 NAME = "Horizon + Daily Brew BXGY cart"
 MARK = "bxgy"  # every edit contains it
 OLD_FILES = ["sections/bxgy-product-offers.liquid"]  # replaced by blocks/bxgy-product-offers.liquid
-CORE_IMPORT = ("import { cartInHtml, codesAfter, createSyncer, formItem, merge, plan, refusedCode, withAdded } from './bxgy-core.js'; "
+CORE_IMPORT = ("import { cartInHtml, codesAfter, createSyncer, formItem, formatMoney, giftOf, merge, plan, preview, readCart, "
+               "refusedCode, withAdded } from './bxgy-core.js'; "
                "// theme.py puts bxgy-core.js here on upload")
 
 
@@ -61,17 +62,98 @@ def group_json(side, ids):
 
 PAGE_PRODUCT = (
     '"product": {%- if template.name == "product" and product -%}'
-    '{"type": {{ product.type | json }}, "prices": { '  # the space keeps "{" and "{%" apart: "{{%" opens an output tag
-    '{%- for v in product.variants -%}"{{ v.id }}": {{ v.price }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}'
+    '{"type": {{ product.type | json }}, "title": {{ product.title | json }}, "variants": { '  # the space keeps "{"
+    '{%- for v in product.variants -%}'  # and "{%" apart: "{{%" would open an output tag
+    '{%- assign bxgy_pic = v.image | default: product.featured_image -%}'
+    '"{{ v.id }}": {"price": {{ v.price }}, "compare": {{ v.compare_at_price | default: "null" }}, "url": {{ v.url | json }}, '
+    '"image": {%- if bxgy_pic -%}{{ bxgy_pic | image_url: width: 250 | json }}{%- else -%}null{%- endif -%}, '
+    '"options": [{%- unless product.has_only_default_variant -%}{%- for value in v.options -%}'
+    '[{{ product.options[forloop.index0] | json }}, {{ value | json }}]{%- unless forloop.last -%},{%- endunless -%}'
+    '{%- endfor -%}{%- endunless -%}]}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}'
     " }}{%- else -%}null{%- endif -%},\n")
 
+# For the lines drawn at once (bxgy-cart.js, "Instant lines"): the shop's money formats as Horizon's cart uses
+# them, its words in the shop's language, its icons, and the items a drawer button or a free gift can add (name,
+# picture, prices), so the drawn line looks like Horizon's. Null when the shopper pays in another currency
+# than the shop's: the prices here are the shop's, so the drawer then waits for Shopify as before.
+INSTANT_LABELS = {"cart": "content.cart_title", "count": "accessibility.cart_count",
+                  "total": "content.cart_estimated_total", "checkout": "content.checkout", "discount": "content.discount",
+                  "remove": "accessibility.remove", "minus": "accessibility.decrease_quantity",
+                  "plus": "accessibility.increase_quantity", "quantity": "accessibility.quantity",
+                  "price": "content.price", "sale": "content.price_sale", "regular": "content.price_regular"}
+INSTANT_ICONS = {"minus": "icon-minus.svg", "plus": "icon-plus.svg", "remove": "icon-delete.svg"}
 
-def data_snippet(ids):
+
+def money_setting(setting):
+    """The money format Horizon uses where `setting` (show the currency code) applies."""
+    return (f"{{%- if settings.{setting} -%}}{{{{ shop.money_with_currency_format | strip_html | json }}}}"
+            "{%- else -%}{{ shop.money_format | strip_html | json }}{%- endif -%}")
+
+
+def instant_json(items):
+    labels = ", ".join(f'"{k}": {{{{ \'{v}\' | t | json }}}}' for k, v in INSTANT_LABELS.items())
+    icons = ", ".join(f'"{k}": {{{{ \'{v}\' | inline_asset_content | json }}}}' for k, v in INSTANT_ICONS.items())
+    return ('"instant": {%- if cart.currency.iso_code == shop.currency -%}'
+            "{%- capture bxgy_tax -%}{% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}"
+            "{%- endcapture -%}"
+            '{"money": {{ shop.money_format | strip_html | json }}, '
+            f'"money_lines": {money_setting("currency_code_enabled_cart_items")}, '
+            f'"money_total": {money_setting("currency_code_enabled_cart_total")}, '
+            '"tax": {{ bxgy_tax | strip_html | strip | json }}, "discount_on": {{ settings.show_add_discount_code | json }}, '
+            '"installments": {{ settings.show_installments | json }}, '
+            f'"labels": {{{labels}}}, "icons": {{{icons}}}, '
+            '"products": ' + json.dumps(items, ensure_ascii=False, sort_keys=True) +
+            "}{%- else -%}null{%- endif -%},\n")
+
+
+def instant_skus():
+    """The items a drawer button or a free gift can add: free and half-price items, the suggestions, and the
+    items of "second one half price" and "buy N, get 1 free" offers (their free or cheaper unit shows the price
+    before the discount, struck out)."""
+    skus = {sku for o in OFFERS if o["kind"] == "gift" for sku in o["get"]}
+    skus |= {sku for o in OFFERS if o["kind"] in ("pair", "same") and not isinstance(o["buy"], dict) for sku in o["buy"]}
+    return sorted(skus | {sku for sku, _ in SUGGEST})
+
+
+def cents(amount):
+    return None if amount is None else round(float(amount) * 100)
+
+
+def instant_products(ids):
+    """{variant id: {title, handle, image, price, compare, options}} from the store, for instant_json."""
+    wanted = [f"gid://shopify/ProductVariant/{ids[s]}" for s in instant_skus()]
+    data = run("""query($ids: [ID!]!) { nodes(ids: $ids) { ... on ProductVariant { id price compareAtPrice
+        selectedOptions { name value } image { url } product { title handle hasOnlyDefaultVariant featuredImage { url } } } } }""",
+               {"ids": wanted})
+    items = {}
+    for v in data["nodes"]:
+        product = v["product"]
+        picture = (v["image"] or product["featuredImage"] or {}).get("url")
+        items[v["id"].rsplit("/", 1)[1]] = {
+            "title": product["title"], "handle": product["handle"], "image": storefront_image(picture),
+            "price": cents(v["price"]), "compare": cents(v["compareAtPrice"]),
+            "options": [] if product["hasOnlyDefaultVariant"] else [[o["name"], o["value"]] for o in v["selectedOptions"]]}
+    return items
+
+
+def storefront_image(url):
+    """A product picture at the width the cart line uses, from the store's own address as the cart line has it
+    (cdn.shopify.com/s/files/1/.../files/a.png?v=1 -> /cdn/shop/files/a.png?v=1&width=250)."""
+    if not url:
+        return None
+    match = re.search(r"/files/([^/?]+)\?v=(\d+)", url)  # the last /files/: cdn.shopify.com/s/files/1/... has two
+    if not match:
+        return url + ("&" if "?" in url else "?") + "width=250"
+    return f"/cdn/shop/files/{match.group(1)}?v={match.group(2)}&width=250"
+
+
+def data_snippet(ids, items=None):
     """The offers and the cart lines as JSON, for the script. A "same" offer has no fixed free item: the
-    script gives the customer's cheapest item of the group, so each line carries its unit price."""
+    script gives the customer's cheapest item of the group, so each line carries its unit price.
+    `items`: instant_products(), the items drawn at once (none when not given, as in the tests)."""
     offers = [{"id": o["id"], "kind": o["kind"], "percent": o["get_percent"], "buy": group_json(o["buy"], ids),
                "buy_qty": o["buy_qty"], "get": ids[o["get"][0]] if o["kind"] == "gift" else None,
-               "get_qty": o["get_qty"], "limit": o["limit"]}
+               "get_qty": o["get_qty"], "limit": o["limit"], "title": o["title"]}  # title: Shopify's name for it
               for o in OFFERS]
     return ("{%- comment -%} Generated by shopify/theme.py from shopify/catalog.py. {%- endcomment -%}\n"
             '<script type="application/json" id="bxgy-data">\n'
@@ -86,8 +168,9 @@ def data_snippet(ids):
             # The theme's "add to cart animation" setting: the drawer's Add buttons use the same flying picture.
             + '"fly": {{ settings.add_to_cart_animation | json }},\n'
             # On a product page: its type and the price of each variant, so the script can work out the free
-            # items an Add earns and send them in the same request.
-            + PAGE_PRODUCT +
+            # items an Add earns and send them in the same request; its name, pictures and options, so the
+            # drawer can show the new line at once.
+            + PAGE_PRODUCT + instant_json(items or {}) +
             '"coupons": ' + json.dumps([c["code"] for c in order_coupons()]) + "}\n</script>\n")
 
 
@@ -425,6 +508,14 @@ def progress_snippet(ids, titles, collections):
   @media (prefers-reduced-motion: reduce) {{
     .bxgy-suggest__item--adding, .bxgy-just-added, .bxgy-just-added > td, .bxgy-bump {{ animation: none; }}
   }}
+  /* Instant lines (bxgy-cart.js): an Add shows in the drawer at once, in Horizon's own markup. Until Shopify's
+     answer is drawn over it, a second later: an empty drawer shows the drawn lines in place of "Your cart is
+     empty", the drawn lines' buttons and Check out do nothing, and Horizon's "new line" animation does not
+     play a second time on the real lines. */
+  .cart-drawer__inner.bxgy-instant-open > cart-items-component {{ display: none; }}
+  .bxgy-instant-line .quantity-selector, .bxgy-instant-line .cart-items__remove, .bxgy-instant-line a,
+  .bxgy-instant-cart .cart__checkout-button, .bxgy-instant-cart .cart-discount__summary {{ pointer-events: none; }}
+  .bxgy-settling .cart-items__table-row.adding {{ animation: none; }}
 {{% endstylesheet %}}
 """
 
@@ -469,11 +560,14 @@ def cart_json_snippet():
     return ("{%- comment -%} Generated by shopify/theme.py: do not edit by hand. {%- endcomment -%}\n"
             '<script type="application/json" data-bxgy-cart>'
             '{"token": {{ cart.token | json }}, "currency": {{ cart.currency.iso_code | json }}, '
-            '"item_count": {{ cart.item_count }}, "total_price": {{ cart.total_price }}, "items": ['
+            '"item_count": {{ cart.item_count }}, "total_price": {{ cart.total_price }}, '
+            '"total_discount": {{ cart.total_discount }}, "items": ['
             "{%- for item in cart.items -%}"
             '{"key": {{ item.key | json }}, "id": {{ item.variant_id }}, "variant_id": {{ item.variant_id }}, '
             '"quantity": {{ item.quantity }}, "final_line_price": {{ item.final_line_price }}, '
             '"product_type": {{ item.product.type | json }}, "original_price": {{ item.original_price }}, '
+            # The offers Shopify lists under the line: a line that carries one keeps new units on a line of its own.
+            '''"discounts": {{ item.line_level_discount_allocations | map: 'discount_application' | map: 'title' | json }}, '''
             """"properties": {"_bxgy_gift": {{ item.properties['_bxgy_gift'] | json }}}}"""
             "{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}</script>\n")
 
@@ -612,7 +706,7 @@ def main():
     generated = {
         "snippets/bxgy-progress.liquid": progress_snippet(ids, titles, look.collection_handles()),
         "snippets/bxgy-strip.liquid": strip_snippet(),
-        "snippets/bxgy-data.liquid": data_snippet(ids),
+        "snippets/bxgy-data.liquid": data_snippet(ids, instant_products(ids)),
         "snippets/bxgy-cart-json.liquid": cart_json_snippet(),
         "assets/bxgy-cart.js": cart_script(),
     }

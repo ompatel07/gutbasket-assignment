@@ -127,8 +127,9 @@ def fixed_add_buttons(snippet):
 
 def test_half_price_offers_get_a_button_and_free_ones_do_not():
     snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
-    half = [o for o in catalog.OFFERS if o["get_percent"] == 50]
+    half = [o for o in catalog.OFFERS if o["kind"] == "gift" and o["get_percent"] == 50]
     assert fixed_add_buttons(snippet) == {IDS[o["get"][0]] for o in half}  # a free gift is added by the script
+    # a pair's second unit is the shopper's own size: "Add 1 more" of the line they have, never a fixed item
 
 
 def test_every_offer_row_has_one_tap_to_add_one_more_of_what_the_shopper_has():
@@ -200,7 +201,8 @@ def test_a_removed_free_item_can_be_added_back_from_the_panel():
     for offer in catalog.OFFERS:
         automatic = offer["get_percent"] == 100  # free items are added by the script, so they can be declined
         assert (f'data-bxgy-undecline="{offer["id"]}"' in snippet) == automatic
-        assert (f"bxgy_declined contains ',{offer['id']},'" in snippet)
+        # a pair adds nothing for the shopper, so there is nothing to decline
+        assert (f"bxgy_declined contains ',{offer['id']},'" in snippet) == (offer["kind"] != "pair")
 
 
 def test_every_offer_in_the_panel_links_to_where_to_buy_for_it():
@@ -438,3 +440,41 @@ def test_the_readme_results_name_the_coupon_checks(monkeypatch):
     monkeypatch.setattr(report, "load", lambda name: checks if name == "offers_check.json" else None)
     block = report.results_block()
     assert "**2 of 2**" in block and "1 more check coupon minimums" in block
+
+
+def test_the_coffee_jar_comes_in_three_sizes_and_each_size_pairs_only_with_itself():
+    sizes = [p for p in catalog.products() if p.get("product") == catalog.SIZED["handle"]]
+    assert [(p["sku"], p["size"], p["price_usd"]) for p in sizes] == [("CJ-100", "100 g", 2.0), ("CJ-200", "200 g", 3.5),
+                                                                      ("CJ-500", "500 g", 8.0)]
+    assert {catalog.handle(p["sku"]) for p in sizes} == {"daily-brew-coffee-jar"}  # one product, three variants
+    pairs = [o for o in catalog.OFFERS if o["kind"] == "pair"]
+    assert [(o["buy"], o["get"], o["buy_qty"], o["get_qty"], o["get_percent"]) for o in pairs] == [
+        ([s], [s], 1, 1, 50) for s in ("CJ-100", "CJ-200", "CJ-500")]  # $2 + $2 = $3: the second at half price
+    assert all(o["limit"] is None for o in pairs)  # 4 jars: 2 at half price
+    assert len(catalog.OFFERS) == 25  # Shopify's limit: three near-duplicates made room
+
+
+def test_the_sized_product_is_one_product_with_a_size_option(monkeypatch):
+    import seed
+    product = seed.sized_input("USD", "gid://shopify/Location/1")
+    assert product["handle"] == "daily-brew-coffee-jar" and seed.OFFER_TAG in product["tags"]
+    assert product["productOptions"] == [{"name": "Size", "values": [{"name": "100 g"}, {"name": "200 g"}, {"name": "500 g"}]}]
+    assert [(v["sku"], v["price"]) for v in product["variants"]] == [("CJ-100", "2.00"), ("CJ-200", "3.50"), ("CJ-500", "8.00")]
+
+
+def test_a_pair_row_counts_pairs_and_offers_one_more_of_the_same_size():
+    snippet = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
+    n = next(i for i, o in enumerate(catalog.OFFERS) if o["id"] == "jar-100-pair")
+    assert f"assign pairs = b{n} | divided_by: 2" in snippet and f"assign rest = b{n} | modulo: 2" in snippet
+    assert f"'{theme.ids_csv(['CJ-100'], IDS)}' contains key" in snippet  # counts only the 100 g variant
+    assert f'data-bxgy-add="{{{{ v{n} }}}}">Add 1 more</button>' in snippet
+    data = json.loads(theme.data_snippet(IDS).split("\n")[2][len('{"offers": '):-1])
+    assert all(o["get"] is None for o in data if o["kind"] == "pair")  # the script never adds a pair's unit
+
+
+def test_the_pairs_are_the_first_offers_on_the_home_and_offers_pages():
+    anchor, name, _, offers = look.offer_groups()[0]
+    assert (anchor, name) == ("bxgy-pairs", "Second one half price") and len(offers) == 3
+    section = look.offers_section(SHOP, COLLECTIONS, {})
+    assert section.index('id="bxgy-pairs"') < section.index('id="bxgy-free-gifts"')
+    assert "2nd one half price" in section and "Daily Brew Coffee Jar (100 g)" in section

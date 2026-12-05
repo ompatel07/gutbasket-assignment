@@ -94,15 +94,15 @@
       assign gift_id = item.properties['_bxgy_gift']
       if gift_id != blank
         case gift_id
-        when 'jars-b2g1'
+        when 'jar-100-pair'
           assign t0 = t0 | plus: item.quantity
-        when 'decaf-jars-b2g1'
+        when 'jar-200-pair'
           assign t1 = t1 | plus: item.quantity
-        when 'vanilla-jars-b2g1'
+        when 'jar-500-pair'
           assign t2 = t2 | plus: item.quantity
-        when 'dark-b4g1'
+        when 'jars-b2g1'
           assign t3 = t3 | plus: item.quantity
-        when 'house-b3g1'
+        when 'dark-b4g1'
           assign t4 = t4 | plus: item.quantity
         when 'hazelnut-b2g1'
           assign t5 = t5 | plus: item.quantity
@@ -149,23 +149,23 @@
       endif
       assign key = ',' | append: item.variant_id | append: ','
       assign bxgy_in_cart = bxgy_in_cart | append: item.product.handle | append: ','
-      if ',68439169499446,' contains key
+      if ',68449352057142,' contains key
         assign b0 = b0 | plus: item.quantity
         assign v0 = item.variant_id
       endif
-      if ',68439172841782,' contains key
+      if ',68449352089910,' contains key
         assign b1 = b1 | plus: item.quantity
         assign v1 = item.variant_id
       endif
-      if ',68442027098422,' contains key
+      if ',68449352122678,' contains key
         assign b2 = b2 | plus: item.quantity
         assign v2 = item.variant_id
       endif
-      if ',68439154721078,' contains key
+      if ',68439169499446,' contains key
         assign b3 = b3 | plus: item.quantity
         assign v3 = item.variant_id
       endif
-      if ',68442024050998,' contains key
+      if ',68439154721078,' contains key
         assign b4 = b4 | plus: item.quantity
         assign v4 = item.variant_id
       endif
@@ -263,10 +263,61 @@
       endif
     endfor
   -%}
-  {%- if b0 > 0 or t0 > 0 -%}
+  {%- if b0 > 0 -%}
+    {%- liquid
+      assign pairs = b0 | divided_by: 2
+      assign rest = b0 | modulo: 2
+      assign done = false
+      if rest == 0
+        assign done = true
+      endif
+    -%}
+    {%- capture row -%}
+    <li class="bxgy-row{% if done %} bxgy-row--done{% endif %}">
+      <span class="bxgy-row__title"><a href="/products/daily-brew-coffee-jar">Buy 2 Coffee Jars (100 g), get the second at half price</a>{%- if done and pairs > 1 %} &times;{{ pairs }}{% endif -%}</span>
+      {%- unless done -%}<span class="bxgy-row__status">Add 1 more: it's half price{%- if v0 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v0 }}">Add 1 more</button>{% endif -%}{%- if pairs > 0 %} (&check; {{ pairs }} at half price so far){% endif -%}</span>{%- endunless -%}
+    </li>
+    {%- endcapture -%}
+    {%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}
+  {%- endif -%}
+  {%- if b1 > 0 -%}
+    {%- liquid
+      assign pairs = b1 | divided_by: 2
+      assign rest = b1 | modulo: 2
+      assign done = false
+      if rest == 0
+        assign done = true
+      endif
+    -%}
+    {%- capture row -%}
+    <li class="bxgy-row{% if done %} bxgy-row--done{% endif %}">
+      <span class="bxgy-row__title"><a href="/products/daily-brew-coffee-jar">Buy 2 Coffee Jars (200 g), get the second at half price</a>{%- if done and pairs > 1 %} &times;{{ pairs }}{% endif -%}</span>
+      {%- unless done -%}<span class="bxgy-row__status">Add 1 more: it's half price{%- if v1 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v1 }}">Add 1 more</button>{% endif -%}{%- if pairs > 0 %} (&check; {{ pairs }} at half price so far){% endif -%}</span>{%- endunless -%}
+    </li>
+    {%- endcapture -%}
+    {%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}
+  {%- endif -%}
+  {%- if b2 > 0 -%}
+    {%- liquid
+      assign pairs = b2 | divided_by: 2
+      assign rest = b2 | modulo: 2
+      assign done = false
+      if rest == 0
+        assign done = true
+      endif
+    -%}
+    {%- capture row -%}
+    <li class="bxgy-row{% if done %} bxgy-row--done{% endif %}">
+      <span class="bxgy-row__title"><a href="/products/daily-brew-coffee-jar">Buy 2 Coffee Jars (500 g), get the second at half price</a>{%- if done and pairs > 1 %} &times;{{ pairs }}{% endif -%}</span>
+      {%- unless done -%}<span class="bxgy-row__status">Add 1 more: it's half price{%- if v2 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v2 }}">Add 1 more</button>{% endif -%}{%- if pairs > 0 %} (&check; {{ pairs }} at half price so far){% endif -%}</span>{%- endunless -%}
+    </li>
+    {%- endcapture -%}
+    {%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}
+  {%- endif -%}
+  {%- if b3 > 0 or t3 > 0 -%}
     {%- liquid
       assign size = 3
-      assign total = b0 | plus: t0
+      assign total = b3 | plus: t3
       assign sets = total | divided_by: size
       assign rest = total | modulo: size
       assign free = sets | times: 1
@@ -282,63 +333,15 @@
     {%- capture row -%}
     <li class="bxgy-row{% if done %} bxgy-row--done{% endif %}">
       <span class="bxgy-row__title"><a href="/products/in-100">Buy 2 Instant Coffee jars, get 1 free</a>{%- if done and sets > 1 %} &times;{{ sets }}{% endif -%}</span>
-      {%- unless done -%}<span class="bxgy-row__status">{%- if declined and rest >= 2 -%}You removed the free one. <button type="button" class="bxgy-btn" data-bxgy-undecline="jars-b2g1">Add it back</button>{%- elsif rest >= 2 -%}Add {{ size | minus: rest }} more: it's free{%- if v0 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v0 }}">Add the free one</button>{% endif -%}{%- else -%}Add {{ 2 | minus: rest }} more to get 1 free{%- if free > 0 %} (&check; {{ free }} free so far){% endif -%}{%- if v0 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v0 }}">Add 1 more</button>{% endif -%}{%- endif -%}</span>{%- endunless -%}
+      {%- unless done -%}<span class="bxgy-row__status">{%- if declined and rest >= 2 -%}You removed the free one. <button type="button" class="bxgy-btn" data-bxgy-undecline="jars-b2g1">Add it back</button>{%- elsif rest >= 2 -%}Add {{ size | minus: rest }} more: it's free{%- if v3 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v3 }}">Add the free one</button>{% endif -%}{%- else -%}Add {{ 2 | minus: rest }} more to get 1 free{%- if free > 0 %} (&check; {{ free }} free so far){% endif -%}{%- if v3 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v3 }}">Add 1 more</button>{% endif -%}{%- endif -%}</span>{%- endunless -%}
     </li>
     {%- endcapture -%}
     {%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}
   {%- endif -%}
-  {%- if b1 > 0 or t1 > 0 -%}
-    {%- liquid
-      assign size = 3
-      assign total = b1 | plus: t1
-      assign sets = total | divided_by: size
-      assign rest = total | modulo: size
-      assign free = sets | times: 1
-      assign done = false
-      if rest == 0
-        assign done = true
-      endif
-      assign declined = false
-      if bxgy_declined contains ',decaf-jars-b2g1,'
-        assign declined = true
-      endif
-    -%}
-    {%- capture row -%}
-    <li class="bxgy-row{% if done %} bxgy-row--done{% endif %}">
-      <span class="bxgy-row__title"><a href="/products/in-dcf-100">Buy 2 Decaf instant jars, get 1 free</a>{%- if done and sets > 1 %} &times;{{ sets }}{% endif -%}</span>
-      {%- unless done -%}<span class="bxgy-row__status">{%- if declined and rest >= 2 -%}You removed the free one. <button type="button" class="bxgy-btn" data-bxgy-undecline="decaf-jars-b2g1">Add it back</button>{%- elsif rest >= 2 -%}Add {{ size | minus: rest }} more: it's free{%- if v1 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v1 }}">Add the free one</button>{% endif -%}{%- else -%}Add {{ 2 | minus: rest }} more to get 1 free{%- if free > 0 %} (&check; {{ free }} free so far){% endif -%}{%- if v1 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v1 }}">Add 1 more</button>{% endif -%}{%- endif -%}</span>{%- endunless -%}
-    </li>
-    {%- endcapture -%}
-    {%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}
-  {%- endif -%}
-  {%- if b2 > 0 or t2 > 0 -%}
-    {%- liquid
-      assign size = 3
-      assign total = b2 | plus: t2
-      assign sets = total | divided_by: size
-      assign rest = total | modulo: size
-      assign free = sets | times: 1
-      assign done = false
-      if rest == 0
-        assign done = true
-      endif
-      assign declined = false
-      if bxgy_declined contains ',vanilla-jars-b2g1,'
-        assign declined = true
-      endif
-    -%}
-    {%- capture row -%}
-    <li class="bxgy-row{% if done %} bxgy-row--done{% endif %}">
-      <span class="bxgy-row__title"><a href="/products/in-van-100">Buy 2 Vanilla instant jars, get 1 free</a>{%- if done and sets > 1 %} &times;{{ sets }}{% endif -%}</span>
-      {%- unless done -%}<span class="bxgy-row__status">{%- if declined and rest >= 2 -%}You removed the free one. <button type="button" class="bxgy-btn" data-bxgy-undecline="vanilla-jars-b2g1">Add it back</button>{%- elsif rest >= 2 -%}Add {{ size | minus: rest }} more: it's free{%- if v2 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v2 }}">Add the free one</button>{% endif -%}{%- else -%}Add {{ 2 | minus: rest }} more to get 1 free{%- if free > 0 %} (&check; {{ free }} free so far){% endif -%}{%- if v2 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v2 }}">Add 1 more</button>{% endif -%}{%- endif -%}</span>{%- endunless -%}
-    </li>
-    {%- endcapture -%}
-    {%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}
-  {%- endif -%}
-  {%- if b3 > 0 or t3 > 0 -%}
+  {%- if b4 > 0 or t4 > 0 -%}
     {%- liquid
       assign size = 5
-      assign total = b3 | plus: t3
+      assign total = b4 | plus: t4
       assign sets = total | divided_by: size
       assign rest = total | modulo: size
       assign free = sets | times: 1
@@ -354,31 +357,7 @@
     {%- capture row -%}
     <li class="bxgy-row{% if done %} bxgy-row--done{% endif %}">
       <span class="bxgy-row__title"><a href="/products/bn-drk-250">Buy 4 bags of Dark Roast, get 1 free</a>{%- if done and sets > 1 %} &times;{{ sets }}{% endif -%}</span>
-      {%- unless done -%}<span class="bxgy-row__status">{%- if declined and rest >= 4 -%}You removed the free one. <button type="button" class="bxgy-btn" data-bxgy-undecline="dark-b4g1">Add it back</button>{%- elsif rest >= 4 -%}Add {{ size | minus: rest }} more: it's free{%- if v3 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v3 }}">Add the free one</button>{% endif -%}{%- else -%}Add {{ 4 | minus: rest }} more to get 1 free{%- if free > 0 %} (&check; {{ free }} free so far){% endif -%}{%- if v3 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v3 }}">Add 1 more</button>{% endif -%}{%- endif -%}</span>{%- endunless -%}
-    </li>
-    {%- endcapture -%}
-    {%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}
-  {%- endif -%}
-  {%- if b4 > 0 or t4 > 0 -%}
-    {%- liquid
-      assign size = 4
-      assign total = b4 | plus: t4
-      assign sets = total | divided_by: size
-      assign rest = total | modulo: size
-      assign free = sets | times: 1
-      assign done = false
-      if rest == 0
-        assign done = true
-      endif
-      assign declined = false
-      if bxgy_declined contains ',house-b3g1,'
-        assign declined = true
-      endif
-    -%}
-    {%- capture row -%}
-    <li class="bxgy-row{% if done %} bxgy-row--done{% endif %}">
-      <span class="bxgy-row__title"><a href="/products/bn-hse-250">Buy 3 bags of House Blend, get 1 free</a>{%- if done and sets > 1 %} &times;{{ sets }}{% endif -%}</span>
-      {%- unless done -%}<span class="bxgy-row__status">{%- if declined and rest >= 3 -%}You removed the free one. <button type="button" class="bxgy-btn" data-bxgy-undecline="house-b3g1">Add it back</button>{%- elsif rest >= 3 -%}Add {{ size | minus: rest }} more: it's free{%- if v4 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v4 }}">Add the free one</button>{% endif -%}{%- else -%}Add {{ 3 | minus: rest }} more to get 1 free{%- if free > 0 %} (&check; {{ free }} free so far){% endif -%}{%- if v4 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v4 }}">Add 1 more</button>{% endif -%}{%- endif -%}</span>{%- endunless -%}
+      {%- unless done -%}<span class="bxgy-row__status">{%- if declined and rest >= 4 -%}You removed the free one. <button type="button" class="bxgy-btn" data-bxgy-undecline="dark-b4g1">Add it back</button>{%- elsif rest >= 4 -%}Add {{ size | minus: rest }} more: it's free{%- if v4 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v4 }}">Add the free one</button>{% endif -%}{%- else -%}Add {{ 4 | minus: rest }} more to get 1 free{%- if free > 0 %} (&check; {{ free }} free so far){% endif -%}{%- if v4 != 0 %} <button type="button" class="bxgy-btn" data-bxgy-add="{{ v4 }}">Add 1 more</button>{% endif -%}{%- endif -%}</span>{%- endunless -%}
     </li>
     {%- endcapture -%}
     {%- if done -%}{%- assign bxgy_done = bxgy_done | append: row -%}{%- else -%}{%- assign bxgy_todo = bxgy_todo | append: row -%}{%- endif -%}
@@ -1009,6 +988,12 @@
 </div>
   <details class="bxgy-all">
     <summary>All 25 Buy X Get Y offers</summary>
+    <p class="bxgy-all__kind">Second one half price</p>
+    <ul role="list">
+        <li><a href="/products/daily-brew-coffee-jar">Buy 2 Coffee Jars (100 g), get the second at half price</a></li>
+        <li><a href="/products/daily-brew-coffee-jar">Buy 2 Coffee Jars (200 g), get the second at half price</a></li>
+        <li><a href="/products/daily-brew-coffee-jar">Buy 2 Coffee Jars (500 g), get the second at half price</a></li>
+    </ul>
     <p class="bxgy-all__kind">Free gifts</p>
     <ul role="list">
         <li><a href="/products/gr-frp-350">Buy a French Press, get a Daily Brew mug free</a></li>
@@ -1027,10 +1012,7 @@
     <p class="bxgy-all__kind">Buy more, pay less</p>
     <ul role="list">
         <li><a href="/products/in-100">Buy 2 Instant Coffee jars, get 1 free</a></li>
-        <li><a href="/products/in-dcf-100">Buy 2 Decaf instant jars, get 1 free</a></li>
-        <li><a href="/products/in-van-100">Buy 2 Vanilla instant jars, get 1 free</a></li>
         <li><a href="/products/bn-drk-250">Buy 4 bags of Dark Roast, get 1 free</a></li>
-        <li><a href="/products/bn-hse-250">Buy 3 bags of House Blend, get 1 free</a></li>
         <li><a href="/products/cb-hzl-6">Buy 2 Hazelnut cold brew 6-packs, get 1 free</a></li>
         <li><a href="/products/cb-con-1l">Buy 2 cold brew concentrates, get 1 free</a></li>
         <li><a href="/collections/cold-brew-batches">Buy 5 cold brew batches, get 1 free</a></li>

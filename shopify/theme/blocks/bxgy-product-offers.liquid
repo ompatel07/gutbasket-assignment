@@ -2,11 +2,11 @@
   The offers this product is part of. No lookups: plain tests on the product's handle and type. {%- endcomment -%}
 {%- assign bxgy_key = ',' | append: product.handle | append: ',' -%}
 {%- capture bxgy_rows -%}
+  {%- if ',daily-brew-coffee-jar,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>2nd one half price</strong><span>Buy 2 Coffee Jars (100 g), get the second at half price</span></li>{%- endif -%}
+  {%- if ',daily-brew-coffee-jar,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>2nd one half price</strong><span>Buy 2 Coffee Jars (200 g), get the second at half price</span></li>{%- endif -%}
+  {%- if ',daily-brew-coffee-jar,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>2nd one half price</strong><span>Buy 2 Coffee Jars (500 g), get the second at half price</span></li>{%- endif -%}
   {%- if ',in-100,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>Buy 2, get 1 free</strong><span>Buy 2 Instant Coffee jars, get 1 free</span></li>{%- endif -%}
-  {%- if ',in-dcf-100,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>Buy 2, get 1 free</strong><span>Buy 2 Decaf instant jars, get 1 free</span></li>{%- endif -%}
-  {%- if ',in-van-100,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>Buy 2, get 1 free</strong><span>Buy 2 Vanilla instant jars, get 1 free</span></li>{%- endif -%}
   {%- if ',bn-drk-250,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>Buy 4, get 1 free</strong><span>Buy 4 bags of Dark Roast, get 1 free</span></li>{%- endif -%}
-  {%- if ',bn-hse-250,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>Buy 3, get 1 free</strong><span>Buy 3 bags of House Blend, get 1 free</span></li>{%- endif -%}
   {%- if ',cb-hzl-6,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>Buy 2, get 1 free</strong><span>Buy 2 Hazelnut cold brew 6-packs, get 1 free</span></li>{%- endif -%}
   {%- if ',cb-con-1l,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>Buy 2, get 1 free</strong><span>Buy 2 cold brew concentrates, get 1 free</span></li>{%- endif -%}
   {%- if ',gr-frp-350,' contains bxgy_key -%}<li class="bxgy-pdp__offer"><strong>Free Daily Brew Mug</strong><span>Buy a French Press, get a Daily Brew mug free</span></li>{%- endif -%}

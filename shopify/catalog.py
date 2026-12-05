@@ -46,15 +46,31 @@ EXTRAS = [  # sku, title, category, price and MRP in paise, stock, description
 IN_STOCK_HERE = {"AC-SCL-01": 2_000}
 
 
+# One product in three sizes (variants), priced in dollars. Its offers are per size: two 100 g jars make a
+# pair and the second is half price; a 100 g jar and a 200 g jar are not a pair.
+SIZED = {"handle": "daily-brew-coffee-jar", "title": "Daily Brew Coffee Jar", "category": "instant", "option": "Size",
+         "stock": 2_000, "description": "Our everyday instant coffee in three sizes. Buy two of the same size and the "
+                                        "second is half price. Sample item for the demo store.",
+         "sizes": [("CJ-100", "100 g", 2.00), ("CJ-200", "200 g", 3.50), ("CJ-500", "500 g", 8.00)]}
+
+
 def products():
-    """[{sku, title, type, category, price_inr, compare_inr, stock, description}]: the core range and the gifts."""
-    return [{"sku": sku, "title": name, "type": TYPES[cat], "category": cat, "price_inr": price / 100,
-             "compare_inr": mrp / 100, "stock": IN_STOCK_HERE.get(sku, stock), "description": description}
-            for sku, name, cat, price, mrp, stock, description in list(RANGE) + EXTRAS]
+    """[{sku, title, type, category, price_inr, compare_inr, stock, description}]: the core range and the gifts.
+    The sizes of SIZED come last, one entry per size, with the product they belong to and their size."""
+    single = [{"sku": sku, "title": name, "type": TYPES[cat], "category": cat, "price_inr": price / 100,
+               "compare_inr": mrp / 100, "stock": IN_STOCK_HERE.get(sku, stock), "description": description}
+              for sku, name, cat, price, mrp, stock, description in list(RANGE) + EXTRAS]
+    sizes = [{"sku": sku, "title": f"{SIZED['title']} ({size})", "type": TYPES[SIZED["category"]],
+              "category": SIZED["category"], "price_inr": round(usd / USD_PER_INR, 2), "compare_inr": round(usd / USD_PER_INR, 2),
+              "stock": SIZED["stock"], "description": SIZED["description"], "product": SIZED["handle"], "size": size,
+              "price_usd": usd}
+             for sku, size, usd in SIZED["sizes"]]
+    return single + sizes
 
 
 def handle(sku):
-    return sku.lower()
+    """The product's handle: one per SKU, except the sizes of SIZED, which share their product's."""
+    return SIZED["handle"] if sku in {s for s, _, _ in SIZED["sizes"]} else sku.lower()
 
 
 # --- the big range ---------------------------------------------------------------------------------------
@@ -116,12 +132,14 @@ def offer(id, title, buy, buy_qty, get, get_qty=1, percent=100, kind="gift", lim
 # product and product type below belongs to exactly one offer, which keeps the drawer's arithmetic and
 # Shopify's the same. tests/test_shopify_store.py checks it.
 OFFERS = [
+    # Second one half price, per size of one product (kind "pair"): buy 1 and 1 more of the SAME size is 50% off.
+    # $2.00 + $2.00 = $3.00. Nothing is added for the shopper (they pay for the second one): the drawer shows
+    # "Add 1 more". One discount per size, because one discount over all sizes would pair a 100 g with a 500 g.
+    *[offer(f"jar-{sku[3:]}-pair", f"Buy 2 Coffee Jars ({size}), get the second at half price", [sku], 1, [sku],
+            percent=50, kind="pair", limit=None) for sku, size, _ in SIZED["sizes"]],
     # Buy N, get M free on the same item.
     offer("jars-b2g1", "Buy 2 Instant Coffee jars, get 1 free", ["IN-100"], 2, ["IN-100"], kind="same", limit=None),
-    offer("decaf-jars-b2g1", "Buy 2 Decaf instant jars, get 1 free", ["IN-DCF-100"], 2, ["IN-DCF-100"], kind="same", limit=None),
-    offer("vanilla-jars-b2g1", "Buy 2 Vanilla instant jars, get 1 free", ["IN-VAN-100"], 2, ["IN-VAN-100"], kind="same", limit=None),
     offer("dark-b4g1", "Buy 4 bags of Dark Roast, get 1 free", ["BN-DRK-250"], 4, ["BN-DRK-250"], kind="same", limit=None),
-    offer("house-b3g1", "Buy 3 bags of House Blend, get 1 free", ["BN-HSE-250"], 3, ["BN-HSE-250"], kind="same", limit=None),
     offer("hazelnut-b2g1", "Buy 2 Hazelnut cold brew 6-packs, get 1 free", ["CB-HZL-6"], 2, ["CB-HZL-6"], kind="same", limit=None),
     offer("concentrate-b2g1", "Buy 2 cold brew concentrates, get 1 free", ["CB-CON-1L"], 2, ["CB-CON-1L"], kind="same", limit=None),
     # A free gift.

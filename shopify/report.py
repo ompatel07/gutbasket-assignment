@@ -34,7 +34,8 @@ def between(text, name, body):
 def offers_table():
     rows = ["| # | Offer | How the drawer handles it | Per order |", "|---|---|---|---|"]
     how = {("gift", 100): "free item added by itself", ("gift", 50): "one-tap half-price button",
-           ("same", 100): "free unit added by itself, a copy of the cheapest"}
+           ("same", 100): "free unit added by itself, a copy of the cheapest",
+           ("pair", 50): "every 2nd unit of the same size half price, with an Add 1 more button"}
     for n, o in enumerate(OFFERS, 1):
         on = "a product type" if isinstance(o["buy"], dict) else "named products"
         rows.append(f"| {n} | {o['title']} | {how[(o['kind'], o['get_percent'])]} ({on}) | {o['limit'] or 'no limit'} |")

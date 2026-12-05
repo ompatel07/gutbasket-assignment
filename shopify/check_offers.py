@@ -197,6 +197,19 @@ def main():
         ok = abs(got - want) < 0.02 or (offer["kind"] == "same" and abs(got - round(cheapest, 2)) < 0.02)
         record(f"offer: {offer['title']}", ok, {"off": got, "expected": want})
 
+    # 1b. "Second one half price" pairs only within one size, and every 2nd unit counts.
+    pairs = [o for o in OFFERS if o["kind"] == "pair"]
+    if len(pairs) > 1:
+        small, large = (skus(o["buy"])[0] for o in pairs[:2])
+        off, units = price([(ids[small], 1, None), (ids[large], 1, None)])
+        got = round(sum(sum(v.values()) for v in off.values()), 2)
+        record(f"pair: one {small} and one {large} are not a pair", got < 0.01, {"off": got})
+        off, units = price([(ids[small], 4, None)])
+        got = round(sum(off.get(pairs[0]["title"], {}).values()), 2)
+        want = expected_off(pairs[0], units, small, uses=2)
+        record(f"pair: 4 x {small}, 2 of them at half price (${units[small]:.2f} each)", abs(got - want) < 0.02,
+               {"off": got, "expected": want})
+
     # 2. The free item alone stays full price.
     for offer in [o for o in OFFERS if o["kind"] == "gift"][:5]:
         get_sku = skus(offer["get"])[0]

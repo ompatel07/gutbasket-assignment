@@ -11,12 +11,17 @@ the theme does the drawer. There is no app and no server of ours.
 ## Try it
 
 1. Open the store and enter the password. **Offers** is the second item in the menu: every one of the 25
-   offers as a card, with jump links to each kind (free gifts, buy more pay less, half price, coupon codes),
-   then the 37 products that take part. Every card links to the product to buy. The **home page** opens on
+   offers as a card, with jump links to each kind (second one half price, free gifts, buy more pay less, half
+   price, coupon codes), then the products that take part. Every card links to the product to buy. The **home page** opens on
    the same offers, the first 6 of each kind, with "See all". The announcement bar links to the Offers page.
 2. Open the **French Press**. Under **Add to cart** the page lists the offer it is part of (a free mug).
-   Press **Add to cart**.
-3. Open the cart. Your products come first. Within a moment a **Daily Brew Mug** appears at **$0.00**,
+   Press **Add to cart**: the cart drawer slides in at once, before Shopify has answered (an empty cart says
+   "Adding to your cart..." for that moment).
+   **Second one half price:** the first offers on the home page are the **Daily Brew Coffee Jar**, one product
+   in three sizes (100 g $2.00, 200 g $3.50, 500 g $8.00). Two jars of the same size: the second is half price
+   (2 x 100 g = $4.00, you pay $3.00). A 100 g and a 200 g jar are not a pair. One Shopify discount per size
+   makes sure of that. With one jar in the cart, the drawer says "Add 1 more: it's half price".
+3. In the cart, your products come first. Within a moment a **Daily Brew Mug** appears at **$0.00**,
    labelled "Free with your order", with its quantity buttons locked. A strip above the lines says
    "1 free item added for you · you save $…". Every line has a **Remove** button with the word on it.
    Remove on the free mug takes it out for good: the panel says "You removed the free Daily Brew Mug" with
@@ -70,11 +75,11 @@ Shopify allows 25 active automatic discounts per store; these are all 25. The ta
 <!-- offers:start -->
 | # | Offer | How the drawer handles it | Per order |
 |---|---|---|---|
-| 1 | Buy 2 Instant Coffee jars, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
-| 2 | Buy 2 Decaf instant jars, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
-| 3 | Buy 2 Vanilla instant jars, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
-| 4 | Buy 4 bags of Dark Roast, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
-| 5 | Buy 3 bags of House Blend, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 1 | Buy 2 Coffee Jars (100 g), get the second at half price | every 2nd unit of the same size half price, with an Add 1 more button (named products) | no limit |
+| 2 | Buy 2 Coffee Jars (200 g), get the second at half price | every 2nd unit of the same size half price, with an Add 1 more button (named products) | no limit |
+| 3 | Buy 2 Coffee Jars (500 g), get the second at half price | every 2nd unit of the same size half price, with an Add 1 more button (named products) | no limit |
+| 4 | Buy 2 Instant Coffee jars, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
+| 5 | Buy 4 bags of Dark Roast, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
 | 6 | Buy 2 Hazelnut cold brew 6-packs, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
 | 7 | Buy 2 cold brew concentrates, get 1 free | free unit added by itself, a copy of the cheapest (named products) | no limit |
 | 8 | Buy a French Press, get a Daily Brew mug free | free item added by itself (named products) | 1 |
@@ -165,12 +170,12 @@ same price). Numbers under Results.
 All numbers below are written by `python shopify/report.py` from the files in `shopify/results/`.
 
 <!-- results:start -->
-- **Script:** one file, 21.7 KB, 7.2 KB compressed, no libraries, loaded as a module (it never blocks the page).
+- **Script:** one file, 22.9 KB, 7.6 KB compressed, no libraries, loaded as a module (it never blocks the page).
 - **Offer data on every page:** 3.7 KB, 0.7 KB compressed, plus a few bytes per cart line.
-- **Catalogue:** 37 core products and gifts, plus 10,000 of 10,000 big-range products saved and 9,947 published, 0 errors (bulk run: 25 min to save; publishing stopped by hand once most products were live; the rest stay saved but hidden).
-- **Fast shoppers, simulated** (`node shopify/tests/soak.mjs 5000`): 5,000 shoppers, 150,000 cart requests, many of them overlapping on purpose, against the store's 25 offers (free gifts, half price, and buy N get M free, whose free unit must be a copy of the shopper's cheapest item). Shoppers left with a wrong free item: **0**. Requests the drawer added in this rough test: 0.402 per shopper request (15,811 adds, 7,677 updates, 36,798 re-reads after overlaps); a calm shopper causes one only when a free item changes.
-- **Time to decide** what free items a cart needs: 14.1 µs for 10 lines, 35.3 µs for 50, 69.5 µs for 100 (all 25 offers, Node v24.15.0).
-- **The re-read rule is needed** (`node shopify/tests/guard_check.mjs`): of the same 2,000 simulated shoppers, 27 ended with a wrong free item when the queue always trusted the cart a change brought back; 0 with the rule.
+- **Catalogue:** 40 core products and gifts, plus 10,000 of 10,000 big-range products saved and 9,947 published, 0 errors (bulk run: 25 min to save; publishing stopped by hand once most products were live; the rest stay saved but hidden).
+- **Fast shoppers, simulated** (`node shopify/tests/soak.mjs 5000`): 5,000 shoppers, 150,000 cart requests, many of them overlapping on purpose, against the store's 22 offers (free gifts, half price, and buy N get M free, whose free unit must be a copy of the shopper's cheapest item). Shoppers left with a wrong free item: **0**. Requests the drawer added in this rough test: 0.401 per shopper request (15,299 adds, 7,136 updates, 37,693 re-reads after overlaps); a calm shopper causes one only when a free item changes.
+- **Time to decide** what free items a cart needs: 8.4 µs for 10 lines, 27.6 µs for 50, 52.1 µs for 100 (all 22 offers, Node v24.15.0).
+- **The re-read rule is needed** (`node shopify/tests/guard_check.mjs`): of the same 2,000 simulated shoppers, 34 ended with a wrong free item when the queue always trusted the cart a change brought back; 0 with the rule.
 - **Offers in Shopify's own discount engine** (`python shopify/check_offers.py`): **68 of 68** checks passed: each of the 25 offers on its own, the free item alone (stays full price), per-order limits, one cart that earns every offer at once, and 29 random carts built by the drawer's own rules (47 free lines worth $160.50), each priced by Shopify without and with the free items: the free items must add $0 to the bill.
   4 more check coupon minimums: Shopify counts the spend after the free items, and refused or applied each coupon just as the drawer's spend-more line said.
 <!-- results:end -->

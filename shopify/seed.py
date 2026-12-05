@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from catalog import BIG_TYPES, OFFERS, TYPES, USD_PER_INR, handle, products, skus  # noqa: E402
+from catalog import BIG_TYPES, OFFERS, SIZED, TYPES, USD_PER_INR, handle, products, skus  # noqa: E402
 from store import run  # noqa: E402
 
 IMAGES = Path(__file__).resolve().parent / "images"
@@ -45,6 +45,20 @@ def upload(path):
     return target["resourceUrl"]
 
 
+def sized_input(currency, location):
+    """catalog.SIZED as one product: a Size option and one variant per size, each with its own SKU and price.
+    Its offers are per size (catalog.OFFERS, kind "pair")."""
+    variants = [{"optionValues": [{"optionName": SIZED["option"], "name": size}], "sku": sku,
+                 "price": f"{usd:.2f}" if currency != "INR" else f"{usd / USD_PER_INR:.2f}", "inventoryItem": {"tracked": True},
+                 "inventoryQuantities": [{"locationId": location, "name": "available", "quantity": SIZED["stock"]}]}
+                for sku, size, usd in SIZED["sizes"]]
+    kind = TYPES[SIZED["category"]]
+    return {"title": SIZED["title"], "handle": SIZED["handle"], "productType": kind, "vendor": "Daily Brew",
+            "descriptionHtml": f"<p>{SIZED['description']}</p>", "status": "ACTIVE", "tags": [kind, OFFER_TAG],
+            "productOptions": [{"name": SIZED["option"], "values": [{"name": size} for _, size, _ in SIZED["sizes"]]}],
+            "variants": variants}
+
+
 def existing_products():
     data = run("""query { products(first: 100, query: "tag_not:'Big range'") { nodes { id handle mediaCount { count } } } }""")
     return {p["handle"]: p for p in data["products"]["nodes"]}
@@ -58,7 +72,22 @@ def main():
     have = existing_products()
     print(f"store currency {currency}; {len(have)} products already there")
     in_offers = {s for o in OFFERS for side in (o["buy"], o["get"]) for s in skus(side)}
+    sized = sized_input(currency, location)
+    if not have.get(SIZED["handle"], {}).get("mediaCount", {}).get("count"):
+        sized["files"] = [{"originalSource": upload(IMAGES / f"{SIZED['handle']}.png"), "contentType": "IMAGE",
+                           "alt": SIZED["title"]}]
+    saved = run("""mutation($input: ProductSetInput!, $identifier: ProductSetIdentifiers) {
+        productSet(input: $input, identifier: $identifier, synchronous: true) {
+          product { id } userErrors { field message } } }""",
+                {"input": sized, "identifier": {"handle": SIZED["handle"]}}, mutation=True)["productSet"]["product"]
+    run("""mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) {
+        userErrors { field message } } }""", {"id": saved["id"], "input": [{"publicationId": online_store}]}, mutation=True)
+    print("  ", SIZED["title"], ", ".join(f"{size} {v['price']}" for (_, size, _), v in zip(SIZED["sizes"], sized["variants"])))
+    if "--sized-only" in sys.argv:
+        return
     for p in products():
+        if p.get("product"):  # a size of SIZED: saved above, as one product
+            continue
         h = handle(p["sku"])
         variant = {"optionValues": [{"optionName": "Title", "name": "Default Title"}], "sku": p["sku"],
                    "price": money(p["price_inr"], currency), "inventoryItem": {"tracked": True},

@@ -31,15 +31,17 @@ HEADING_FONT = "playfair_display_n7"
 
 # --- what the store holds ------------------------------------------------------------------------------
 def core_products():
-    """{sku: {handle, title, image, variant}} for the core range and the gifts."""
+    """{sku: {handle, title, image, variant}} for the core range and the gifts. A product in several sizes gives
+    one entry per size, titled "Product (size)"."""
     data = run("""query { products(first: 100, query: "tag_not:'Big range'") { nodes { handle title
-        featuredMedia { preview { image { url } } } variants(first: 1) { nodes { id sku } } } } }""")
+        featuredMedia { preview { image { url } } } variants(first: 10) { nodes { id sku title } } } } }""")
     out = {}
     for p in data["products"]["nodes"]:
-        v = p["variants"]["nodes"][0]
         image = ((p.get("featuredMedia") or {}).get("preview") or {}).get("image") or {}
-        out[v["sku"]] = {"handle": p["handle"], "title": p["title"], "image": image.get("url"),
-                         "variant": int(v["id"].rsplit("/", 1)[1])}
+        for v in p["variants"]["nodes"]:
+            title = p["title"] if v["title"] == "Default Title" else f"{p['title']} ({v['title']})"
+            out[v["sku"]] = {"handle": p["handle"], "title": title, "image": image.get("url"),
+                             "variant": int(v["id"].rsplit("/", 1)[1])}
     return out
 
 
@@ -98,7 +100,10 @@ def card(offer, shop, collections, range_images):
         label, image = types[buy[0]], shop[buy[0]]["image"]
     if not image and isinstance(offer["get"], list):  # no picture of what to buy: show the gift
         image = shop[offer["get"][0]]["image"]
-    if offer["kind"] == "same":
+    if offer["kind"] == "pair":
+        label = shop[buy[0]]["title"]  # with its size: "Daily Brew Coffee Jar (100 g)"
+        badge = "2nd one half price"
+    elif offer["kind"] == "same":
         badge = f"Buy {offer['buy_qty']}, get {offer['get_qty']} free"
     else:
         gift = short(shop[offer["get"][0]]["title"])
@@ -114,12 +119,15 @@ PREVIEW = 6  # cards per kind of offer on the home page; the Offers page shows e
 
 
 def offer_groups():
-    """[(anchor, name, note, offers)]: the three kinds of offer, in the order the pages show them."""
-    return [("bxgy-free-gifts", "Free gifts", "added to your cart by themselves",
+    """[(anchor, name, note, offers)]: the four kinds of offer, in the order the pages show them."""
+    return [("bxgy-pairs", "Second one half price", "two of the same size",
+             [o for o in OFFERS if o["kind"] == "pair"]),
+            ("bxgy-free-gifts", "Free gifts", "added to your cart by themselves",
              [o for o in OFFERS if o["kind"] == "gift" and o["get_percent"] == 100]),
             ("bxgy-buy-more", "Buy more, pay less", "the free ones are added for you",
              [o for o in OFFERS if o["kind"] == "same"]),
-            ("bxgy-half-price", "Half price", "one tap in the cart", [o for o in OFFERS if o["get_percent"] == 50])]
+            ("bxgy-half-price", "Half price", "one tap in the cart",
+             [o for o in OFFERS if o["kind"] == "gift" and o["get_percent"] == 50])]
 
 
 def offers_section(shop, collections, range_images):
@@ -253,7 +261,9 @@ def product_offers_block(shop, collections):
             test = f"product.type == '{buy['type']}'"
         else:
             test = f"',{','.join(handles[s] for s in buy)},' contains bxgy_key"
-        if offer["kind"] == "same":
+        if offer["kind"] == "pair":
+            what = "2nd one half price"
+        elif offer["kind"] == "same":
             what = f"Buy {offer['buy_qty']}, get {offer['get_qty']} free"
         else:
             gift = short(shop[offer["get"][0]]["title"])

@@ -219,6 +219,22 @@ def offer_row(n, o, ids, titles, link):
     buy, get = o["buy_qty"], o["get_qty"]
     declined = (f"      assign declined = false\n      if bxgy_declined contains ',{o['id']},'\n"
                 "        assign declined = true\n      endif")
+    if o["kind"] == "pair":
+        # Second one half price, on this one size: every 2 units make a pair. The shopper adds both (nothing is
+        # added for them, they pay for it), so an odd count gets "Add 1 more". Shopify applies the 50% itself.
+        status = (f"Add 1 more: it's half price{ADD_ONE.format(n=n, label='Add 1 more')}"
+                  "{%- if pairs > 0 %} (&check; {{ pairs }} at half price so far){% endif -%}")
+        return f"""  {{%- if b{n} > 0 -%}}
+    {{%- liquid
+      assign pairs = b{n} | divided_by: 2
+      assign rest = b{n} | modulo: 2
+      assign done = false
+      if rest == 0
+        assign done = true
+      endif
+    -%}}
+{row(n, o["title"], status, link, "{%- if done and pairs > 1 %} &times;{{ pairs }}{% endif -%}")}
+  {{%- endif -%}}"""
     if o["kind"] == "same":
         # Free units are added by the script, so the cart counts them too: total = own + free.
         free_word = "they're free" if get > 1 else "it's free"

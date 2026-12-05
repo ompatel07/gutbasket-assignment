@@ -4,5 +4,6 @@
 "cart": [{%- for item in cart.items -%}{"variant_id": {{ item.variant_id }}, "quantity": {{ item.quantity }}, "key": {{ item.key | json }}, "product_type": {{ item.product.type | json }}, "original_price": {{ item.original_price }}, "gift": {{ item.properties['_bxgy_gift'] | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
 "declined": {{ cart.attributes['_bxgy_declined'] | default: '' | split: ',' | json }},
 "product": {%- if template.name == "product" and product -%}{"title": {{ product.title | json }}, "image": {%- if product.featured_image -%}{{ product.featured_image | image_url: width: 120 | json }}{%- else -%}""{%- endif -%}, "variants": { {%- for v in product.variants -%}"{{ v.id }}": {"title": {{ v.title | json }}, "price": {{ v.price | money | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}}}{%- else -%}null{%- endif -%},
+"fly": {{ settings.add_to_cart_animation | json }},
 "coupons": ["SAVE5", "BREW10", "BREW15"]}
 </script>

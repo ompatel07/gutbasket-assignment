@@ -211,6 +211,32 @@ document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
   else done();
 });
 
+const FLY_MODULE = '@theme/fly-to-cart'; // Horizon's own animation, in the theme's import map
+
+/** The product page's "fly to cart" animation, from a drawer suggestion's picture up to the cart heading.
+ * Shopify needs about a second for the add (one request, the item and its free gift together); the picture
+ * flies during that time. Loaded on demand: if the module is missing, there is no animation, and nothing else
+ * changes. Off when the theme's "add to cart animation" setting is off. */
+async function flyIntoCart(button) {
+  if (!data.fly) return;
+  const picture = button.closest('.bxgy-suggest__item')?.querySelector('img');
+  const panel = button.closest('dialog'); // inside the drawer: a modal drawer sits above the rest of the page
+  const target = panel?.querySelector('#cart-drawer-heading') || panel?.querySelector('.theme-drawer__header');
+  if (!picture || !panel || !target) return;
+  try {
+    await import(FLY_MODULE);
+  } catch {
+    return;
+  }
+  const fly = document.createElement('fly-to-cart');
+  fly.classList.add('fly-to-cart--main');
+  fly.style.setProperty('background-image', `url(${picture.currentSrc || picture.src})`);
+  fly.style.setProperty('--start-opacity', '0');
+  fly.source = picture;
+  fly.destination = target;
+  panel.append(fly);
+}
+
 // The drawer's Add buttons: suggestions, "Add 1 more", half price (one listener survives every redraw).
 // The item and the free items it earns go in ONE request, so the drawer redraws once, already right.
 document.addEventListener('click', async (event) => {
@@ -218,6 +244,7 @@ document.addEventListener('click', async (event) => {
   if (!button || button.disabled) return;
   event.preventDefault();
   press(button, 'Adding…');
+  flyIntoCart(button).catch(() => {}); // runs alongside the request, never delays it
   const id = Number(button.dataset.bxgyAdd);
   const item = { variant_id: id, product_type: button.dataset.bxgyType || '', original_price: Number(button.dataset.bxgyPrice) || 0 };
   const earned = plan(withOneMore(known, item), offers, syncer.skipped());

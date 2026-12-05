@@ -400,7 +400,7 @@ def settings(data):
     current["color_palette"] = dict(PALETTE)
     current["type_heading_font"] = HEADING_FONT
     current["auto_open_cart_drawer"] = True  # the cart drawer slides in by itself when a product is added
-    current["add_to_cart_animation"] = False  # its picture flying to the cart icon competed with the drawer sliding in
+    current["add_to_cart_animation"] = True  # the picture flies into the cart, on the product page and from the drawer
     return data
 
 

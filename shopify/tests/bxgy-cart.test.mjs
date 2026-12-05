@@ -46,6 +46,8 @@ async function page(shop) {
       if (selector === '[data-bxgy-decline]') return this.dataset.bxgyDecline ? this : null;
       if (selector === '[data-bxgy-undecline]') return this.dataset.bxgyUndecline ? this : null;
       if (selector === '[data-bxgy-codes]') return { dataset: { bxgyCodes: codes.now.join(',') } }; // as the drawer drew them
+      if (selector === '.bxgy-suggest__item') return this.dataset.row || null; // a suggestion's row, with its picture
+      if (selector === 'dialog') return this.dataset.panel || null; // the drawer
       return null;
     }
   }
@@ -57,7 +59,7 @@ async function page(shop) {
     addEventListener: (type, fn) => (type === 'click' ? clicks.push(fn) : target.addEventListener(type, fn)),
     dispatchEvent: (event) => target.dispatchEvent(event),
     getElementById: () => ({ textContent: JSON.stringify({ offers: OFFERS, cart: shop.copy(), coupons: ['SAVE5', 'BREW10', 'BREW15'],
-      declined: shop.declined || [], product: shop.product || null }) }),
+      declined: shop.declined || [], product: shop.product || null, fly: Boolean(shop.fly) }) }),
     createElement: (tag) => globalThis.__fakeCreate(tag),
     querySelectorAll: () => [{ dataset: { sectionId: 'cart-drawer-section' } }],
     querySelector: (selector) => (selector === 'cart-drawer-component[auto-open]' ? shop.drawer || null : null),
@@ -83,7 +85,9 @@ async function page(shop) {
     if (r.detail.source === 'bxgy-cart') announced.push(r.detail);
   }));
   copies += 1;
-  const code = bundle.replace(EVENTS_IMPORT, EVENTS_STUB) + `\n// copy ${copies}`;
+  const code = bundle.replace(EVENTS_IMPORT, EVENTS_STUB)
+    .replace("const FLY_MODULE = '@theme/fly-to-cart';", "const FLY_MODULE = 'data:text/javascript,export default 1';")
+    + `\n// copy ${copies}`;
   await import('data:text/javascript,' + encodeURIComponent(code));
 
   /** What Horizon does for a shopper's change: announce at the start, resolve with the new cart. */
@@ -101,7 +105,7 @@ async function page(shop) {
   const decline = (offer, key) => press({ bxgyDecline: offer, bxgyKey: key }); // Remove on a free line
   const undecline = (offer) => press({ bxgyUndecline: offer }); // "Add it back" in the panel
   const settle = () => new Promise((r) => setTimeout(r, 120));
-  return { horizon, click, apply, decline, undecline, settle, announced, codes, attributes };
+  return { horizon, click, apply, press, decline, undecline, settle, announced, codes, attributes };
 }
 
 const free = (shop, offer) => shop.lines.filter((l) => giftOf(l) === offer).reduce((s, l) => s + l.quantity, 0);
@@ -321,4 +325,26 @@ test('on a product page the drawer shows "Adding <product> · <size> · <price>"
   await p.settle();
   assert.deepEqual(header.children, []); // gone once the real cart is drawn
   assert.equal(free(shop, 'press-mug'), 1);
+});
+
+test('Add on a drawer suggestion flies its picture to the cart heading while the one request runs', async () => {
+  const shop = new FakeShop({ latency: 20 });
+  shop.fly = true;
+  globalThis.__fakeCreate = (tag) => Object.assign(new FakeNode(tag), {
+    classList: { list: [], add(c) { this.list.push(c); } }, style: { props: {}, setProperty(k, v) { this.props[k] = v; } } });
+  const picture = { src: 'https://cdn.example/grinder.png', currentSrc: '' };
+  const heading = { id: 'cart-drawer-heading' };
+  const panel = new FakeNode('dialog');
+  panel.querySelector = (selector) => (selector === '#cart-drawer-heading' ? heading : null);
+  const row = { querySelector: (selector) => (selector === 'img' ? picture : null) };
+  const p = await page(shop);
+  p.press({ bxgyAdd: String(V.PRESS), row, panel });
+  await new Promise((r) => setTimeout(r, 5)); // the picture is flying; Shopify has not answered yet
+  const fly = panel.children.find((c) => c.tag === 'fly-to-cart');
+  assert.ok(fly, 'the flying picture is in the drawer');
+  assert.deepEqual([fly.source, fly.destination, fly.classList.list], [picture, heading, ['fly-to-cart--main']]);
+  assert.equal(fly.style.props['background-image'], 'url(https://cdn.example/grinder.png)');
+  await p.settle();
+  assert.equal(free(shop, 'press-mug'), 1); // the item and its free gift arrived
+  assert.equal(shop.calls.add, 1); // still one request
 });

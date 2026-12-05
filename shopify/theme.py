@@ -86,6 +86,8 @@ def data_snippet(ids):
             # On a product page: its name, picture and sizes, so the drawer can show "Adding ..." the moment
             # Add is pressed, before Shopify answers.
             + PAGE_PRODUCT +
+            # The theme's "add to cart animation" setting: the drawer's Add buttons use the same flying picture.
+            '"fly": {{ settings.add_to_cart_animation | json }},\n' +
             '"coupons": ' + json.dumps([c["code"] for c in order_coupons()]) + "}\n</script>\n")
 
 

@@ -423,7 +423,8 @@ def test_the_colours_and_heading_font_are_set_from_a_preset_name_too():
 def test_the_cart_drawer_opens_by_itself_when_a_product_is_added():
     current = look.settings({"current": {"cart_type": "drawer"}})["current"]
     assert current["auto_open_cart_drawer"] is True and current["cart_type"] == "drawer"
-    assert current["add_to_cart_animation"] is False  # no flying picture competing with the drawer
+    assert current["add_to_cart_animation"] is True  # the picture flies into the cart, also from the drawer
+    assert '"fly": {{ settings.add_to_cart_animation | json }},' in theme.data_snippet(IDS)
     data = theme.data_snippet(IDS)
     assert '"product": {%- if template.name == "product" and product -%}' in data  # for "Adding <name>" at once
     assert '"{{ v.id }}": {"title": {{ v.title | json }}, "price": {{ v.price | money | json }}}' in data

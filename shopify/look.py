@@ -389,6 +389,7 @@ def settings(data):
         data["current"] = current
     current["color_palette"] = dict(PALETTE)
     current["type_heading_font"] = HEADING_FONT
+    current["auto_open_cart_drawer"] = True  # the cart drawer slides in by itself when a product is added
     return data
 
 

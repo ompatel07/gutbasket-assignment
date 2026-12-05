@@ -131,6 +131,26 @@ document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
   );
 });
 
+// A product added anywhere on the page: the drawer slides in at once, before Shopify answers, not after the
+// round trip. Horizon opens it at once only when the cart already has items; an empty cart waits for the
+// answer, so here it opens too and says "Adding to your cart..." (CSS) until the new cart is drawn.
+document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
+  if (announcing || event.action !== 'add') return;
+  const drawer = document.querySelector('cart-drawer-component[auto-open]'); // the theme setting is on
+  const shell = drawer ? drawer.closest('theme-drawer') : null;
+  if (!shell || shell.isOpen) return;
+  if (event.target instanceof Element && event.target.closest('dialog:modal')) return; // quick add: Horizon opens it after that window closes
+  const wasEmpty = known.length === 0;
+  drawer.classList.add('bxgy-adding');
+  shell.open();
+  const done = (result) => {
+    if (result?.detail?.didError && wasEmpty) shell.close(); // nothing was added: back to the product and its message
+    requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.remove('bxgy-adding'))); // after the redraw
+  };
+  if (event.promise) event.promise.then(done, () => done({ detail: { didError: true } }));
+  else done();
+});
+
 // The drawer's Add buttons: suggestions, "Add 1 more", half price (one listener survives every redraw).
 // The item and the free items it earns go in ONE request, so the drawer redraws once, already right.
 document.addEventListener('click', async (event) => {

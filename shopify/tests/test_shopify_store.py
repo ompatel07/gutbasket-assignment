@@ -418,6 +418,13 @@ def test_the_colours_and_heading_font_are_set_from_a_preset_name_too():
     assert data["presets"]["Default"]["type_heading_font"] == "inter_n7"
 
 
+def test_the_cart_drawer_opens_by_itself_when_a_product_is_added():
+    current = look.settings({"current": {"cart_type": "drawer"}})["current"]
+    assert current["auto_open_cart_drawer"] is True and current["cart_type"] == "drawer"
+    css = theme.progress_snippet(IDS, TITLES, COLLECTIONS)
+    assert ".bxgy-adding .cart-drawer--empty .theme-drawer__title" in css  # "Adding to your cart" while it fills
+
+
 def test_theme_json_files_parse_with_shopify_comment_on_top():
     assert look.parse('/* generated */\n{"a": 1}') == {"a": 1}
     assert look.parse('{"a": 1}') == {"a": 1}

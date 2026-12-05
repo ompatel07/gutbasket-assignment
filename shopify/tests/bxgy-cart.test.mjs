@@ -59,8 +59,9 @@ async function page(shop) {
     getElementById: () => ({ textContent: JSON.stringify({ offers: OFFERS, cart: shop.copy(), coupons: ['SAVE5', 'BREW10', 'BREW15'],
       declined: shop.declined || [] }) }),
     querySelectorAll: () => [{ dataset: { sectionId: 'cart-drawer-section' } }],
-    querySelector: () => null,
+    querySelector: (selector) => (selector === 'cart-drawer-component[auto-open]' ? shop.drawer || null : null),
   };
+  globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
   globalThis.fetch = async (url, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
     let answer;
@@ -85,12 +86,13 @@ async function page(shop) {
   await import('data:text/javascript,' + encodeURIComponent(code));
 
   /** What Horizon does for a shopper's change: announce at the start, resolve with the new cart. */
-  async function horizon(action) {
+  async function horizon(action, { kind, during = () => {}, error = false } = {}) {
     let resolve;
     const promise = new Promise((r) => { resolve = r; });
-    target.dispatchEvent(Object.assign(new Event('cart:lines-update'), { promise }));
+    target.dispatchEvent(Object.assign(new Event('cart:lines-update'), { promise, action: kind }));
+    during(); // the moment the shopper pressed the button, before Shopify answers
     const items = await action();
-    resolve({ detail: { items, sections: {}, itemCount: items.length, source: 'cart-items' } });
+    resolve({ detail: { items, sections: {}, itemCount: items.length, source: 'cart-items', didError: error } });
   }
   const click = (variant) => clicks.forEach((fn) => fn({ target: new Element({ bxgyAdd: String(variant) }), preventDefault() {} }));
   const apply = (code) => clicks.forEach((fn) => fn({ target: new Element({ bxgyCode: code }), preventDefault() {} }));
@@ -246,4 +248,47 @@ test('a free item declined on an earlier page is not added when the next page lo
   await new Promise((r) => setTimeout(r, 120));
   assert.equal(free(shop, 'press-mug'), 0);
   assert.equal(shop.calls.add + shop.calls.update, 0);
+});
+
+/** Horizon's cart drawer with "open on add" on: the component, and the theme-drawer around it. */
+function fakeDrawer(isOpen = false) {
+  const shell = { isOpen, opened: 0, closed: 0, open() { this.isOpen = true; this.opened += 1; }, close() { this.isOpen = false; this.closed += 1; } };
+  const classes = new Set();
+  return { shell, classes, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) },
+    closest: (selector) => (selector === 'theme-drawer' ? shell : null) };
+}
+
+test('adding a product to an empty cart opens the drawer at once, says "Adding", then shows the cart with its free item', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.drawer = fakeDrawer();
+  const p = await page(shop);
+  let atThePress;
+  await p.horizon(() => shop.customerAdd(V.PRESS, 1), { kind: 'add',
+    during: () => { atThePress = { open: shop.drawer.shell.isOpen, adding: shop.drawer.classes.has('bxgy-adding') }; } });
+  assert.deepEqual(atThePress, { open: true, adding: true }); // before Shopify answered
+  await p.settle();
+  assert.equal(shop.drawer.shell.opened, 1);
+  assert.equal(shop.drawer.classes.has('bxgy-adding'), false);
+  assert.equal(free(shop, 'press-mug'), 1); // the offer still works
+});
+
+test('the drawer is not opened twice, nor for changes that are not adds', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.drawer = fakeDrawer(true);
+  const p = await page(shop);
+  await p.horizon(() => shop.customerAdd(V.PRESS, 1), { kind: 'add' });
+  shop.drawer.shell.isOpen = false;
+  const press = shop.lines.find((l) => l.variant_id === V.PRESS);
+  await p.horizon(() => shop.customerSet(press.key, 2), { kind: 'change' });
+  await p.settle();
+  assert.equal(shop.drawer.shell.opened, 0);
+});
+
+test('an add Shopify refuses on an empty cart closes the drawer again, so the product page can say why', async () => {
+  const shop = new FakeShop({ latency: 5 });
+  shop.drawer = fakeDrawer();
+  const p = await page(shop);
+  await p.horizon(async () => [], { kind: 'add', error: true });
+  await p.settle();
+  assert.deepEqual([shop.drawer.shell.opened, shop.drawer.shell.closed, shop.drawer.classes.size], [1, 1, 0]);
 });

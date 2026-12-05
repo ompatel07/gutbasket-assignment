@@ -1097,4 +1097,7 @@
   .cart-items__quantity-controls .cart-items__remove { width: auto; min-width: var(--minimum-touch-target, 44px); gap: 4px;
     padding: 0 6px; }
   .bxgy-remove-text { font-size: 0.8125rem; text-decoration: underline; text-underline-offset: 2px; }
+  /* The drawer opens the moment a product is added; an empty cart says "Adding" until the new cart is drawn. */
+  .bxgy-adding .cart-drawer--empty .theme-drawer__title { font-size: 0; }
+  .bxgy-adding .cart-drawer--empty .theme-drawer__title::after { content: "Adding to your cart..."; font-size: 1.25rem; }
 {% endstylesheet %}
